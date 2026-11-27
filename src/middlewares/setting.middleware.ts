@@ -1,9 +1,7 @@
 import { SettingProjectionKeys } from "@constants/settingProjections";
 import { UserRoleId } from "@constants/userRoles";
 import { ApiErrorCodes } from "@library/api/errorCodes";
-import { ApiResult } from "@library/api/result";
 import { ApiStatusCodes } from "@library/api/statusCodes";
-import { SecureUtil } from "@utils/secure.util";
 import type {
   ISettingPutContactFormSchema,
   ISettingPutGeneralSchema,
@@ -11,132 +9,107 @@ import type {
 } from "@schemas/setting.schema";
 import { SettingService } from "@services/db/setting.service";
 import { PermissionUtil } from "@utils/permission.util";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { IApiResponserMethod } from "@utils/secure.util";
+import type { FastifyRequest } from "fastify";
 
-const check = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async () => {
-    const apiResult = new ApiResult();
+const check: IApiResponserMethod<unknown> = async (req, apiResult) => {};
 
-    if (!apiResult.status) {
-      await reply.status(apiResult.getStatusCode).send(apiResult);
-    }
-  });
-};
+const checkPermissionForGeneral: IApiResponserMethod<unknown> = async (req, apiResult) => {
+  const reqData = req as ISettingPutGeneralSchema;
+  if (
+    !PermissionUtil.checkPermissionRoleRank(
+      req.sessionAuth?.user?.roleId || UserRoleId.User,
+      UserRoleId.SuperAdmin,
+    )
+  ) {
+    const serviceResult = await SettingService.get({
+      projection: SettingProjectionKeys.General,
+    });
 
-const checkPermissionForGeneral = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async () => {
-    const apiResult = new ApiResult();
+    if (serviceResult) {
+      const reqToCheck = {
+        head: reqData.body.head ?? "",
+        script: reqData.body.script ?? "",
+      };
 
-    const reqData = req as ISettingPutGeneralSchema;
+      const serviceToCheck = {
+        head: serviceResult.head ?? "",
+        script: serviceResult.script ?? "",
+      };
 
-    if (
-      !PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.SuperAdmin)
-    ) {
-      const serviceResult = await SettingService.get({
-        projection: SettingProjectionKeys.General,
-      });
-
-      if (serviceResult) {
-        const reqToCheck = {
-          head: reqData.body.head ?? "",
-          script: reqData.body.script ?? "",
-        };
-
-        const serviceToCheck = {
-          head: serviceResult.head ?? "",
-          script: serviceResult.script ?? "",
-        };
-
-        if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
-          apiResult.status = false;
-          apiResult.setErrorCode = ApiErrorCodes.noPerm;
-          apiResult.setStatusCode = ApiStatusCodes.forbidden;
-        }
+      if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
+        apiResult.status = false;
+        apiResult.setErrorCode = ApiErrorCodes.noPerm;
+        apiResult.setStatusCode = ApiStatusCodes.forbidden;
       }
     }
-
-    if (!apiResult.status) {
-      await reply.status(apiResult.getStatusCode).send(apiResult);
-    }
-  });
+  }
 };
 
-const checkPermissionForSocialMedia = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async () => {
-    const apiResult = new ApiResult();
+const checkPermissionForSocialMedia: IApiResponserMethod<unknown> = async (req, apiResult) => {
+  const reqData = req as ISettingPutSocialMediaSchema;
+  if (
+    !PermissionUtil.checkPermissionRoleRank(
+      req.sessionAuth?.user?.roleId || UserRoleId.User,
+      UserRoleId.SuperAdmin,
+    )
+  ) {
+    const serviceResult = await SettingService.get({
+      projection: SettingProjectionKeys.SocialMedia,
+    });
 
-    const reqData = req as ISettingPutSocialMediaSchema;
+    if (serviceResult) {
+      const reqToCheck = reqData.body.socialMedia.map((item) => ({
+        _id: item._id,
+        key: item.key,
+        title: item.title,
+      }));
 
-    if (
-      !PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.SuperAdmin)
-    ) {
-      const serviceResult = await SettingService.get({
-        projection: SettingProjectionKeys.SocialMedia,
-      });
+      const serviceToCheck = serviceResult.socialMedia.map((item) => ({
+        _id: item._id,
+        key: item.key,
+        title: item.title,
+      }));
 
-      if (serviceResult) {
-        const reqToCheck = reqData.body.socialMedia.map((item) => ({
-          _id: item._id,
-          key: item.key,
-          title: item.title,
-        }));
-
-        const serviceToCheck = serviceResult.socialMedia.map((item) => ({
-          _id: item._id,
-          key: item.key,
-          title: item.title,
-        }));
-
-        if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
-          apiResult.status = false;
-          apiResult.setErrorCode = ApiErrorCodes.noPerm;
-          apiResult.setStatusCode = ApiStatusCodes.forbidden;
-        }
+      if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
+        apiResult.status = false;
+        apiResult.setErrorCode = ApiErrorCodes.noPerm;
+        apiResult.setStatusCode = ApiStatusCodes.forbidden;
       }
     }
-
-    if (!apiResult.status) {
-      await reply.status(apiResult.getStatusCode).send(apiResult);
-    }
-  });
+  }
 };
 
-const checkPermissionForContactForms = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async () => {
-    const apiResult = new ApiResult();
+const checkPermissionForContactForms: IApiResponserMethod<unknown> = async (req, apiResult) => {
+  const reqData = req as ISettingPutContactFormSchema;
+  if (
+    !PermissionUtil.checkPermissionRoleRank(
+      req.sessionAuth?.user?.roleId || UserRoleId.User,
+      UserRoleId.SuperAdmin,
+    )
+  ) {
+    const serviceResult = await SettingService.get({
+      projection: SettingProjectionKeys.ContactForm,
+    });
 
-    const reqData = req as ISettingPutContactFormSchema;
+    if (serviceResult) {
+      const reqToCheck = reqData.body.contactForms.map((item) => ({
+        _id: item._id,
+        key: item.key,
+      }));
 
-    if (
-      !PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.SuperAdmin)
-    ) {
-      const serviceResult = await SettingService.get({
-        projection: SettingProjectionKeys.ContactForm,
-      });
+      const serviceToCheck = serviceResult.contactForms.map((item) => ({
+        _id: item._id,
+        key: item.key,
+      }));
 
-      if (serviceResult) {
-        const reqToCheck = reqData.body.contactForms.map((item) => ({
-          _id: item._id,
-          key: item.key,
-        }));
-
-        const serviceToCheck = serviceResult.contactForms.map((item) => ({
-          _id: item._id,
-          key: item.key,
-        }));
-
-        if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
-          apiResult.status = false;
-          apiResult.setErrorCode = ApiErrorCodes.noPerm;
-          apiResult.setStatusCode = ApiStatusCodes.forbidden;
-        }
+      if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
+        apiResult.status = false;
+        apiResult.setErrorCode = ApiErrorCodes.noPerm;
+        apiResult.setStatusCode = ApiStatusCodes.forbidden;
       }
     }
-
-    if (!apiResult.status) {
-      await reply.status(apiResult.getStatusCode).send(apiResult);
-    }
-  });
+  }
 };
 
 export const SettingMiddleware = {

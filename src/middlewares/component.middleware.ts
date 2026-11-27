@@ -1,113 +1,90 @@
 import { UserRoleId } from "@constants/userRoles";
 import { ApiErrorCodes } from "@library/api/errorCodes";
-import { ApiResult } from "@library/api/result";
 import { ApiStatusCodes } from "@library/api/statusCodes";
-import { SecureUtil } from "@utils/secure.util";
 import type {
   IComponentDeleteManySchema,
   IComponentPutWithIdSchema,
 } from "@schemas/component.schema";
 import { ComponentService } from "@services/db/component.service";
 import { PermissionUtil } from "@utils/permission.util";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { IApiResponserMethod } from "@utils/secure.util";
 import type { IComponentModel } from "types/models/component.model";
 
-const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async () => {
-    const apiResult = new ApiResult();
+const checkWithId: IApiResponserMethod = async (req, apiResult) => {
+  const reqData = req as IComponentPutWithIdSchema;
 
-    const reqData = req as IComponentPutWithIdSchema;
-
-    const serviceResult = await ComponentService.get({
-      _id: reqData.params._id,
-    });
-
-    if (!serviceResult) {
-      apiResult.status = false;
-      apiResult.setErrorCode = ApiErrorCodes.notFound;
-      apiResult.setStatusCode = ApiStatusCodes.notFound;
-    } else {
-      req.cachedAnyServiceResult = serviceResult;
-    }
-
-    if (!apiResult.status) {
-      await reply.status(apiResult.getStatusCode).send(apiResult);
-    }
+  const serviceResult = await ComponentService.get({
+    _id: reqData.params._id,
   });
+
+  if (!serviceResult) {
+    apiResult.status = false;
+    apiResult.setErrorCode = ApiErrorCodes.notFound;
+    apiResult.setStatusCode = ApiStatusCodes.notFound;
+  } else {
+    req.cachedAnyServiceResult = serviceResult;
+  }
 };
 
-const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async () => {
-    const apiResult = new ApiResult();
+const checkMany: IApiResponserMethod = async (req, apiResult) => {
+  const reqData = req as IComponentDeleteManySchema;
 
-    const reqData = req as IComponentDeleteManySchema;
-
-    const serviceResult = await ComponentService.getMany({
-      _id: reqData.body._id,
-    });
-
-    if (serviceResult.length === 0 || serviceResult.length !== reqData.body._id.length) {
-      apiResult.status = false;
-      apiResult.setErrorCode = ApiErrorCodes.notFound;
-      apiResult.setStatusCode = ApiStatusCodes.notFound;
-    } else {
-      req.cachedAnyServiceResult = serviceResult;
-    }
-
-    if (!apiResult.status) {
-      await reply.status(apiResult.getStatusCode).send(apiResult);
-    }
+  const serviceResult = await ComponentService.getMany({
+    _id: reqData.body._id,
   });
+
+  if (serviceResult.length === 0 || serviceResult.length !== reqData.body._id.length) {
+    apiResult.status = false;
+    apiResult.setErrorCode = ApiErrorCodes.notFound;
+    apiResult.setStatusCode = ApiStatusCodes.notFound;
+  } else {
+    req.cachedAnyServiceResult = serviceResult;
+  }
 };
 
-const checkPermissionWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async () => {
-    const apiResult = new ApiResult();
+const checkPermissionWithId: IApiResponserMethod = async (req, apiResult) => {
+  const reqData = req as IComponentPutWithIdSchema;
 
-    const reqData = req as IComponentPutWithIdSchema;
+  if (
+    !PermissionUtil.checkPermissionRoleRank(
+      req.sessionAuth?.user?.roleId || UserRoleId.User,
+      UserRoleId.SuperAdmin,
+    )
+  ) {
+    const serviceResult = req.cachedAnyServiceResult as IComponentModel;
 
-    if (
-      !PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.SuperAdmin)
-    ) {
-      const serviceResult = req.cachedAnyServiceResult as IComponentModel;
+    const reqToCheck = {
+      key: reqData.body.key,
+      typeId: reqData.body.typeId,
+      title: reqData.body.title,
+      elements: reqData.body.elements.map((item) => ({
+        _id: item._id,
+        key: item.key,
+        rank: item.rank,
+        title: item.title,
+        typeId: item.typeId,
+      })),
+    };
 
-      const reqToCheck = {
-        key: reqData.body.key,
-        typeId: reqData.body.typeId,
-        title: reqData.body.title,
-        elements: reqData.body.elements.map((item) => ({
-          _id: item._id,
-          key: item.key,
-          rank: item.rank,
-          title: item.title,
-          typeId: item.typeId,
-        })),
-      };
+    const serviceToCheck = {
+      key: serviceResult.key,
+      typeId: serviceResult.typeId,
+      title: serviceResult.title,
+      elements: serviceResult.elements.map((item) => ({
+        _id: item._id,
+        key: item.key,
+        rank: item.rank,
+        title: item.title,
+        typeId: item.typeId,
+      })),
+    };
 
-      const serviceToCheck = {
-        key: serviceResult.key,
-        typeId: serviceResult.typeId,
-        title: serviceResult.title,
-        elements: serviceResult.elements.map((item) => ({
-          _id: item._id,
-          key: item.key,
-          rank: item.rank,
-          title: item.title,
-          typeId: item.typeId,
-        })),
-      };
-
-      if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
-        apiResult.status = false;
-        apiResult.setErrorCode = ApiErrorCodes.noPerm;
-        apiResult.setStatusCode = ApiStatusCodes.forbidden;
-      }
+    if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
+      apiResult.status = false;
+      apiResult.setErrorCode = ApiErrorCodes.noPerm;
+      apiResult.setStatusCode = ApiStatusCodes.forbidden;
     }
-
-    if (!apiResult.status) {
-      await reply.status(apiResult.getStatusCode).send(apiResult);
-    }
-  });
+  }
 };
 
 export const ComponentMiddleware = {

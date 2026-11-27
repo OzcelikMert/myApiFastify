@@ -6,84 +6,66 @@ import { PermissionMiddleware } from "@middlewares/validates/permission.middlewa
 import { RequestMiddleware } from "@middlewares/validates/request.middleware";
 import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
 import { SettingSchema } from "@schemas/setting.schema";
-import { SecureUtil } from "@utils/secure.util";
+import { RouterUtil } from "@utils/router.util";
 import type { FastifyInstance } from "fastify";
 
 export const settingRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
   const endPoint = new SettingEndPoint("");
-  fastify.get(
-    endPoint.GET,
-    { preHandler: [RequestMiddleware.check(SettingSchema.get)] },
-    SecureUtil.apiResponser(SettingController.get),
-  );
-  fastify.put(
-    endPoint.UPDATE_GENERAL,
-    {
-      preHandler: [
-        RequestMiddleware.check(SettingSchema.putGeneral),
-        SessionAuthMiddleware.check,
-        PermissionMiddleware.check(SettingEndPointPermission.UPDATE_GENERAL),
-        SettingMiddleware.checkPermissionForGeneral,
-      ],
-    },
-    SecureUtil.apiResponser(SettingController.updateGeneral),
-  );
-  fastify.put(
-    endPoint.UPDATE_SEO,
-    {
-      preHandler: [
-        RequestMiddleware.check(SettingSchema.putSeo),
-        SessionAuthMiddleware.check,
-        PermissionMiddleware.check(SettingEndPointPermission.UPDATE_SEO),
-      ],
-    },
-    SecureUtil.apiResponser(SettingController.updateSEO),
-  );
-  fastify.put(
-    endPoint.UPDATE_CONTACT_FORM,
-    {
-      preHandler: [
-        RequestMiddleware.check(SettingSchema.putContactForm),
-        SessionAuthMiddleware.check,
-        PermissionMiddleware.check(SettingEndPointPermission.UPDATE_CONTACT_FORM),
-        SettingMiddleware.checkPermissionForContactForms,
-      ],
-    },
-    SecureUtil.apiResponser(SettingController.updateContactForm),
-  );
-  fastify.put(
-    endPoint.UPDATE_SOCIAL_MEDIA,
-    {
-      preHandler: [
-        RequestMiddleware.check(SettingSchema.putSocialMedia),
-        SessionAuthMiddleware.check,
-        PermissionMiddleware.check(SettingEndPointPermission.UPDATE_SOCIAL_MEDIA),
-        SettingMiddleware.checkPermissionForSocialMedia,
-      ],
-    },
-    SecureUtil.apiResponser(SettingController.updateSocialMedia),
-  );
-  fastify.put(
-    endPoint.UPDATE_ECOMMERCE,
-    {
-      preHandler: [
-        RequestMiddleware.check(SettingSchema.putECommerce),
-        SessionAuthMiddleware.check,
-        PermissionMiddleware.check(SettingEndPointPermission.UPDATE_ECOMMERCE),
-      ],
-    },
-    SecureUtil.apiResponser(SettingController.updateECommerce),
-  );
-  fastify.put(
-    endPoint.UPDATE_PATH,
-    {
-      preHandler: [
-        RequestMiddleware.check(SettingSchema.putPath),
-        SessionAuthMiddleware.check,
-        PermissionMiddleware.check(SettingEndPointPermission.UPDATE_PATH),
-      ],
-    },
-    SecureUtil.apiResponser(SettingController.updatePath),
-  );
+  const router = new RouterUtil(fastify);
+  router.get(endPoint.GET, {
+    middlewares: [RequestMiddleware.check(SettingSchema.get)],
+    controller: SettingController.get,
+  });
+  router.put(endPoint.UPDATE_GENERAL, {
+    middlewares: [
+      RequestMiddleware.check(SettingSchema.putGeneral),
+      SessionAuthMiddleware.check,
+      PermissionMiddleware.check(SettingEndPointPermission.UPDATE_GENERAL),
+      SettingMiddleware.checkPermissionForGeneral,
+    ],
+    controller: SettingController.updateGeneral,
+  });
+  router.put(endPoint.UPDATE_SEO, {
+    middlewares: [
+      RequestMiddleware.check(SettingSchema.putSeo),
+      SessionAuthMiddleware.check,
+      PermissionMiddleware.check(SettingEndPointPermission.UPDATE_SEO),
+    ],
+    controller: SettingController.updateSEO,
+  });
+  router.put(endPoint.UPDATE_CONTACT_FORM, {
+    middlewares: [
+      RequestMiddleware.check(SettingSchema.putContactForm),
+      SessionAuthMiddleware.check,
+      PermissionMiddleware.check(SettingEndPointPermission.UPDATE_CONTACT_FORM),
+      SettingMiddleware.checkPermissionForContactForms,
+    ],
+    controller: SettingController.updateContactForm,
+  });
+  router.put(endPoint.UPDATE_SOCIAL_MEDIA, {
+    middlewares: [
+      RequestMiddleware.check(SettingSchema.putSocialMedia),
+      SessionAuthMiddleware.check,
+      PermissionMiddleware.check(SettingEndPointPermission.UPDATE_SOCIAL_MEDIA),
+      SettingMiddleware.checkPermissionForSocialMedia,
+    ],
+    controller: SettingController.updateSocialMedia,
+  });
+  router.put(endPoint.UPDATE_ECOMMERCE, {
+    middlewares: [
+      RequestMiddleware.check(SettingSchema.putECommerce),
+      SessionAuthMiddleware.check,
+      PermissionMiddleware.check(SettingEndPointPermission.UPDATE_ECOMMERCE),
+    ],
+    controller: SettingController.updateECommerce,
+  });
+  router.put(endPoint.UPDATE_PATH, {
+    middlewares: [
+      RequestMiddleware.check(SettingSchema.putPath),
+      SessionAuthMiddleware.check,
+      PermissionMiddleware.check(SettingEndPointPermission.UPDATE_PATH),
+    ],
+    controller: SettingController.updatePath,
+  });
   done();
 };

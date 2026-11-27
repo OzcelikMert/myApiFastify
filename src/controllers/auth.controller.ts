@@ -1,9 +1,9 @@
 import { StatusId } from "@constants/status";
 import { ApiErrorCodes } from "@library/api/errorCodes";
 import { ApiStatusCodes } from "@library/api/statusCodes";
-import { IApiResponserMethod } from "@utils/secure.util";
 import type { IAuthPostSchema } from "@schemas/auth.schema";
 import { UserService } from "@services/db/user.service";
+import { IApiResponserMethod } from "@utils/secure.util";
 import { SessionAuthUtil } from "@utils/sessinAuth.util";
 import type { IAuthLoginResultController } from "types/controllers/auth.controller";
 import type { ISessionAuth, ISessionAuthUser } from "types/services/db/sessionAuth.service";

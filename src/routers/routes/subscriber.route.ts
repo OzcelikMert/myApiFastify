@@ -6,78 +6,57 @@ import { PermissionMiddleware } from "@middlewares/validates/permission.middlewa
 import { RequestMiddleware } from "@middlewares/validates/request.middleware";
 import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
 import { SubscriberSchema } from "@schemas/subscriber.schema";
-import { SecureUtil } from "@utils/secure.util";
+import { RouterUtil } from "@utils/router.util";
 import type { FastifyInstance } from "fastify";
 
 export const subscriberRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
   const endPoint = new SubscriberEndPoint("");
-  fastify.get(
-    endPoint.GET,
-    {
-      preHandler: [
-        RequestMiddleware.check(SubscriberSchema.getMany),
-        SessionAuthMiddleware.check,
-        PermissionMiddleware.check(SubscriberEndPointPermission.GET),
-      ],
-    },
-    SecureUtil.apiResponser(SubscriberController.getMany),
-  );
-  fastify.get(
-    endPoint.GET_WITH_EMAIL,
-    { preHandler: [RequestMiddleware.check(SubscriberSchema.getWithEmail)] },
-    SecureUtil.apiResponser(SubscriberController.getWithEmail),
-  );
-  fastify.get(
-    endPoint.GET_WITH_ID,
-    {
-      preHandler: [
-        RequestMiddleware.check(SubscriberSchema.getWithId),
-        SessionAuthMiddleware.check,
-      ],
-    },
-    SecureUtil.apiResponser(SubscriberController.getWithId),
-  );
-  fastify.post(
-    endPoint.ADD,
-    {
-      preHandler: [
-        RequestMiddleware.check(SubscriberSchema.post),
-        SubscribeMiddleware.checkWithEmail(true),
-      ],
-    },
-    SecureUtil.apiResponser(SubscriberController.add),
-  );
-  fastify.delete(
-    endPoint.DELETE,
-    {
-      preHandler: [
-        RequestMiddleware.check(SubscriberSchema.deleteMany),
-        SessionAuthMiddleware.check,
-        PermissionMiddleware.check(SubscriberEndPointPermission.DELETE),
-        SubscribeMiddleware.checkMany,
-      ],
-    },
-    SecureUtil.apiResponser(SubscriberController.deleteMany),
-  );
-  fastify.delete(
-    endPoint.DELETE_WITH_EMAIL,
-    {
-      preHandler: [
-        RequestMiddleware.check(SubscriberSchema.deleteWithEmail),
-        SubscribeMiddleware.checkWithEmail(),
-      ],
-    },
-    SecureUtil.apiResponser(SubscriberController.deleteWithEmail),
-  );
-  fastify.delete(
-    endPoint.DELETE_WITH_ID,
-    {
-      preHandler: [
-        RequestMiddleware.check(SubscriberSchema.deleteWithId),
-        SubscribeMiddleware.checkWithId,
-      ],
-    },
-    SecureUtil.apiResponser(SubscriberController.deleteWithId),
-  );
+  const router = new RouterUtil(fastify);
+  router.get(endPoint.GET, {
+    middlewares: [
+      RequestMiddleware.check(SubscriberSchema.getMany),
+      SessionAuthMiddleware.check,
+      PermissionMiddleware.check(SubscriberEndPointPermission.GET),
+    ],
+    controller: SubscriberController.getMany,
+  });
+  router.get(endPoint.GET_WITH_EMAIL, {
+    middlewares: [RequestMiddleware.check(SubscriberSchema.getWithEmail)],
+    controller: SubscriberController.getWithEmail,
+  });
+  router.get(endPoint.GET_WITH_ID, {
+    middlewares: [RequestMiddleware.check(SubscriberSchema.getWithId), SessionAuthMiddleware.check],
+    controller: SubscriberController.getWithId,
+  });
+  router.post(endPoint.ADD, {
+    middlewares: [
+      RequestMiddleware.check(SubscriberSchema.post),
+      SubscribeMiddleware.checkWithEmail(true),
+    ],
+    controller: SubscriberController.add,
+  });
+  router.delete(endPoint.DELETE, {
+    middlewares: [
+      RequestMiddleware.check(SubscriberSchema.deleteMany),
+      SessionAuthMiddleware.check,
+      PermissionMiddleware.check(SubscriberEndPointPermission.DELETE),
+      SubscribeMiddleware.checkMany,
+    ],
+    controller: SubscriberController.deleteMany,
+  });
+  router.delete(endPoint.DELETE_WITH_EMAIL, {
+    middlewares: [
+      RequestMiddleware.check(SubscriberSchema.deleteWithEmail),
+      SubscribeMiddleware.checkWithEmail(),
+    ],
+    controller: SubscriberController.deleteWithEmail,
+  });
+  router.delete(endPoint.DELETE_WITH_ID, {
+    middlewares: [
+      RequestMiddleware.check(SubscriberSchema.deleteWithId),
+      SubscribeMiddleware.checkWithId,
+    ],
+    controller: SubscriberController.deleteWithId,
+  });
   done();
 };

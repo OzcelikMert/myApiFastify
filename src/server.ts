@@ -14,6 +14,7 @@ import websocketPlugin from "@fastify/websocket";
 import { RequestInitMiddleware } from "@middlewares/init/request.init.middleware";
 import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
 import { routers } from "@routers/index";
+import { SecureUtil } from "@utils/secure.util";
 import chalk from "chalk";
 import fastify, { type FastifyInstance } from "fastify";
 
@@ -52,8 +53,8 @@ export default async function plugin(app: FastifyInstance, _options: {}) {
     );
   });
 
-  await app.addHook("preHandler", RequestInitMiddleware.set);
-  await app.addHook("preHandler", SessionAuthMiddleware.reload);
+  await app.addHook("preHandler", SecureUtil.apiMiddleware(RequestInitMiddleware.set));
+  await app.addHook("preHandler", SecureUtil.apiMiddleware(SessionAuthMiddleware.reload));
 
   await app.register(routers);
 

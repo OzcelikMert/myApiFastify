@@ -1,11 +1,11 @@
 import { Config } from "@configs/index";
 import type { WebSocket } from "@fastify/websocket";
 import { ApiResult } from "@library/api/result";
-import { SecureUtil } from "@utils/secure.util";
-import { ViewService } from "@services/db/view.service";
-import type { FastifyReply, FastifyRequest } from "fastify";
-import type { IViewGetTotalResultService } from "types/services/db/view.service";
 import { DateLibrary } from "@library/variable/date";
+import { ViewService } from "@services/db/view.service";
+import type { IApiResponserMethod } from "@utils/secure.util";
+import type { FastifyRequest } from "fastify";
+import type { IViewGetTotalResultService } from "types/services/db/view.service";
 
 const sendVisitorCount = (connection?: WebSocket) => {
   const apiResult = new ApiResult<number>();
@@ -19,55 +19,37 @@ const sendVisitorCount = (connection?: WebSocket) => {
   }
 };
 
-const getNumber = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async () => {
-    const apiResult = new ApiResult<{
-      averageTotal: number;
-      weeklyTotal: number;
-    }>();
-
-    const dateStart = new Date();
-    DateLibrary.addDays(dateStart, -7);
-
-    const serviceResult = await ViewService.getTotalWithDate({
-      dateStart: dateStart,
-    });
-
-    let total = 0;
-
-    for (const data of serviceResult) {
-      total += data.total;
-    }
-
-    const averageTotal = Math.ceil(total / 7);
-    const weeklyTotal = total;
-
-    apiResult.data = {
-      averageTotal: averageTotal,
-      weeklyTotal: weeklyTotal,
-    };
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
+const getNumber: IApiResponserMethod<{
+  averageTotal: number;
+  weeklyTotal: number;
+}> = async (req, apiResult) => {
+  const dateStart = new Date();
+  DateLibrary.addDays(dateStart, -7);
+  const serviceResult = await ViewService.getTotalWithDate({
+    dateStart: dateStart,
   });
+  let total = 0;
+  for (const data of serviceResult) {
+    total += data.total;
+  }
+  const averageTotal = Math.ceil(total / 7);
+  const weeklyTotal = total;
+  apiResult.data = {
+    averageTotal: averageTotal,
+    weeklyTotal: weeklyTotal,
+  };
 };
 
-const getStatistics = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async () => {
-    const apiResult = new ApiResult<{
-      day: IViewGetTotalResultService[];
-      country: IViewGetTotalResultService[];
-    }>();
-
-    const dateStart = new Date();
-    DateLibrary.addDays(dateStart, -7);
-
-    apiResult.data = {
-      day: await ViewService.getTotalWithDate({ dateStart: dateStart }),
-      country: await ViewService.getTotalWithCountry({ dateStart: dateStart }),
-    };
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
-  });
+const getStatistics: IApiResponserMethod<{
+  day: IViewGetTotalResultService[];
+  country: IViewGetTotalResultService[];
+}> = async (req, apiResult) => {
+  const dateStart = new Date();
+  DateLibrary.addDays(dateStart, -7);
+  apiResult.data = {
+    day: await ViewService.getTotalWithDate({ dateStart: dateStart }),
+    country: await ViewService.getTotalWithCountry({ dateStart: dateStart }),
+  };
 };
 
 const webSocketLiveVisitorCount = async (connection: WebSocket, _req: FastifyRequest) => {

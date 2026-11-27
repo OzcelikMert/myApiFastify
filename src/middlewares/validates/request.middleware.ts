@@ -1,42 +1,39 @@
 import { ApiErrorCodes } from "@library/api/errorCodes";
-import { ApiResult } from "@library/api/result";
 import { ApiStatusCodes } from "@library/api/statusCodes";
-import type { FastifyReply, FastifyRequest } from "fastify";
-import type { ZodSchema } from "zod";
+import type { IApiResponserMethod } from "@utils/secure.util";
+import type { ZodType } from "zod";
 
-const check = (schema: ZodSchema) => async (req: FastifyRequest, reply: FastifyReply) => {
-  const apiResult = new ApiResult<any, any>();
-  try {
-    const validatedData = await schema.safeParseAsync({
-      body: req.body,
-      query: req.query,
-      params: req.params,
-    });
-    if (validatedData.success) {
-      req = Object.assign(req, validatedData.data);
-    } else {
+const check =
+  (schema: ZodType): IApiResponserMethod =>
+  async (req, apiResult) => {
+    try {
+      const validatedData = await schema.safeParseAsync({
+        body: req.body,
+        query: req.query,
+        params: req.params,
+      });
+
+      if (validatedData.success) {
+        Object.assign(req, validatedData.data);
+        return;
+      }
+
       apiResult.status = false;
       apiResult.message = validatedData.error.format();
-      apiResult.customData = Object.assign(
-        { query: req.query },
-        { body: req.body },
-        { params: req.params },
-      );
-      apiResult.setErrorCode = ApiErrorCodes.incorrectData;
-      apiResult.setStatusCode = ApiStatusCodes.badRequest;
+      apiResult.customData = {
+        query: req.query,
+        body: req.body,
+        params: req.params,
+      };
+    } catch (error: any) {
+      apiResult.status = false;
+      apiResult.message = error.format ? error.format() : (error.errors ?? "");
     }
-  } catch (e: any) {
-    apiResult.status = false;
-    apiResult.message = e.format ? e.format() : (e.errors ?? "");
+
     apiResult.setErrorCode = ApiErrorCodes.incorrectData;
     apiResult.setStatusCode = ApiStatusCodes.badRequest;
-  } finally {
-    if (!apiResult.status) {
-      await reply.status(apiResult.getStatusCode).send(apiResult);
-    }
-  }
-};
+  };
 
 export const RequestMiddleware = {
-  check: check,
+  check,
 };

@@ -1,7 +1,7 @@
 import { ApiErrorCodes, getApiErrorCodeMessage } from "./errorCodes";
 import { ApiStatusCodes, getApiStatusCodeMessage } from "./statusCodes";
 
-export class ApiResult<Data = null, CustomData = null> {
+export class ApiResult<Data = null, CustomData = any> {
   private errorCode: ApiErrorCodes = ApiErrorCodes.success;
   get getErrorCode() {
     return this.errorCode;

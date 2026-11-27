@@ -1,5 +1,3 @@
-import { ApiResult } from "@library/api/result";
-import { IApiResponserMethod, SecureUtil } from "@utils/secure.util";
 import type {
   IComponentDeleteManySchema,
   IComponentGetManySchema,
@@ -10,7 +8,8 @@ import type {
 } from "@schemas/component.schema";
 import { ComponentCacheService } from "@services/cache/component.cache.service";
 import { ComponentService } from "@services/db/component.service";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { IApiResponserMethod } from "@utils/secure.util";
+import type { FastifyRequest } from "fastify";
 import { ComponentCachePolicy } from "policies/cache/component.cache.policy";
 import type { IComponentModel } from "types/models/component.model";
 import type { IComponentGetDetailedResultService } from "types/services/db/component.service";
@@ -27,67 +26,54 @@ const getWithId: IApiResponserMethod<IComponentGetDetailedResultService | null> 
   });
 };
 
-const getWithKey = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser<IComponentGetDetailedResultService>(
-    req,
-    reply,
-    async (apiResult) => {
-      const reqData = req as IComponentGetWithKeySchema;
-
-      apiResult.data = await ComponentService.getDetailed({
-        ...reqData.params,
-        ...reqData.query,
-      });
-    },
-  );
-};
-
-const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser<IComponentGetDetailedResultService[]>(
-    req,
-    reply,
-    async (apiResult) => {
-      const reqData = req as IComponentGetManySchema;
-      const isCachable = ComponentCachePolicy.getMany(req);
-
-      if (isCachable) {
-        apiResult.data = await ComponentCacheService.get(reqData.query);
-        if (
-          apiResult.data &&
-          (apiResult.data.length === 0 ||
-            (reqData.query._id && apiResult.data.length !== reqData.query._id.length))
-        ) {
-          apiResult.data = null;
-        }
-      }
-
-      if (apiResult.data == null) {
-        apiResult.data = await ComponentService.getManyDetailed({
-          ...reqData.query,
-        });
-        if (isCachable && apiResult.data.length > 0) {
-          await ComponentCacheService.add(reqData.query, apiResult.data);
-        }
-      }
-    },
-  );
-};
-
-const add = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser<IComponentModel>(req, reply, async (apiResult) => {
-    const reqData = req as IComponentPostSchema;
-
-    apiResult.data = await ComponentService.add({
-      ...reqData.body,
-      authorId: req.sessionAuth!.user!.userId.toString(),
-      lastAuthorId: req.sessionAuth!.user!.userId.toString(),
-    });
-
-    await ComponentCacheService.deleteMany({});
+const getWithKey: IApiResponserMethod<IComponentGetDetailedResultService> = async (
+  req,
+  apiResult,
+) => {
+  const reqData = req as IComponentGetWithKeySchema;
+  apiResult.data = await ComponentService.getDetailed({
+    ...reqData.params,
+    ...reqData.query,
   });
 };
 
-const updateWithId = async (req: FastifyRequest) => {
+const getMany: IApiResponserMethod<IComponentGetDetailedResultService[]> = async (
+  req,
+  apiResult,
+) => {
+  const reqData = req as IComponentGetManySchema;
+  const isCachable = ComponentCachePolicy.getMany(req);
+  if (isCachable) {
+    apiResult.data = await ComponentCacheService.get(reqData.query);
+    if (
+      apiResult.data &&
+      (apiResult.data.length === 0 ||
+        (reqData.query._id && apiResult.data.length !== reqData.query._id.length))
+    ) {
+      apiResult.data = null;
+    }
+  }
+  if (apiResult.data == null) {
+    apiResult.data = await ComponentService.getManyDetailed({
+      ...reqData.query,
+    });
+    if (isCachable && apiResult.data.length > 0) {
+      await ComponentCacheService.add(reqData.query, apiResult.data);
+    }
+  }
+};
+
+const add: IApiResponserMethod<IComponentModel> = async (req, apiResult) => {
+  const reqData = req as IComponentPostSchema;
+  apiResult.data = await ComponentService.add({
+    ...reqData.body,
+    authorId: req.sessionAuth!.user!.userId.toString(),
+    lastAuthorId: req.sessionAuth!.user!.userId.toString(),
+  });
+  await ComponentCacheService.deleteMany({});
+};
+
+const updateWithId: IApiResponserMethod = async (req) => {
   const reqData = req as IComponentPutWithIdSchema;
 
   await ComponentService.update({
@@ -99,16 +85,12 @@ const updateWithId = async (req: FastifyRequest) => {
   await ComponentCacheService.deleteMany({ _id: [reqData.params._id] });
 };
 
-const deleteMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await SecureUtil.apiResponser(req, reply, async (apiResult) => {
-    const reqData = req as IComponentDeleteManySchema;
-
-    await ComponentService.deleteMany({
-      ...reqData.body,
-    });
-
-    await ComponentCacheService.deleteMany(reqData.body);
+const deleteMany: IApiResponserMethod<unknown> = async (req, apiResult) => {
+  const reqData = req as IComponentDeleteManySchema;
+  await ComponentService.deleteMany({
+    ...reqData.body,
   });
+  await ComponentCacheService.deleteMany(reqData.body);
 };
 
 export const ComponentController = {
