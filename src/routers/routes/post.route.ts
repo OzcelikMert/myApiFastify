@@ -1,50 +1,43 @@
-import { FastifyInstance } from 'fastify';
-import { PostSchema } from '@schemas/post.schema';
-import { PostController } from '@controllers/post.controller';
-import { PostMiddleware } from '@middlewares/post.middleware';
-import { ViewMiddleware } from '@middlewares/view.middleware';
-import { RequestMiddleware } from '@middlewares/validates/request.middleware';
-import { SessionAuthMiddleware } from '@middlewares/validates/sessionAuth.middleware';
-import { PermissionMiddleware } from '@middlewares/validates/permission.middleware';
-import { PermissionUtil } from '@utils/permission.util';
-import { PostEndPoint } from '@constants/endPoints/post.endPoint';
-import { PostEndPointPermission } from '@constants/endPointPermissions/post.endPoint.permission';
+import { PostEndPointPermission } from "@constants/endPointPermissions/post.endPoint.permission";
+import { PostEndPoint } from "@constants/endPoints/post.endPoint";
+import { PostController } from "@controllers/post.controller";
+import { PostMiddleware } from "@middlewares/post.middleware";
+import { PermissionMiddleware } from "@middlewares/validates/permission.middleware";
+import { RequestMiddleware } from "@middlewares/validates/request.middleware";
+import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
+import { PostSchema } from "@schemas/post.schema";
+import { PermissionUtil } from "@utils/permission.util";
+import { SecureUtil } from "@utils/secure.util";
+import type { FastifyInstance } from "fastify";
 
-export const postRoute = function (
-  fastify: FastifyInstance,
-  opts: {},
-  done: () => void
-) {
-  const endPoint = new PostEndPoint('');
+export const postRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
+  const endPoint = new PostEndPoint("");
   fastify.get(
     endPoint.GET,
     { preHandler: [RequestMiddleware.check(PostSchema.getMany)] },
-    PostController.getMany
+    SecureUtil.apiResponser(PostController.getMany),
   );
   fastify.get(
     endPoint.GET_COUNT,
     { preHandler: [RequestMiddleware.check(PostSchema.getCount)] },
-    PostController.getCount
+    SecureUtil.apiResponser(PostController.getCount),
   );
   fastify.get(
     endPoint.GET_WITH_URL,
     { preHandler: [RequestMiddleware.check(PostSchema.getWithURL)] },
-    PostController.getWithURL
+    SecureUtil.apiResponser(PostController.getWithURL),
   );
   fastify.get(
     endPoint.GET_PREV_NEXT_WITH_ID,
     { preHandler: [RequestMiddleware.check(PostSchema.getPrevNextWithId)] },
-    PostController.getPrevNextWithId
+    SecureUtil.apiResponser(PostController.getPrevNextWithId),
   );
   fastify.get(
     endPoint.GET_WITH_ID,
     {
-      preHandler: [
-        RequestMiddleware.check(PostSchema.getWithId),
-        SessionAuthMiddleware.check,
-      ],
+      preHandler: [RequestMiddleware.check(PostSchema.getWithId), SessionAuthMiddleware.check],
     },
-    PostController.getWithId
+    SecureUtil.apiResponser(PostController.getWithId),
   );
   fastify.post(
     endPoint.ADD,
@@ -55,7 +48,7 @@ export const postRoute = function (
         PermissionMiddleware.check(PermissionUtil.getPostPermission()),
       ],
     },
-    PostController.add
+    SecureUtil.apiResponser(PostController.add),
   );
   fastify.post(
     endPoint.ADD_PRODUCT,
@@ -66,7 +59,7 @@ export const postRoute = function (
         PermissionMiddleware.check(PostEndPointPermission.ADD_PRODUCT),
       ],
     },
-    PostController.addProduct
+    SecureUtil.apiResponser(PostController.addProduct),
   );
   fastify.put(
     endPoint.UPDATE_VIEW_WITH_ID,
@@ -77,7 +70,7 @@ export const postRoute = function (
         //ViewMiddleware.check,
       ],
     },
-    PostController.updateViewWithId
+    SecureUtil.apiResponser(PostController.updateViewWithId),
   );
   fastify.put(
     endPoint.UPDATE_RANK_WITH_ID,
@@ -91,7 +84,7 @@ export const postRoute = function (
         PostMiddleware.checkIsAuthorWithId,
       ],
     },
-    PostController.updateRankWithId
+    SecureUtil.apiResponser(PostController.updateRankWithId),
   );
   fastify.put(
     endPoint.UPDATE_STATUS,
@@ -105,7 +98,7 @@ export const postRoute = function (
         PostMiddleware.checkIsAuthorMany,
       ],
     },
-    PostController.updateStatusMany
+    SecureUtil.apiResponser(PostController.updateStatusMany),
   );
   fastify.put(
     endPoint.UPDATE_PRODUCT_WITH_ID,
@@ -119,7 +112,7 @@ export const postRoute = function (
         PostMiddleware.checkPermissionWithId,
       ],
     },
-    PostController.updateProductWithId
+    SecureUtil.apiResponser(PostController.updateProductWithId),
   );
   fastify.put(
     endPoint.UPDATE_WITH_ID,
@@ -134,7 +127,7 @@ export const postRoute = function (
         PostMiddleware.checkPermissionWithId,
       ],
     },
-    PostController.updateWithId
+    SecureUtil.apiResponser(PostController.updateWithId),
   );
   fastify.delete(
     endPoint.DELETE,
@@ -147,7 +140,7 @@ export const postRoute = function (
         PostMiddleware.checkIsAuthorMany,
       ],
     },
-    PostController.deleteMany
+    SecureUtil.apiResponser(PostController.deleteMany),
   );
   fastify.delete(
     endPoint.DELETE_PRODUCT,
@@ -160,7 +153,7 @@ export const postRoute = function (
         PostMiddleware.checkIsAuthorMany,
       ],
     },
-    PostController.deleteProductMany
+    SecureUtil.apiResponser(PostController.deleteProductMany),
   );
   done();
 };

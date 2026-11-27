@@ -1,21 +1,21 @@
-import { object, string, number, array, boolean, z } from 'zod';
-import { ProductTypeId } from '@constants/productTypes';
-import { StatusId } from '@constants/status';
-import { PostTypeId } from '@constants/postTypes';
-import { PageTypeId } from '@constants/pageTypes';
-import { AttributeTypeId } from '@constants/attributeTypes';
-import { ZodUtil } from '@utils/zod.util';
-import { PostSortTypeId } from '@constants/postSortTypes';
+import { AttributeTypeId } from "@constants/attributeTypes";
+import { PageTypeId } from "@constants/pageTypes";
+import { PostSortTypeId } from "@constants/postSortTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { ProductTypeId } from "@constants/productTypes";
+import { StatusId } from "@constants/status";
+import { ZodUtil } from "@utils/zod.util";
+import { array, boolean, number, object, string, z } from "zod";
 
 const schemaECommerceShipping = object({
-  width: string().default(''),
-  height: string().default(''),
-  depth: string().default(''),
-  weight: string().default(''),
+  width: string().default(""),
+  height: string().default(""),
+  depth: string().default(""),
+  weight: string().default(""),
 });
 
 const schemaECommerceInventory = object({
-  sku: string().default(''),
+  sku: string().default(""),
   quantity: number().default(0),
   isManageStock: boolean().default(false),
 });
@@ -144,12 +144,10 @@ const getWithIdSchema = object({
 
 const getManySchema = object({
   query: object({
-    typeId: ZodUtil.convertToArray(
-      array(ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)))
-    ),
+    typeId: ZodUtil.convertToArray(array(ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)))),
     _id: ZodUtil.convertToArray(array(string().min(1))).optional(),
     pageTypeId: ZodUtil.convertToArray(
-      array(ZodUtil.convertToNumber(z.nativeEnum(PageTypeId)))
+      array(ZodUtil.convertToNumber(z.nativeEnum(PageTypeId))),
     ).optional(),
     langId: string().optional(),
     title: string().optional(),
@@ -157,9 +155,7 @@ const getManySchema = object({
     authorId: string().optional(),
     count: z.coerce.number().optional(),
     page: z.coerce.number().optional(),
-    sortTypeId: ZodUtil.convertToNumber(
-      z.nativeEnum(PostSortTypeId)
-    ).optional(),
+    sortTypeId: ZodUtil.convertToNumber(z.nativeEnum(PostSortTypeId)).optional(),
     categories: ZodUtil.convertToArray(array(string().min(1))).optional(),
     tags: ZodUtil.convertToArray(array(string().min(1))).optional(),
     ignorePostId: ZodUtil.convertToArray(array(string().min(1))).optional(),
@@ -269,23 +265,17 @@ const deleteProductManySchema = object({
 export type IPostGetWithIdSchema = z.infer<typeof getWithIdSchema>;
 export type IPostGetManySchema = z.infer<typeof getManySchema>;
 export type IPostGetWithURLSchema = z.infer<typeof getWithURLSchema>;
-export type IPostGetPrevNextWithURLSchema = z.infer<
-  typeof getPrevNextWithIdSchema
->;
+export type IPostGetPrevNextWithURLSchema = z.infer<typeof getPrevNextWithIdSchema>;
 export type IPostGetCountSchema = z.infer<typeof getCountSchema>;
 export type IPostPostSchema = z.infer<typeof postSchema>;
 export type IPostPostProductSchema = z.infer<typeof postProductSchema>;
 export type IPostPutWithIdSchema = z.infer<typeof putWithIdSchema>;
-export type IPostPutProductWithIdSchema = z.infer<
-  typeof putProductWithIdSchema
->;
+export type IPostPutProductWithIdSchema = z.infer<typeof putProductWithIdSchema>;
 export type IPostPutStatusManySchema = z.infer<typeof putStatusManySchema>;
 export type IPostPutRankWithIdSchema = z.infer<typeof putRankWithIdSchema>;
 export type IPostPutViewWithIdSchema = z.infer<typeof putViewWithIdSchema>;
 export type IPostDeleteManySchema = z.infer<typeof deleteManySchema>;
-export type IPostDeleteProductManySchema = z.infer<
-  typeof deleteProductManySchema
->;
+export type IPostDeleteProductManySchema = z.infer<typeof deleteProductManySchema>;
 
 export const PostSchema = {
   getWithId: getWithIdSchema,

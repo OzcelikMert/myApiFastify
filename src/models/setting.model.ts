@@ -1,16 +1,16 @@
-import * as mongoose from 'mongoose';
-import { languageModel } from '@models/language.model';
-import {
-  ISettingContactModel,
+import { CurrencyId } from "@constants/currencyTypes";
+import { languageModel } from "@models/language.model";
+import * as mongoose from "mongoose";
+import type {
   ISettingContactFormModel,
+  ISettingContactModel,
+  ISettingECommerceModel,
   ISettingModel,
+  ISettingPathContentModel,
+  ISettingPathModel,
   ISettingSeoContentModel,
   ISettingSocialMediaModel,
-  ISettingECommerceModel,
-  ISettingPathModel,
-  ISettingPathContentModel,
-} from 'types/models/setting.model';
-import { CurrencyId } from '@constants/currencyTypes';
+} from "types/models/setting.model";
 
 const schemaPathContent = new mongoose.Schema<ISettingPathContentModel>(
   {
@@ -19,9 +19,13 @@ const schemaPathContent = new mongoose.Schema<ISettingPathContentModel>(
       ref: languageModel,
       required: true,
     },
-    asPath: { type: String, default: '' },
+    asPath: { type: String, default: "" },
   },
-  { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true } }
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
 );
 
 const schemaPath = new mongoose.Schema<ISettingPathModel>(
@@ -31,17 +35,17 @@ const schemaPath = new mongoose.Schema<ISettingPathModel>(
     path: { type: String, required: true },
     contents: { type: [schemaPathContent], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const schemaContactForm = new mongoose.Schema<ISettingContactFormModel>({
-  title: { type: String, default: '' },
-  name: { type: String, default: '' },
-  targetEmail: { type: String, default: '' },
-  email: { type: String, default: '' },
-  key: { type: String, default: '' },
-  password: { type: String, default: '' },
-  host: { type: String, default: '' },
+  title: { type: String, default: "" },
+  name: { type: String, default: "" },
+  targetEmail: { type: String, default: "" },
+  email: { type: String, default: "" },
+  key: { type: String, default: "" },
+  password: { type: String, default: "" },
+  host: { type: String, default: "" },
   port: { type: Number, default: 465 },
   hasSSL: { type: Boolean, default: false },
 });
@@ -74,21 +78,25 @@ const schemaSEOContent = new mongoose.Schema<ISettingSeoContentModel>(
       ref: languageModel,
       required: true,
     },
-    title: { type: String, default: '' },
-    content: { type: String, default: '' },
+    title: { type: String, default: "" },
+    content: { type: String, default: "" },
     tags: { type: [String], default: [] },
   },
-  { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true } }
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
 );
 
 const schema = new mongoose.Schema<ISettingModel>(
   {
-    icon: { type: String, default: '' },
-    logo: { type: String, default: '' },
-    logoTwo: { type: String, default: '' },
-    head: { type: String, default: '' },
-    script: { type: String, default: '' },
-    googleAnalyticURL: { type: String, default: 'javascript:void(0);' },
+    icon: { type: String, default: "" },
+    logo: { type: String, default: "" },
+    logoTwo: { type: String, default: "" },
+    head: { type: String, default: "" },
+    script: { type: String, default: "" },
+    googleAnalyticURL: { type: String, default: "javascript:void(0);" },
     seoContents: { type: [schemaSEOContent], default: [] },
     contact: { type: schemaContact },
     contactForms: { type: [schemaContactForm], default: [] },
@@ -96,26 +104,26 @@ const schema = new mongoose.Schema<ISettingModel>(
     eCommerce: { type: schemaECommerce },
     paths: { type: [schemaPath], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-schemaSEOContent.virtual('lang', {
-  ref: 'languages',
-  localField: 'langId',
-  foreignField: '_id',
+schemaSEOContent.virtual("lang", {
+  ref: "languages",
+  localField: "langId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-schemaPathContent.virtual('lang', {
-  ref: 'languages',
-  localField: 'langId',
-  foreignField: '_id',
+schemaPathContent.virtual("lang", {
+  ref: "languages",
+  localField: "langId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-export const settingModel = mongoose.model<
-  ISettingModel,
-  mongoose.Model<ISettingModel>
->('settings', schema);
+export const settingModel = mongoose.model<ISettingModel, mongoose.Model<ISettingModel>>(
+  "settings",
+  schema,
+);

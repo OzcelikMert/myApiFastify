@@ -1,20 +1,20 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { ApiErrorCodes } from '@library/api/errorCodes';
-import { ApiStatusCodes } from '@library/api/statusCodes';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { UserRoleId } from '@constants/userRoles';
-import { PermissionUtil } from '@utils/permission.util';
-import {
+import { UserRoleId } from "@constants/userRoles";
+import { ApiErrorCodes } from "@library/api/errorCodes";
+import { ApiResult } from "@library/api/result";
+import { ApiStatusCodes } from "@library/api/statusCodes";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   IPostCommentDeleteManySchema,
   IPostCommentPutWithIdSchema,
-} from '@schemas/postComment.schema';
-import { PostCommentService } from '@services/db/postComment.service';
-import { PostService } from '@services/db/post.service';
-import { IPostCommentModel } from 'types/models/postComment.model';
+} from "@schemas/postComment.schema";
+import { PostService } from "@services/db/post.service";
+import { PostCommentService } from "@services/db/postComment.service";
+import { PermissionUtil } from "@utils/permission.util";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { IPostCommentModel } from "types/models/postComment.model";
 
 const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostCommentPutWithIdSchema;
@@ -40,7 +40,7 @@ const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostCommentDeleteManySchema;
@@ -51,10 +51,7 @@ const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
       postId: reqData.body.postId,
     });
 
-    if (
-      serviceResult.length === 0 ||
-      serviceResult.length != reqData.body._id.length
-    ) {
+    if (serviceResult.length === 0 || serviceResult.length !== reqData.body._id.length) {
       apiResult.status = false;
       apiResult.setErrorCode = ApiErrorCodes.notFound;
       apiResult.setStatusCode = ApiStatusCodes.notFound;
@@ -68,28 +65,17 @@ const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
   });
 };
 
-const checkIsAuthorWithId = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const checkIsAuthorWithId = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
-    const reqData = req as IPostCommentPutWithIdSchema;
+    const _reqData = req as IPostCommentPutWithIdSchema;
 
-    if (
-      !PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.Editor
-      )
-    ) {
+    if (!PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.Editor)) {
       const serviceResult = req.cachedAnyServiceResult as IPostCommentModel;
 
       if (serviceResult) {
-        if (
-          serviceResult.authorId.toString() !=
-          req.sessionAuth!.user?.userId.toString()
-        ) {
+        if (serviceResult.authorId.toString() !== req.sessionAuth?.user?.userId.toString()) {
           apiResult.status = false;
           apiResult.setErrorCode = ApiErrorCodes.noPerm;
           apiResult.setStatusCode = ApiStatusCodes.forbidden;
@@ -103,31 +89,20 @@ const checkIsAuthorWithId = async (
   });
 };
 
-const checkIsAuthorWithIdForPost = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const checkIsAuthorWithIdForPost = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostCommentPutWithIdSchema;
 
-    if (
-      !PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.Editor
-      )
-    ) {
+    if (!PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.Editor)) {
       const serviceResult = await PostService.get({
         _id: reqData.body.postId,
         typeId: reqData.body.postTypeId,
       });
 
       if (serviceResult) {
-        if (
-          serviceResult.authorId.toString() !=
-          req.sessionAuth!.user?.userId.toString()
-        ) {
+        if (serviceResult.authorId.toString() !== req.sessionAuth?.user?.userId.toString()) {
           apiResult.status = false;
           apiResult.setErrorCode = ApiErrorCodes.noPerm;
           apiResult.setStatusCode = ApiStatusCodes.forbidden;

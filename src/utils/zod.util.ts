@@ -1,4 +1,4 @@
-import { z, ZodTypeAny } from 'zod';
+import { type ZodTypeAny, z } from "zod";
 
 export enum ZodUtilVariableType {
   Number = 1,
@@ -7,7 +7,7 @@ export enum ZodUtilVariableType {
 
 const convertToNumber = <T extends ZodTypeAny>(schema: T) => {
   return z.preprocess((a) => {
-    if (typeof a === 'string') {
+    if (typeof a === "string") {
       return Number(a) || a;
     }
     return a;

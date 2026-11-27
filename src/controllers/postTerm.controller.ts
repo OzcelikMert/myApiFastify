@@ -1,27 +1,27 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import {
+import { UserRoleId } from "@constants/userRoles";
+import { ApiResult } from "@library/api/result";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   IPostTermDeleteManySchema,
-  IPostTermGetWithIdSchema,
   IPostTermGetManySchema,
-  IPostTermPostSchema,
-  IPostTermPutWithIdSchema,
+  IPostTermGetWithIdSchema,
   IPostTermGetWithURLSchema,
+  IPostTermPostSchema,
   IPostTermPutRankWithIdSchema,
   IPostTermPutStatusManySchema,
   IPostTermPutViewWithIdSchema,
-} from '@schemas/postTerm.schema';
-import { PostTermService } from '@services/db/postTerm.service';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { PermissionUtil } from '@utils/permission.util';
-import { UserRoleId } from '@constants/userRoles';
-import { IPostTermModel } from 'types/models/postTerm.model';
-import { IPostTermGetDetailedResultService } from 'types/services/db/postTerm.service';
-import { PostTermCacheService } from '@services/cache/postTerm.cache.service';
-import { PostTermCachePolicy } from 'policies/cache/postTerm.cache.policy';
+  IPostTermPutWithIdSchema,
+} from "@schemas/postTerm.schema";
+import { PostTermCacheService } from "@services/cache/postTerm.cache.service";
+import { PostTermService } from "@services/db/postTerm.service";
+import { PermissionUtil } from "@utils/permission.util";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { PostTermCachePolicy } from "policies/cache/postTerm.cache.policy";
+import type { IPostTermModel } from "types/models/postTerm.model";
+import type { IPostTermGetDetailedResultService } from "types/services/db/postTerm.service";
 
 const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostTermGetDetailedResultService>();
 
     const reqData = req as IPostTermGetWithIdSchema;
@@ -29,11 +29,8 @@ const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
     apiResult.data = await PostTermService.getDetailed({
       ...reqData.params,
       ...reqData.query,
-      ...(!PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.Editor
-      )
-        ? { authorId: req.sessionAuth!.user!.userId.toString() }
+      ...(!PermissionUtil.checkPermissionRoleRank(req.sessionAuth!.user!.roleId, UserRoleId.Editor)
+        ? { authorId: req.sessionAuth?.user?.userId.toString() }
         : {}),
     });
 
@@ -42,33 +39,31 @@ const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostTermGetDetailedResultService[]>();
 
     const reqData = req as IPostTermGetManySchema;
     const isCachable = PostTermCachePolicy.getMany(req);
 
     if (isCachable) {
-      apiResult.data = await PostTermCacheService.get<
-        IPostTermGetDetailedResultService[]
-      >({ ...reqData.query, typeId: reqData.query.typeId![0] });
+      apiResult.data = await PostTermCacheService.get<IPostTermGetDetailedResultService[]>({
+        ...reqData.query,
+        typeId: reqData.query.typeId![0],
+      });
     }
 
     if (apiResult.data == null) {
       apiResult.data = await PostTermService.getManyDetailed({
         ...reqData.query,
         ...(req.isFromAdminPanel &&
-        !PermissionUtil.checkPermissionRoleRank(
-          req.sessionAuth!.user!.roleId,
-          UserRoleId.Editor
-        )
-          ? { authorId: req.sessionAuth!.user!.userId.toString() }
+        !PermissionUtil.checkPermissionRoleRank(req.sessionAuth!.user!.roleId, UserRoleId.Editor)
+          ? { authorId: req.sessionAuth?.user?.userId.toString() }
           : {}),
       });
       if (isCachable && apiResult.data.length > 0) {
         await PostTermCacheService.add(
           { ...reqData.query, typeId: reqData.query.typeId![0] },
-          apiResult.data
+          apiResult.data,
         );
       }
     }
@@ -78,7 +73,7 @@ const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getWithURL = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostTermGetDetailedResultService>();
 
     const reqData = req as IPostTermGetWithURLSchema;
@@ -93,7 +88,7 @@ const getWithURL = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const add = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostTermModel>();
 
     const reqData = req as IPostTermPostSchema;
@@ -111,7 +106,7 @@ const add = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostTermPutWithIdSchema;
@@ -129,7 +124,7 @@ const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateRankWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostTermPutRankWithIdSchema;
@@ -147,7 +142,7 @@ const updateRankWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateViewWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostTermPutViewWithIdSchema;
@@ -162,7 +157,7 @@ const updateViewWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateStatusMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostTermPutStatusManySchema;
@@ -179,7 +174,7 @@ const updateStatusMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const deleteMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostTermDeleteManySchema;
@@ -187,7 +182,7 @@ const deleteMany = async (req: FastifyRequest, reply: FastifyReply) => {
     await PostTermService.deleteMany({
       ...reqData.body,
     });
-    
+
     await PostTermCacheService.deleteMany(reqData.body);
 
     await reply.status(apiResult.getStatusCode).send(apiResult);

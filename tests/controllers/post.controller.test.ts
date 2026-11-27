@@ -1,12 +1,9 @@
-import { jest, describe, expect, beforeAll, afterAll, it } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, it, jest } from "@jest/globals";
 
 const mockReply = {
-    send: jest.fn(),
+	send: jest.fn(),
 };
-  
 
-describe('PostController', () => {
-  it('should return posts by typeId', async () => {
-    
-  });
+describe("PostController", () => {
+	it("should return posts by typeId", async () => {});
 });

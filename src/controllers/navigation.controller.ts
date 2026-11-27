@@ -1,40 +1,34 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { NavigationService } from '@services/db/navigation.service';
-import {
+import { ApiResult } from "@library/api/result";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   INavigationDeleteManySchema,
-  INavigationGetWithIdSchema,
   INavigationGetManySchema,
+  INavigationGetWithIdSchema,
   INavigationPostSchema,
-  INavigationPutWithIdSchema,
   INavigationPutRankWithIdSchema,
   INavigationPutStatusManySchema,
-} from '@schemas/navigation.schema';
-import { INavigationModel } from 'types/models/navigation.model';
-import { INavigationGetDetailedResultService } from 'types/services/db/navigation.service';
-import { NavigationCacheService } from '@services/cache/navigation.cache.service';
-import { NavigationCachePolicy } from 'policies/cache/navigation.cache.policy';
+  INavigationPutWithIdSchema,
+} from "@schemas/navigation.schema";
+import { NavigationCacheService } from "@services/cache/navigation.cache.service";
+import { NavigationService } from "@services/db/navigation.service";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { NavigationCachePolicy } from "policies/cache/navigation.cache.policy";
+import type { INavigationModel } from "types/models/navigation.model";
+import type { INavigationGetDetailedResultService } from "types/services/db/navigation.service";
 
 const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
-    const apiResult = new ApiResult<INavigationGetDetailedResultService>();
-
+  await SecureUtil.apiResponser<INavigationGetDetailedResultService | null>(req, reply, async (apiResult) => {
     const reqData = req as INavigationGetWithIdSchema;
 
     apiResult.data = await NavigationService.getDetailed({
       ...reqData.params,
       ...reqData.query,
     });
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
   });
 };
 
 const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
-    const apiResult = new ApiResult<INavigationGetDetailedResultService[]>();
-
+  await SecureUtil.apiResponser<INavigationGetDetailedResultService[]>(req, reply, async (apiResult) => {
     const reqData = req as INavigationGetManySchema;
     const isCachable = NavigationCachePolicy.getMany(req);
 
@@ -50,15 +44,11 @@ const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
         await NavigationCacheService.add(reqData.query, apiResult.data);
       }
     }
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
   });
 };
 
 const add = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
-    const apiResult = new ApiResult<INavigationModel>();
-
+  await SecureUtil.apiResponser<INavigationModel>(req, reply, async (apiResult) => {
     const reqData = req as INavigationPostSchema;
 
     apiResult.data = await NavigationService.add({
@@ -68,13 +58,11 @@ const add = async (req: FastifyRequest, reply: FastifyReply) => {
     });
 
     await NavigationCacheService.deleteMany({});
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
   });
 };
 
 const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as INavigationPutWithIdSchema;
@@ -92,7 +80,7 @@ const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateRankWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as INavigationPutRankWithIdSchema;
@@ -110,7 +98,7 @@ const updateRankWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateStatusMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as INavigationPutStatusManySchema;
@@ -127,7 +115,7 @@ const updateStatusMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const deleteMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as INavigationDeleteManySchema;

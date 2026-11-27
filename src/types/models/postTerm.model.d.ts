@@ -1,7 +1,7 @@
-import { ObjectId } from 'mongoose';
-import { PostTypeId } from '@constants/postTypes';
-import { PostTermTypeId } from '@constants/postTermTypes';
-import { StatusId } from '@constants/status';
+import { PostTermTypeId } from "@constants/postTermTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { StatusId } from "@constants/status";
+import { ObjectId } from "mongoose";
 
 export interface IPostTermModel {
   _id: string | ObjectId;

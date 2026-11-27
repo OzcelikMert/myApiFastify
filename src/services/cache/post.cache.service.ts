@@ -1,12 +1,12 @@
-import { redis } from '@configs/redis';
-import { RedisHelper } from '@library/redis/helpers';
-import { IPostParamCacheService } from 'types/services/cache/post.cache.service';
-import {
+import { redis } from "@configs/redis";
+import { RedisHelper } from "@library/redis/helpers";
+import type { IPostParamCacheService } from "types/services/cache/post.cache.service";
+import type {
   IPostGetDetailedResultService,
   IPostGetManyDetailedResultService,
-} from 'types/services/db/post.service';
+} from "types/services/db/post.service";
 
-const KEY = 'post';
+const KEY = "post";
 const getKey = (params: IPostParamCacheService, relate: boolean = false) => {
   let key = `${KEY}:typeId:${params.typeId}`;
 
@@ -27,13 +27,9 @@ const get = async <T>(params: IPostParamCacheService) => {
 const add = async (
   params: IPostParamCacheService,
   data: IPostGetDetailedResultService | IPostGetManyDetailedResultService[],
-  expirationInSeconds: number = Date.convertDaysToSeconds(1)
+  expirationInSeconds: number = Date.convertDaysToSeconds(1),
 ) => {
-  return await redis.setex(
-    getKey(params),
-    expirationInSeconds,
-    JSON.stringify(data)
-  );
+  return await redis.setex(getKey(params), expirationInSeconds, JSON.stringify(data));
 };
 
 const deleteMany = async (params: IPostParamCacheService) => {

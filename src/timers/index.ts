@@ -1,7 +1,7 @@
-import chalk from 'chalk';
-import { PostTimer } from '@timers/post.timer';
-import { ViewTimer } from '@timers/view.timer';
-import { UserTimer } from '@timers/user.timer';
+import { PostTimer } from "@timers/post.timer";
+import { UserTimer } from "@timers/user.timer";
+import { ViewTimer } from "@timers/view.timer";
+import chalk from "chalk";
 
 const initLongTimer = (hours: number = 6) => {
   console.log(chalk.green(`#Timer (${chalk.yellow(`each ${hours} hours`)})`));
@@ -25,7 +25,7 @@ const initLongTimer = (hours: number = 6) => {
 
         console.timeEnd(`longTimer`);
         console.log(chalk.blue(`- Long Timer Finished`));
-      } catch (e) {}
+      } catch (_e) {}
       start();
     }, Date.convertHoursToMS(hours));
   }

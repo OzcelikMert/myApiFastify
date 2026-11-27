@@ -1,8 +1,8 @@
-import { object, string, array, number, z } from 'zod';
-import { StatusId } from '@constants/status';
-import { PostTypeId } from '@constants/postTypes';
-import { PostTermTypeId } from '@constants/postTermTypes';
-import { ZodUtil } from '@utils/zod.util';
+import { PostTermTypeId } from "@constants/postTermTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { StatusId } from "@constants/status";
+import { ZodUtil } from "@utils/zod.util";
+import { array, number, object, string, z } from "zod";
 
 const schemaContent = object({
   langId: string().min(1),
@@ -37,7 +37,7 @@ const getManySchema = object({
   query: object({
     _id: ZodUtil.convertToArray(array(string().min(1))).optional(),
     typeId: ZodUtil.convertToArray(
-      array(ZodUtil.convertToNumber(z.nativeEnum(PostTermTypeId)))
+      array(ZodUtil.convertToNumber(z.nativeEnum(PostTermTypeId))),
     ).optional(),
     postTypeId: ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)),
     statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),

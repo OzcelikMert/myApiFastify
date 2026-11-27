@@ -1,9 +1,6 @@
-import { IUserPopulateService } from 'types/services/db/user.service';
-import {
-  INavigationContentModel,
-  INavigationModel,
-} from 'types/models/navigation.model';
-import { StatusId } from '@constants/status';
+import { StatusId } from "@constants/status";
+import { INavigationContentModel, INavigationModel } from "types/models/navigation.model";
+import { IUserPopulateService } from "types/services/db/user.service";
 
 export interface INavigationPopulateService {
   _id: string;
@@ -20,7 +17,7 @@ export type INavigationGetDetailedResultService = {
   parent?: INavigationPopulateService;
   contents?: INavigationContentModel | INavigationContentModel[];
   alternates?: INavigationAlternateService[];
-} & Omit<INavigationModel, 'contents'>;
+} & Omit<INavigationModel, "contents">;
 
 export interface INavigationGetParamService {
   _id?: string;
@@ -51,14 +48,14 @@ export interface INavigationGetManyDetailedParamService {
 }
 
 export type INavigationAddParamService = {
-  contents?: Omit<INavigationContentModel, '_id'>;
+  contents?: Omit<INavigationContentModel, "_id">;
   isPrimary?: boolean;
   isSecondary?: boolean;
-} & Omit<INavigationModel, '_id' | 'contents' | 'isPrimary' | 'isSecondary'>;
+} & Omit<INavigationModel, "_id" | "contents" | "isPrimary" | "isSecondary">;
 
 export type INavigationUpdateParamService = {
   _id: string;
-} & Omit<INavigationAddParamService, 'authorId'>;
+} & Omit<INavigationAddParamService, "authorId">;
 
 export type INavigationUpdateRankParamService = {
   _id: string;

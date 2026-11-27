@@ -1,9 +1,8 @@
-import { ApiErrorCodes, getApiErrorCodeMessage } from './errorCodes';
-import { ApiStatusCodes, getApiStatusCodeMessage } from './statusCodes';
+import { ApiErrorCodes, getApiErrorCodeMessage } from "./errorCodes";
+import { ApiStatusCodes, getApiStatusCodeMessage } from "./statusCodes";
 
 export class ApiResult<Data = null, CustomData = null> {
   private errorCode: ApiErrorCodes = ApiErrorCodes.success;
-  private errorCodeMessage: string = '';
   get getErrorCode() {
     return this.errorCode;
   }
@@ -13,7 +12,6 @@ export class ApiResult<Data = null, CustomData = null> {
   }
 
   private statusCode: ApiStatusCodes = ApiStatusCodes.success;
-  private statusCodeMessage: string = '';
   get getStatusCode() {
     return this.statusCode;
   }
@@ -23,13 +21,13 @@ export class ApiResult<Data = null, CustomData = null> {
   }
 
   constructor(
-    data: any = null,
-    customData: any = null,
+    data: Data = {} as Data,
+    customData: CustomData = {} as CustomData,
     status: boolean = true,
-    message: any = '',
+    message: any = "",
     errorCode: ApiErrorCodes = ApiErrorCodes.success,
     statusCode: ApiStatusCodes = ApiStatusCodes.success,
-    source: string = ''
+    source: string = "",
   ) {
     this.data = data;
     this.customData = customData;
@@ -40,9 +38,11 @@ export class ApiResult<Data = null, CustomData = null> {
     this.source = source;
   }
 
-  data: Data | null;
+  data: Data;
   customData: CustomData;
   status: boolean;
   message: any;
   source: string;
+  errorCodeMessage: string = getApiErrorCodeMessage(this.errorCode);
+  statusCodeMessage: string = getApiStatusCodeMessage(this.statusCode);
 }

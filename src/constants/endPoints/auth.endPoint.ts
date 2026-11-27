@@ -1,5 +1,5 @@
-import { EndPoints } from '@constants/endPoints/index';
-import { PathUtil } from '@utils/path.util';
+import { EndPoints } from "@constants/endPoints/index";
+import { PathUtil } from "@utils/path.util";
 
 export class AuthEndPoint {
   private mainPath: string;
@@ -9,12 +9,12 @@ export class AuthEndPoint {
   }
 
   get GET() {
-    return PathUtil.createPath(this.mainPath, '/get');
+    return PathUtil.createPath(this.mainPath, "/get");
   }
   get LOGIN() {
-    return PathUtil.createPath(this.mainPath, '/login');
+    return PathUtil.createPath(this.mainPath, "/login");
   }
   get LOGOUT() {
-    return PathUtil.createPath(this.mainPath, '/logout');
+    return PathUtil.createPath(this.mainPath, "/logout");
   }
 }

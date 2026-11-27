@@ -1,5 +1,5 @@
-import { IPostTermGetManySchema } from '@schemas/postTerm.schema';
-import { FastifyRequest } from 'fastify';
+import type { IPostTermGetManySchema } from "@schemas/postTerm.schema";
+import type { FastifyRequest } from "fastify";
 
 const getMany = (req: FastifyRequest) => {
   const reqData = req as IPostTermGetManySchema;
@@ -14,5 +14,5 @@ const getMany = (req: FastifyRequest) => {
 };
 
 export const PostTermCachePolicy = {
-    getMany
+  getMany,
 };

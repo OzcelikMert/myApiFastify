@@ -1,7 +1,7 @@
-import { IUserPopulateService } from 'types/services/db/user.service';
-import { PostTypeId } from '@constants/postTypes';
-import { StatusId } from '@constants/status';
-import { IPostCommentModel } from 'types/models/postComment.model';
+import { PostTypeId } from "@constants/postTypes";
+import { StatusId } from "@constants/status";
+import { IPostCommentModel } from "types/models/postComment.model";
+import { IUserPopulateService } from "types/services/db/user.service";
 
 export type IPostCommentGetDetailedResultService = {
   author?: IUserPopulateService;
@@ -9,7 +9,7 @@ export type IPostCommentGetDetailedResultService = {
   likeNumber: number;
   likes?: string[];
   didLike?: boolean;
-} & Omit<IPostCommentModel, 'likes'>;
+} & Omit<IPostCommentModel, "likes">;
 
 export interface IPostCommentGetParamService {
   _id?: string;
@@ -45,11 +45,11 @@ export interface IPostCommentGetDetailedManyParamService {
   authorIdDidLike?: string;
 }
 
-export type IPostCommentAddParamService = {} & Omit<IPostCommentModel, 'likes' | 'likeCount'>;
+export type IPostCommentAddParamService = {} & Omit<IPostCommentModel, "likes" | "likeCount">;
 
 export type IPostCommentUpdateParamService = {
   _id: string;
-} & Omit<IPostCommentAddParamService, 'authorId' | 'lastAuthorId'>;
+} & Omit<IPostCommentAddParamService, "authorId" | "lastAuthorId">;
 
 export type IPostCommentUpdateLikeParamService = {
   _id: string;

@@ -1,21 +1,18 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { SitemapService } from '@services/db/sitemap.service';
-import { PostTypeId } from '@constants/postTypes';
-import { PostTermTypeId } from '@constants/postTermTypes';
-import {
-  ISitemapGetPostSchema,
-  ISitemapGetPostTermSchema,
-} from '@schemas/sitemap.schema';
-import {
+import { PostTermTypeId } from "@constants/postTermTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { ApiResult } from "@library/api/result";
+import { SecureUtil } from "@utils/secure.util";
+import type { ISitemapGetPostSchema, ISitemapGetPostTermSchema } from "@schemas/sitemap.schema";
+import { SitemapService } from "@services/db/sitemap.service";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type {
   ISitemapGetMapsResultService,
   ISitemapGetPostResultService,
   ISitemapGetPostTermResultService,
-} from 'types/services/db/sitemap.service';
+} from "types/services/db/sitemap.service";
 
 const getMaps = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<ISitemapGetMapsResultService>();
 
     apiResult.data = {
@@ -33,7 +30,7 @@ const getMaps = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getPost = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<ISitemapGetPostResultService[]>();
 
     const reqData = req as ISitemapGetPostSchema;
@@ -45,7 +42,7 @@ const getPost = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getPostTerm = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<ISitemapGetPostTermResultService[]>();
 
     const reqData = req as ISitemapGetPostTermSchema;

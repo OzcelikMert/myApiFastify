@@ -1,26 +1,26 @@
-import { FastifyRequest } from 'fastify';
-import { IEndPointPermission } from 'types/constants/endPoint.permissions';
-import { PostTypeId } from '@constants/postTypes';
-import { PostEndPointPermission } from '@constants/endPointPermissions/post.endPoint.permission';
-import { EndPoints } from '@constants/endPoints';
-import { userRoles, UserRoleId } from '@constants/userRoles';
-import { PermissionId, permissions } from '@constants/permissions';
+import { PostEndPointPermission } from "@constants/endPointPermissions/post.endPoint.permission";
+import { EndPoints } from "@constants/endPoints";
+import { type PermissionId, permissions } from "@constants/permissions";
+import { PostTypeId } from "@constants/postTypes";
+import { UserRoleId, userRoles } from "@constants/userRoles";
+import type { FastifyRequest } from "fastify";
+import type { IEndPointPermission } from "types/constants/endPoint.permissions";
 
 const getPermissionKeyPrefix = (method: string) => {
-  let prefix = '';
+  let prefix = "";
 
   switch (method) {
-    case 'GET':
-      prefix = 'GET_';
+    case "GET":
+      prefix = "GET_";
       break;
-    case 'POST':
-      prefix = 'ADD_';
+    case "POST":
+      prefix = "ADD_";
       break;
-    case 'PUT':
-      prefix = 'UPDATE_';
+    case "PUT":
+      prefix = "UPDATE_";
       break;
-    case 'DELETE':
-      prefix = 'DELETE_';
+    case "DELETE":
+      prefix = "DELETE_";
       break;
   }
 
@@ -28,65 +28,58 @@ const getPermissionKeyPrefix = (method: string) => {
 };
 
 const getPostPermission =
-  (forceMethod?: 'POST' | 'PUT' | 'DELETE' | 'GET') =>
+  (forceMethod?: "POST" | "PUT" | "DELETE" | "GET") =>
   (req: FastifyRequest): IEndPointPermission => {
     const reqData = req as any;
-    const path = req.originalUrl.replace(`/api`, '');
+    const path = req.originalUrl.replace(`/api`, "");
     let method = forceMethod ?? req.method;
     method = method.toUpperCase();
-    const typeIdKey = path.startsWith(EndPoints.POST_TERM)
-      ? 'postTypeId'
-      : 'typeId';
-    const typeId: PostTypeId =
-      reqData.query[typeIdKey] ?? reqData.body[typeIdKey] ?? 0;
+    const typeIdKey = path.startsWith(EndPoints.POST_TERM) ? "postTypeId" : "typeId";
+    const typeId: PostTypeId = reqData.query[typeIdKey] ?? reqData.body[typeIdKey] ?? 0;
     const permissionKeyPrefix = getPermissionKeyPrefix(method);
     const postTypeIdKey =
       Object.keys(PostTypeId).find(
-        (key) => PostTypeId[key as keyof typeof PostTypeId] === typeId
-      ) ?? '';
+        (key) => PostTypeId[key as keyof typeof PostTypeId] === typeId,
+      ) ?? "";
 
     return (
-      (PostEndPointPermission as any)[
-        `${permissionKeyPrefix}${postTypeIdKey.toUpperCase()}`
-      ] ?? { permissionId: [], userRoleId: 0 }
+      (PostEndPointPermission as any)[`${permissionKeyPrefix}${postTypeIdKey.toUpperCase()}`] ?? {
+        permissionId: [],
+        userRoleId: 0,
+      }
     );
   };
 
 const checkPermissionRoleRank = (
   targetRoleId: UserRoleId,
   minRoleId: UserRoleId,
-  checkAlsoEqual: boolean = true
+  checkAlsoEqual: boolean = true,
 ) => {
-  const userRole = userRoles.findSingle('id', targetRoleId);
-  const minRole = userRoles.findSingle('id', minRoleId);
+  const userRole = userRoles.findSingle("id", targetRoleId);
+  const minRole = userRoles.findSingle("id", minRoleId);
 
   return (
     (userRole &&
       minRole &&
       ((!checkAlsoEqual && userRole.rank > minRole.rank) ||
         (checkAlsoEqual && userRole.rank >= minRole.rank))) ||
-    targetRoleId == UserRoleId.SuperAdmin
+    targetRoleId === UserRoleId.SuperAdmin
   );
 };
 
 const checkPermissionId = (
   targetRoleId: UserRoleId,
   targetPermissionId: PermissionId[],
-  minPermissionId: PermissionId[]
+  minPermissionId: PermissionId[],
 ) => {
   return (
-    targetRoleId == UserRoleId.SuperAdmin ||
+    targetRoleId === UserRoleId.SuperAdmin ||
     minPermissionId.some((permissionId) => {
-      const foundPermission = permissions.findSingle('id', permissionId);
+      const foundPermission = permissions.findSingle("id", permissionId);
       if (foundPermission) {
         return (
-          checkPermissionRoleRank(
-            targetRoleId,
-            foundPermission.minUserRoleId
-          ) &&
-          targetPermissionId.some(
-            (userPermissionId) => permissionId == userPermissionId
-          )
+          checkPermissionRoleRank(targetRoleId, foundPermission.minUserRoleId) &&
+          targetPermissionId.some((userPermissionId) => permissionId === userPermissionId)
         );
       }
       return false;
@@ -94,15 +87,12 @@ const checkPermissionId = (
   );
 };
 
-const filterPermissionId = (
-  targetRoleId: UserRoleId,
-  targetPermissionId: PermissionId[]
-) => {
+const filterPermissionId = (targetRoleId: UserRoleId, targetPermissionId: PermissionId[]) => {
   return targetPermissionId.filter((userPermissionId) => {
-    const foundPermission = permissions.findSingle('id', userPermissionId);
+    const foundPermission = permissions.findSingle("id", userPermissionId);
     if (foundPermission) {
       return (
-        targetRoleId == UserRoleId.SuperAdmin ||
+        targetRoleId === UserRoleId.SuperAdmin ||
         checkPermissionRoleRank(targetRoleId, foundPermission.minUserRoleId)
       );
     }

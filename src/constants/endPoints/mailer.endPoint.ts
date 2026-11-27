@@ -1,5 +1,5 @@
-import { EndPoints } from '@constants/endPoints/index';
-import { PathUtil } from '@utils/path.util';
+import { EndPoints } from "@constants/endPoints/index";
+import { PathUtil } from "@utils/path.util";
 
 export class MailerEndPoint {
   private mainPath: string;
@@ -9,6 +9,6 @@ export class MailerEndPoint {
   }
 
   get SEND() {
-    return PathUtil.createPath(this.mainPath, '/send');
+    return PathUtil.createPath(this.mainPath, "/send");
   }
 }

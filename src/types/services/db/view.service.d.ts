@@ -1,5 +1,3 @@
-import { IViewModel } from 'types/models/view.model';
-
 export interface IViewGetParamService {
   ip?: string;
   langId?: string;

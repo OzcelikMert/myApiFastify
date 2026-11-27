@@ -1,6 +1,6 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import {
+import { ApiResult } from "@library/api/result";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   ISettingGetSchema,
   ISettingPutContactFormSchema,
   ISettingPutECommerceSchema,
@@ -8,13 +8,13 @@ import {
   ISettingPutPathSchema,
   ISettingPutSEOSchema,
   ISettingPutSocialMediaSchema,
-} from '@schemas/setting.schema';
-import { SettingService } from '@services/db/setting.service';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { ISettingGetResultService } from 'types/services/db/setting.service';
+} from "@schemas/setting.schema";
+import { SettingService } from "@services/db/setting.service";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { ISettingGetResultService } from "types/services/db/setting.service";
 
 const get = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<ISettingGetResultService>();
 
     const reqData = req as ISettingGetSchema;
@@ -23,7 +23,7 @@ const get = async (req: FastifyRequest, reply: FastifyReply) => {
       {
         ...reqData.query,
       },
-      false
+      false,
     );
 
     await reply.status(apiResult.getStatusCode).send(apiResult);
@@ -31,7 +31,7 @@ const get = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateGeneral = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISettingPutGeneralSchema;
@@ -43,7 +43,7 @@ const updateGeneral = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateSEO = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISettingPutSEOSchema;
@@ -55,7 +55,7 @@ const updateSEO = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateContactForm = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISettingPutContactFormSchema;
@@ -67,7 +67,7 @@ const updateContactForm = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateSocialMedia = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISettingPutSocialMediaSchema;
@@ -79,7 +79,7 @@ const updateSocialMedia = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateECommerce = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISettingPutECommerceSchema;
@@ -91,7 +91,7 @@ const updateECommerce = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updatePath = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISettingPutPathSchema;

@@ -1,19 +1,16 @@
-import { FastifyInstance } from 'fastify';
-import { SubscriberSchema } from '@schemas/subscriber.schema';
-import { SubscriberController } from '@controllers/subscriber.controller';
-import { SubscribeMiddleware } from '@middlewares/subscriber.middleware';
-import { RequestMiddleware } from '@middlewares/validates/request.middleware';
-import { SessionAuthMiddleware } from '@middlewares/validates/sessionAuth.middleware';
-import { PermissionMiddleware } from '@middlewares/validates/permission.middleware';
-import { SubscriberEndPoint } from '@constants/endPoints/subscriber.endPoint';
-import { SubscriberEndPointPermission } from '@constants/endPointPermissions/subscriber.endPoint.permission';
+import { SubscriberEndPointPermission } from "@constants/endPointPermissions/subscriber.endPoint.permission";
+import { SubscriberEndPoint } from "@constants/endPoints/subscriber.endPoint";
+import { SubscriberController } from "@controllers/subscriber.controller";
+import { SubscribeMiddleware } from "@middlewares/subscriber.middleware";
+import { PermissionMiddleware } from "@middlewares/validates/permission.middleware";
+import { RequestMiddleware } from "@middlewares/validates/request.middleware";
+import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
+import { SubscriberSchema } from "@schemas/subscriber.schema";
+import { SecureUtil } from "@utils/secure.util";
+import type { FastifyInstance } from "fastify";
 
-export const subscriberRoute = function (
-  fastify: FastifyInstance,
-  opts: {},
-  done: () => void
-) {
-  const endPoint = new SubscriberEndPoint('');
+export const subscriberRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
+  const endPoint = new SubscriberEndPoint("");
   fastify.get(
     endPoint.GET,
     {
@@ -23,12 +20,12 @@ export const subscriberRoute = function (
         PermissionMiddleware.check(SubscriberEndPointPermission.GET),
       ],
     },
-    SubscriberController.getMany
+    SecureUtil.apiResponser(SubscriberController.getMany),
   );
   fastify.get(
     endPoint.GET_WITH_EMAIL,
     { preHandler: [RequestMiddleware.check(SubscriberSchema.getWithEmail)] },
-    SubscriberController.getWithEmail
+    SecureUtil.apiResponser(SubscriberController.getWithEmail),
   );
   fastify.get(
     endPoint.GET_WITH_ID,
@@ -38,7 +35,7 @@ export const subscriberRoute = function (
         SessionAuthMiddleware.check,
       ],
     },
-    SubscriberController.getWithId
+    SecureUtil.apiResponser(SubscriberController.getWithId),
   );
   fastify.post(
     endPoint.ADD,
@@ -48,7 +45,7 @@ export const subscriberRoute = function (
         SubscribeMiddleware.checkWithEmail(true),
       ],
     },
-    SubscriberController.add
+    SecureUtil.apiResponser(SubscriberController.add),
   );
   fastify.delete(
     endPoint.DELETE,
@@ -60,7 +57,7 @@ export const subscriberRoute = function (
         SubscribeMiddleware.checkMany,
       ],
     },
-    SubscriberController.deleteMany
+    SecureUtil.apiResponser(SubscriberController.deleteMany),
   );
   fastify.delete(
     endPoint.DELETE_WITH_EMAIL,
@@ -70,7 +67,7 @@ export const subscriberRoute = function (
         SubscribeMiddleware.checkWithEmail(),
       ],
     },
-    SubscriberController.deleteWithEmail
+    SecureUtil.apiResponser(SubscriberController.deleteWithEmail),
   );
   fastify.delete(
     endPoint.DELETE_WITH_ID,
@@ -80,7 +77,7 @@ export const subscriberRoute = function (
         SubscribeMiddleware.checkWithId,
       ],
     },
-    SubscriberController.deleteWithId
+    SecureUtil.apiResponser(SubscriberController.deleteWithId),
   );
   done();
 };

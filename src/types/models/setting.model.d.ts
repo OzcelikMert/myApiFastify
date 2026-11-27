@@ -1,5 +1,5 @@
-import { ObjectId } from 'mongoose';
-import { CurrencyId } from '@constants/currencyTypes';
+import { CurrencyId } from "@constants/currencyTypes";
+import { ObjectId } from "mongoose";
 
 export interface ISettingModel {
   _id: string | ObjectId;
@@ -8,7 +8,7 @@ export interface ISettingModel {
   logoTwo?: string;
   head?: string;
   script?: string;
-  googleAnalyticURL?: string
+  googleAnalyticURL?: string;
   seoContents: ISettingSeoContentModel[];
   contact?: ISettingContactModel;
   contactForms: ISettingContactFormModel[];

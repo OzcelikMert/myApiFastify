@@ -1,8 +1,6 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { IPostCommentGetDetailedResultService } from 'types/services/db/postComment.service';
-import {
+import { ApiResult } from "@library/api/result";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   IPostCommentDeleteManySchema,
   IPostCommentGetManySchema,
   IPostCommentGetWithIdSchema,
@@ -10,12 +8,14 @@ import {
   IPostCommentPutLikeWithIdSchema,
   IPostCommentPutStatusManySchema,
   IPostCommentPutWithIdSchema,
-} from '@schemas/postComment.schema';
-import { PostCommentService } from '@services/db/postComment.service';
-import { IPostCommentModel } from 'types/models/postComment.model';
+} from "@schemas/postComment.schema";
+import { PostCommentService } from "@services/db/postComment.service";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { IPostCommentModel } from "types/models/postComment.model";
+import type { IPostCommentGetDetailedResultService } from "types/services/db/postComment.service";
 
 const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostCommentGetDetailedResultService>();
 
     const reqData = req as IPostCommentGetWithIdSchema;
@@ -30,7 +30,7 @@ const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostCommentGetDetailedResultService[]>();
 
     const reqData = req as IPostCommentGetManySchema;
@@ -44,7 +44,7 @@ const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const add = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostCommentModel>();
 
     const reqData = req as IPostCommentPostSchema;
@@ -60,7 +60,7 @@ const add = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostCommentPutWithIdSchema;
@@ -75,7 +75,7 @@ const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateLikeWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<number>();
 
     const reqData = req as IPostCommentPutLikeWithIdSchema;
@@ -91,7 +91,7 @@ const updateLikeWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateStatusMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostCommentPutStatusManySchema;
@@ -106,7 +106,7 @@ const updateStatusMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const deleteMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostCommentDeleteManySchema;

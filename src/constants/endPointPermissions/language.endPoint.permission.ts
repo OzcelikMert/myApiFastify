@@ -1,5 +1,5 @@
-import { IEndPointPermission } from 'types/constants/endPoint.permissions';
-import { UserRoleId } from '@constants/userRoles';
+import { UserRoleId } from "@constants/userRoles";
+import type { IEndPointPermission } from "types/constants/endPoint.permissions";
 
 const getFlags: IEndPointPermission = {
   permissionId: [],

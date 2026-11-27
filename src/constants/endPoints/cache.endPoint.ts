@@ -1,5 +1,5 @@
-import { EndPoints } from '@constants/endPoints/index';
-import { PathUtil } from '@utils/path.util';
+import { EndPoints } from "@constants/endPoints/index";
+import { PathUtil } from "@utils/path.util";
 
 export class CacheEndPoint {
   private mainPath: string;
@@ -9,6 +9,6 @@ export class CacheEndPoint {
   }
 
   get DELETE_ALL() {
-    return PathUtil.createPath(this.mainPath, '/delete/all');
+    return PathUtil.createPath(this.mainPath, "/delete/all");
   }
 }

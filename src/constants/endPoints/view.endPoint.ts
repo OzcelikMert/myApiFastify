@@ -1,5 +1,5 @@
-import { EndPoints } from '@constants/endPoints/index';
-import { PathUtil } from '@utils/path.util';
+import { EndPoints } from "@constants/endPoints/index";
+import { PathUtil } from "@utils/path.util";
 
 export class ViewEndPoint {
   private mainPath: string;
@@ -9,15 +9,15 @@ export class ViewEndPoint {
   }
 
   get GET_NUMBER() {
-    return PathUtil.createPath(this.mainPath, '/get/number');
+    return PathUtil.createPath(this.mainPath, "/get/number");
   }
   get GET_STATISTICS() {
-    return PathUtil.createPath(this.mainPath, '/get/statistics');
+    return PathUtil.createPath(this.mainPath, "/get/statistics");
   }
   get WEBSOCKET_VISITOR_COUNT() {
-    return PathUtil.createPath(this.mainPath, '/ws/visitor-count');
+    return PathUtil.createPath(this.mainPath, "/ws/visitor-count");
   }
   get WEBSOCKET_ONLINE_USERS() {
-    return PathUtil.createPath(this.mainPath, '/ws/online-users');
+    return PathUtil.createPath(this.mainPath, "/ws/online-users");
   }
 }

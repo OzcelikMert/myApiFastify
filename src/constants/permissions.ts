@@ -1,5 +1,5 @@
-import { IPermission } from 'types/constants/permissions';
-import { UserRoleId } from '@constants/userRoles';
+import { UserRoleId } from "@constants/userRoles";
+import type { IPermission } from "types/constants/permissions";
 
 export enum PermissionId {
   BlogAdd = 1,

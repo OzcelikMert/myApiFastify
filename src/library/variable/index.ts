@@ -1,17 +1,17 @@
-import string from './string';
-import { createHash } from 'crypto';
+import { createHash } from "node:crypto";
+import string from "./string";
 
 export class VariableLibrary {
   static clearAllScriptTags<T>(data: T, expectKeys?: string[]): T {
     const anyData = data as any;
     const keys = Object.keys(anyData);
     for (const key of keys) {
-      if (expectKeys && expectKeys.includes(key)) continue;
+      if (expectKeys?.includes(key)) continue;
 
       let value = anyData[key];
-      if (typeof value === 'object' || Array.isArray(value)) {
-        value = this.clearAllScriptTags(value);
-      } else if (typeof value === 'string') {
+      if (typeof value === "object" || Array.isArray(value)) {
+        value = VariableLibrary.clearAllScriptTags(value);
+      } else if (typeof value === "string") {
         value = value.removeScriptTags();
       }
 
@@ -25,7 +25,7 @@ export class VariableLibrary {
       for (let i = 0; i < variable.length; i++) {
         result = variable[i]();
       }
-    } catch (e) {
+    } catch (_e) {
       result = undefined;
     } finally {
       return result !== undefined;
@@ -34,7 +34,7 @@ export class VariableLibrary {
   static isEmpty(...variable: any[]): boolean {
     for (let i = 0; i < variable.length; i++) {
       if (
-        typeof variable[i] == 'undefined' ||
+        typeof variable[i] === "undefined" ||
         variable[i] === null ||
         variable[i].length === 0 ||
         (typeof variable[i] === string && !variable[i].toString().trim())
@@ -53,9 +53,9 @@ export class VariableLibrary {
     return !VariableLibrary.isNull(variable);
   }
   static setDefault(variable: any, default_value: any): any {
-    return this.isSet(variable) ? variable() : default_value;
+    return VariableLibrary.isSet(variable) ? variable() : default_value;
   }
   static hash(string: string, hashType: string): string {
-    return createHash(hashType).update(string).digest('hex');
+    return createHash(hashType).update(string).digest("hex");
   }
 }

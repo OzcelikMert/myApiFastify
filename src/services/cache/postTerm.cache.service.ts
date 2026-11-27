@@ -1,13 +1,10 @@
-import { redis } from '@configs/redis';
-import { RedisHelper } from '@library/redis/helpers';
-import { IPostTermParamCacheService } from 'types/services/cache/postTerm.cache.service';
-import { IPostTermGetDetailedResultService } from 'types/services/db/postTerm.service';
+import { redis } from "@configs/redis";
+import { RedisHelper } from "@library/redis/helpers";
+import type { IPostTermParamCacheService } from "types/services/cache/postTerm.cache.service";
+import type { IPostTermGetDetailedResultService } from "types/services/db/postTerm.service";
 
-const KEY = 'postTerm';
-const getKey = (
-  params: IPostTermParamCacheService,
-  relate: boolean = false
-) => {
+const KEY = "postTerm";
+const getKey = (params: IPostTermParamCacheService, relate: boolean = false) => {
   let key = `${KEY}:typeId:${params.typeId}:postTypeId:${params.postTypeId}`;
 
   if (params.langId) key += `:langId:${params.langId}`;
@@ -24,13 +21,9 @@ const get = async <T>(params: IPostTermParamCacheService) => {
 const add = async (
   params: IPostTermParamCacheService,
   data: IPostTermGetDetailedResultService | IPostTermGetDetailedResultService[],
-  expirationInSeconds: number = Date.convertDaysToSeconds(1)
+  expirationInSeconds: number = Date.convertDaysToSeconds(1),
 ) => {
-  return await redis.setex(
-    getKey(params),
-    expirationInSeconds,
-    JSON.stringify(data)
-  );
+  return await redis.setex(getKey(params), expirationInSeconds, JSON.stringify(data));
 };
 
 const deleteMany = async (params: IPostTermParamCacheService) => {

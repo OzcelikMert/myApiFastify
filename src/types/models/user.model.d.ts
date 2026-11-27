@@ -1,7 +1,7 @@
-import { ObjectId } from 'mongoose';
-import { UserRoleId } from '@constants/userRoles';
-import { StatusId } from '@constants/status';
-import { PermissionId } from '@constants/permissions';
+import { PermissionId } from "@constants/permissions";
+import { StatusId } from "@constants/status";
+import { UserRoleId } from "@constants/userRoles";
+import { ObjectId } from "mongoose";
 
 export interface IUserModel {
   _id: string | ObjectId;

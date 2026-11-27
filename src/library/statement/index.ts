@@ -12,11 +12,10 @@ export class StatementLibrary {
     let result = null,
       default_value: any = null;
 
-    // @ts-ignore
     for (let [key, value] of Object.entries(_case)) {
       if (value.length !== 2 || typeof value[1] !== `function`) continue;
       key = value[0];
-      if (key === 'default' && result === null) {
+      if (key === "default" && result === null) {
         default_value = value[1];
       } else if (_value === key) {
         result = value[1]();
@@ -34,13 +33,12 @@ export class StatementLibrary {
    */
   static Foreach(data: any, _function: ForeachParamFunctionDocument): any[] {
     const result: any[] = [];
-    // @ts-ignore
     for (const [key, value] of Object.entries(data)) {
       try {
         const returnValue = _function(key, value);
-        if (typeof returnValue === 'undefined') continue;
+        if (typeof returnValue === "undefined") continue;
         result.push(returnValue);
-      } catch (ex) {}
+      } catch (_ex) {}
     }
     return result;
   }

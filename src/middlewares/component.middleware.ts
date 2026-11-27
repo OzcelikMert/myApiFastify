@@ -1,19 +1,19 @@
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { ApiErrorCodes } from '@library/api/errorCodes';
-import { ApiStatusCodes } from '@library/api/statusCodes';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import {
+import { UserRoleId } from "@constants/userRoles";
+import { ApiErrorCodes } from "@library/api/errorCodes";
+import { ApiResult } from "@library/api/result";
+import { ApiStatusCodes } from "@library/api/statusCodes";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   IComponentDeleteManySchema,
   IComponentPutWithIdSchema,
-} from '@schemas/component.schema';
-import { ComponentService } from '@services/db/component.service';
-import { PermissionUtil } from '@utils/permission.util';
-import { UserRoleId } from '@constants/userRoles';
-import { IComponentModel } from 'types/models/component.model';
+} from "@schemas/component.schema";
+import { ComponentService } from "@services/db/component.service";
+import { PermissionUtil } from "@utils/permission.util";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { IComponentModel } from "types/models/component.model";
 
 const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IComponentPutWithIdSchema;
@@ -37,7 +37,7 @@ const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IComponentDeleteManySchema;
@@ -46,10 +46,7 @@ const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
       _id: reqData.body._id,
     });
 
-    if (
-      serviceResult.length == 0 ||
-      serviceResult.length != reqData.body._id.length
-    ) {
+    if (serviceResult.length === 0 || serviceResult.length !== reqData.body._id.length) {
       apiResult.status = false;
       apiResult.setErrorCode = ApiErrorCodes.notFound;
       apiResult.setStatusCode = ApiStatusCodes.notFound;
@@ -63,20 +60,14 @@ const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
   });
 };
 
-const checkPermissionWithId = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const checkPermissionWithId = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IComponentPutWithIdSchema;
 
     if (
-      !PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.SuperAdmin
-      )
+      !PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.SuperAdmin)
     ) {
       const serviceResult = req.cachedAnyServiceResult as IComponentModel;
 
@@ -106,7 +97,7 @@ const checkPermissionWithId = async (
         })),
       };
 
-      if (JSON.stringify(reqToCheck) != JSON.stringify(serviceToCheck)) {
+      if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
         apiResult.status = false;
         apiResult.setErrorCode = ApiErrorCodes.noPerm;
         apiResult.setStatusCode = ApiStatusCodes.forbidden;

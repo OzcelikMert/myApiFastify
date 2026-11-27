@@ -1,9 +1,9 @@
-import { ObjectId } from 'mongoose';
-import { PostTypeId } from '@constants/postTypes';
-import { PageTypeId } from '@constants/pageTypes';
-import { StatusId } from '@constants/status';
-import { AttributeTypeId } from '@constants/attributeTypes';
-import { ProductTypeId } from '@constants/productTypes';
+import { AttributeTypeId } from "@constants/attributeTypes";
+import { PageTypeId } from "@constants/pageTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { ProductTypeId } from "@constants/productTypes";
+import { StatusId } from "@constants/status";
+import { ObjectId } from "mongoose";
 
 export interface IPostModel {
   _id: string | ObjectId;

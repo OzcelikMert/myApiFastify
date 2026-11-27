@@ -1,120 +1,142 @@
-declare global {
-  interface String {
-    replaceAll(find: string, replace: string): string;
-    replaceArray(find: Array<string>, replace: Array<string>): string;
-    removeLastChar(remove_count?: number): string;
-    removeScriptTags(): string;
-    encode(): string;
-    decode(): string;
-    convertKey(): string;
-    stripTags(): string;
-    convertSEOUrl(): string;
-    toCapitalizeCase(): string;
-    isJson(): boolean;
-  }
-}
+const TURKISH_AND_PUNCT_CHARS = [
+  "ş",
+  "Ş",
+  "ı",
+  "I",
+  "İ",
+  "ğ",
+  "Ğ",
+  "ü",
+  "Ü",
+  "ö",
+  "Ö",
+  "Ç",
+  "ç",
+  "(",
+  ")",
+  "/",
+  ":",
+  ",",
+  "!",
+] as const;
 
-String.prototype.replaceArray = function (find, replace) {
-  let replaceString = this;
-  for (let i = 0; i < find.length; i++) {
-    replaceString = replaceString.replaceAll(find[i], replace[i]);
-  }
-  return replaceString.toString();
-};
-String.prototype.removeLastChar = function (remove_count = 1) {
-  return this.slice(0, remove_count * -1);
-};
-String.prototype.encode = function () {
-  return encodeURIComponent(this.toString());
-};
-String.prototype.decode = function () {
-  return decodeURIComponent(this.toString());
-};
-String.prototype.convertKey = function () {
-  return unescape(encodeURIComponent(this.convertSEOUrl()));
-};
-String.prototype.stripTags = function () {
-  return this.replace(/<\/?[^>]+>/gi, '');
-};
-String.prototype.removeScriptTags = function () {
-  return this.replace(
-    /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-    ''
-  );
-};
-String.prototype.convertSEOUrl = function () {
-  let $this = this.toString();
-  $this = $this.toString().toLowerCase().trim().stripTags();
-  $this = $this.replace("'", '');
-  const tr = [
-    'ş',
-    'Ş',
-    'ı',
-    'I',
-    'İ',
-    'ğ',
-    'Ğ',
-    'ü',
-    'Ü',
-    'ö',
-    'Ö',
-    'Ç',
-    'ç',
-    '(',
-    ')',
-    '/',
-    ':',
-    ',',
-    '!',
-  ];
-  const eng = [
-    's',
-    's',
-    'i',
-    'i',
-    'i',
-    'g',
-    'g',
-    'u',
-    'u',
-    'o',
-    'o',
-    'c',
-    'c',
-    '',
-    '',
-    '_',
-    '_',
-    '',
-    '',
-  ];
-  $this = $this.replaceArray(tr, eng);
-  $this = $this.replace(/[^-\w\s]/g, ''); // Remove unneeded characters
-  $this = $this.replace(/^\s+|\s+$/g, ''); // Trim leading/trailing spaces
-  $this = $this.replace(/[-\s]+/g, '-'); // Convert spaces to hyphens
-  return $this;
-};
-String.prototype.toCapitalizeCase = function () {
-  const arr = this.split(' ');
-  for (let i = 0; i < arr.length; i++) {
-    arr[i] = arr[i].charAt(0).toUpperCase() + arr[i].slice(1);
-  }
-  return arr.join(' ');
-};
-String.prototype.isJson = function () {
-  let item = typeof this !== 'string' ? JSON.stringify(this) : this;
+const ASCII_REPLACEMENTS = [
+  "s",
+  "s",
+  "i",
+  "i",
+  "i",
+  "g",
+  "g",
+  "u",
+  "u",
+  "o",
+  "o",
+  "c",
+  "c",
+  "",
+  "",
+  "_",
+  "_",
+  "",
+  "",
+];
 
+const replaceAll = (
+  value: string,
+  find: string,
+  replace: string
+): string => {
+  if (!find) {
+    return value;
+  }
+  return value.split(find).join(replace);
+};
+
+const replaceArray = (
+  value: string,
+  find: readonly string[],
+  replace: readonly string[]
+): string => {
+  let result = value;
+  const limit = Math.min(find.length, replace.length);
+  for (let i = 0; i < limit; i++) {
+    result = replaceAll(result, find[i], replace[i]);
+  }
+  return result;
+};
+
+const removeLastChar = (value: string, removeCount = 1): string => {
+  if (removeCount <= 0) {
+    return value;
+  }
+  return value.slice(0, value.length - removeCount);
+};
+
+const encode = (value: string): string => encodeURIComponent(value);
+
+const decode = (value: string): string => {
   try {
-    item = JSON.parse(item);
-  } catch (e) {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
+const stripTags = (value: string): string =>
+  value.replace(/<\/?[^>]+>/gi, "");
+
+const removeScriptTags = (value: string): string =>
+  value.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "");
+
+const convertSEOUrl = (value: string): string => {
+  let slug = stripTags(value).toLowerCase().trim();
+  slug = replaceAll(slug, "'", "");
+  slug = replaceArray(slug, TURKISH_AND_PUNCT_CHARS, ASCII_REPLACEMENTS);
+  slug = slug.replace(/[^-\w\s]/g, "");
+  slug = slug.replace(/^\s+|\s+$/g, "");
+  slug = slug.replace(/[-\s]+/g, "-");
+  return slug;
+};
+
+const convertKey = (value: string): string =>
+  encodeURIComponent(convertSEOUrl(value));
+
+const toCapitalizeCase = (value: string): string => {
+  if (!value) {
+    return value;
+  }
+  return value
+    .split(" ")
+    .map((word) =>
+      word.length > 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word
+    )
+    .join(" ");
+};
+
+const isJson = (value: string): boolean => {
+  if (typeof value !== "string" || value.trim() === "") {
     return false;
   }
 
-  if (typeof item === 'object' && item !== null) {
-    return true;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return typeof parsed === "object" && parsed !== null;
+  } catch {
+    return false;
   }
-
-  return false;
 };
 
-export default {};
+export const StringLibrary = {
+  replaceAll,
+  replaceArray,
+  removeLastChar,
+  removeScriptTags,
+  encode,
+  decode,
+  convertKey,
+  stripTags,
+  convertSEOUrl,
+  toCapitalizeCase,
+  isJson,
+};

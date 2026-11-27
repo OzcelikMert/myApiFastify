@@ -1,27 +1,23 @@
-import { FastifyInstance } from 'fastify';
-import { EndPoints } from '@constants/endPoints';
-import { userRoute } from '@routers/routes/user.route';
-import { authRoute } from '@routers/routes/auth.route';
-import { postRoute } from '@routers/routes/post.route';
-import { postTermRoute } from '@routers/routes/postTerm.route';
-import { galleryRoute } from '@routers/routes/gallery.route';
-import { settingRoute } from '@routers/routes/setting.route';
-import { languageRoute } from '@routers/routes/language.route';
-import { serverInfoRoute } from '@routers/routes/serverInfo.route';
-import { viewRoute } from '@routers/routes/view.route';
-import { mailerRoute } from '@routers/routes/mailer.route';
-import { subscriberRoute } from '@routers/routes/subscriber.route';
-import { sitemapRoute } from '@routers/routes/sitemap.route';
-import { navigationRoute } from '@routers/routes/navigation.route';
-import { componentRoute } from '@routers/routes/component.route';
-import { postCommentRoute } from '@routers/routes/postComment.route';
-import { cacheRoute } from './routes/cache.route';
+import { EndPoints } from "@constants/endPoints";
+import { authRoute } from "@routers/routes/auth.route";
+import { componentRoute } from "@routers/routes/component.route";
+import { galleryRoute } from "@routers/routes/gallery.route";
+import { languageRoute } from "@routers/routes/language.route";
+import { mailerRoute } from "@routers/routes/mailer.route";
+import { navigationRoute } from "@routers/routes/navigation.route";
+import { postRoute } from "@routers/routes/post.route";
+import { postCommentRoute } from "@routers/routes/postComment.route";
+import { postTermRoute } from "@routers/routes/postTerm.route";
+import { serverInfoRoute } from "@routers/routes/serverInfo.route";
+import { settingRoute } from "@routers/routes/setting.route";
+import { sitemapRoute } from "@routers/routes/sitemap.route";
+import { subscriberRoute } from "@routers/routes/subscriber.route";
+import { userRoute } from "@routers/routes/user.route";
+import { viewRoute } from "@routers/routes/view.route";
+import type { FastifyInstance } from "fastify";
+import { cacheRoute } from "./routes/cache.route";
 
-export const routers = function (
-  fastify: FastifyInstance,
-  opts: {},
-  done: () => void
-) {
+export const routers = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
   fastify.register(userRoute, { prefix: EndPoints.USER });
   fastify.register(authRoute, { prefix: EndPoints.AUTH });
   fastify.register(postRoute, { prefix: EndPoints.POST });

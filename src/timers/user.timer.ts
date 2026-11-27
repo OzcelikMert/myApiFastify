@@ -1,5 +1,5 @@
-import { StatusId } from '@constants/status';
-import { UserService } from '@services/db/user.service';
+import { StatusId } from "@constants/status";
+import { UserService } from "@services/db/user.service";
 
 const checkBanDateEnd = async () => {
   try {
@@ -15,7 +15,7 @@ const checkBanDateEnd = async () => {
         statusId: StatusId.Active,
       });
     }
-  } catch (e) {}
+  } catch (_e) {}
 };
 
 export const UserTimer = {

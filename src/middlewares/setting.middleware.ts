@@ -1,20 +1,20 @@
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { PermissionUtil } from '@utils/permission.util';
-import { UserRoleId } from '@constants/userRoles';
-import { ApiErrorCodes } from '@library/api/errorCodes';
-import { ApiStatusCodes } from '@library/api/statusCodes';
-import {
+import { SettingProjectionKeys } from "@constants/settingProjections";
+import { UserRoleId } from "@constants/userRoles";
+import { ApiErrorCodes } from "@library/api/errorCodes";
+import { ApiResult } from "@library/api/result";
+import { ApiStatusCodes } from "@library/api/statusCodes";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   ISettingPutContactFormSchema,
   ISettingPutGeneralSchema,
   ISettingPutSocialMediaSchema,
-} from '@schemas/setting.schema';
-import { SettingService } from '@services/db/setting.service';
-import { SettingProjectionKeys } from '@constants/settingProjections';
+} from "@schemas/setting.schema";
+import { SettingService } from "@services/db/setting.service";
+import { PermissionUtil } from "@utils/permission.util";
+import type { FastifyReply, FastifyRequest } from "fastify";
 
 const check = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     if (!apiResult.status) {
@@ -23,20 +23,14 @@ const check = async (req: FastifyRequest, reply: FastifyReply) => {
   });
 };
 
-const checkPermissionForGeneral = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const checkPermissionForGeneral = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISettingPutGeneralSchema;
 
     if (
-      !PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.SuperAdmin
-      )
+      !PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.SuperAdmin)
     ) {
       const serviceResult = await SettingService.get({
         projection: SettingProjectionKeys.General,
@@ -44,16 +38,16 @@ const checkPermissionForGeneral = async (
 
       if (serviceResult) {
         const reqToCheck = {
-          head: reqData.body.head ?? '',
-          script: reqData.body.script ?? '',
+          head: reqData.body.head ?? "",
+          script: reqData.body.script ?? "",
         };
 
         const serviceToCheck = {
-          head: serviceResult.head ?? '',
-          script: serviceResult.script ?? '',
+          head: serviceResult.head ?? "",
+          script: serviceResult.script ?? "",
         };
 
-        if (JSON.stringify(reqToCheck) != JSON.stringify(serviceToCheck)) {
+        if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
           apiResult.status = false;
           apiResult.setErrorCode = ApiErrorCodes.noPerm;
           apiResult.setStatusCode = ApiStatusCodes.forbidden;
@@ -67,20 +61,14 @@ const checkPermissionForGeneral = async (
   });
 };
 
-const checkPermissionForSocialMedia = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const checkPermissionForSocialMedia = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISettingPutSocialMediaSchema;
 
     if (
-      !PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.SuperAdmin
-      )
+      !PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.SuperAdmin)
     ) {
       const serviceResult = await SettingService.get({
         projection: SettingProjectionKeys.SocialMedia,
@@ -99,7 +87,7 @@ const checkPermissionForSocialMedia = async (
           title: item.title,
         }));
 
-        if (JSON.stringify(reqToCheck) != JSON.stringify(serviceToCheck)) {
+        if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
           apiResult.status = false;
           apiResult.setErrorCode = ApiErrorCodes.noPerm;
           apiResult.setStatusCode = ApiStatusCodes.forbidden;
@@ -113,20 +101,14 @@ const checkPermissionForSocialMedia = async (
   });
 };
 
-const checkPermissionForContactForms = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const checkPermissionForContactForms = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISettingPutContactFormSchema;
 
     if (
-      !PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.SuperAdmin
-      )
+      !PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.SuperAdmin)
     ) {
       const serviceResult = await SettingService.get({
         projection: SettingProjectionKeys.ContactForm,
@@ -143,7 +125,7 @@ const checkPermissionForContactForms = async (
           key: item.key,
         }));
 
-        if (JSON.stringify(reqToCheck) != JSON.stringify(serviceToCheck)) {
+        if (JSON.stringify(reqToCheck) !== JSON.stringify(serviceToCheck)) {
           apiResult.status = false;
           apiResult.setErrorCode = ApiErrorCodes.noPerm;
           apiResult.setStatusCode = ApiStatusCodes.forbidden;

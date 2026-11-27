@@ -1,20 +1,20 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { SubscriberService } from '@services/db/subscriber.service';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import {
-  ISubscriberDeleteWithIdSchema,
+import { ApiResult } from "@library/api/result";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   ISubscriberDeleteManySchema,
-  ISubscriberGetWithIdSchema,
-  ISubscriberGetManySchema,
-  ISubscriberPostSchema,
   ISubscriberDeleteWithEmailSchema,
+  ISubscriberDeleteWithIdSchema,
+  ISubscriberGetManySchema,
   ISubscriberGetWithEmailSchema,
-} from '@schemas/subscriber.schema';
-import { ISubscriberModel } from 'types/models/subscriber.model';
+  ISubscriberGetWithIdSchema,
+  ISubscriberPostSchema,
+} from "@schemas/subscriber.schema";
+import { SubscriberService } from "@services/db/subscriber.service";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { ISubscriberModel } from "types/models/subscriber.model";
 
 const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<ISubscriberModel>();
 
     const reqData = req as ISubscriberGetWithIdSchema;
@@ -28,7 +28,7 @@ const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<ISubscriberModel[]>();
 
     const reqData = req as ISubscriberGetManySchema;
@@ -42,7 +42,7 @@ const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getWithEmail = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<ISubscriberModel>();
 
     const reqData = req as ISubscriberGetWithEmailSchema;
@@ -56,7 +56,7 @@ const getWithEmail = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const add = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<ISubscriberModel>();
 
     const reqData = req as ISubscriberPostSchema;
@@ -70,7 +70,7 @@ const add = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const deleteWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISubscriberDeleteWithIdSchema;
@@ -84,7 +84,7 @@ const deleteWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const deleteWithEmail = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISubscriberDeleteWithEmailSchema;
@@ -98,7 +98,7 @@ const deleteWithEmail = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const deleteMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ISubscriberDeleteManySchema;

@@ -1,38 +1,37 @@
-import * as mongoose from 'mongoose';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { VariableLibrary } from '@library/variable';
-import { Config } from '@configs/index';
-import { navigationObjectIdKeys } from '@constants/objectIdKeys/navigation.objectIdKeys';
-import {
-  INavigationDeleteManyParamService,
+import { Config } from "@configs/index";
+import { navigationObjectIdKeys } from "@constants/objectIdKeys/navigation.objectIdKeys";
+import { PopulationSelects } from "@constants/populationSelects";
+import { StatusId } from "@constants/status";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { navigationModel } from "@models/navigation.model";
+import type * as mongoose from "mongoose";
+import type { INavigationModel } from "types/models/navigation.model";
+import type {
   INavigationAddParamService,
-  INavigationGetParamService,
+  INavigationDeleteManyParamService,
+  INavigationGetDetailedParamService,
   INavigationGetDetailedResultService,
+  INavigationGetManyDetailedParamService,
+  INavigationGetManyParamService,
+  INavigationGetParamService,
   INavigationUpdateParamService,
   INavigationUpdateRankParamService,
   INavigationUpdateStatusManyParamService,
-  INavigationGetManyParamService,
-  INavigationGetDetailedParamService,
-  INavigationGetManyDetailedParamService,
-} from 'types/services/db/navigation.service';
-import { navigationModel } from '@models/navigation.model';
-import { StatusId } from '@constants/status';
-import { INavigationModel } from 'types/models/navigation.model';
-import { PopulationSelects } from '@constants/populationSelects';
+} from "types/services/db/navigation.service";
 
 const transformContents = (doc: INavigationGetDetailedResultService, langId?: string) => {
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (doc && Array.isArray(doc.contents)) {
     doc.contents =
-      doc.contents.findSingle('langId', langId) ??
-      doc.contents.findSingle('langId', defaultLangId);
+      doc.contents.findSingle("langId", langId) ?? doc.contents.findSingle("langId", defaultLangId);
   }
   return doc;
 };
 
 const authorPopulation = {
-  path: ['author', 'lastAuthor'].join(' '),
+  path: ["author", "lastAuthor"].join(" "),
   select: PopulationSelects.author,
   options: { omitUndefined: true },
 };
@@ -40,7 +39,7 @@ const authorPopulation = {
 const get = async (params: INavigationGetParamService) => {
   let filters: mongoose.FilterQuery<INavigationModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
+  const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (params._id)
     filters = {
@@ -55,7 +54,7 @@ const get = async (params: INavigationGetParamService) => {
 
   const query = navigationModel.findOne(filters);
 
-  query.sort({ rank: 'asc', _id: 'desc' });
+  query.sort({ rank: "asc", _id: "desc" });
 
   const doc = await query.lean<INavigationModel>().exec();
 
@@ -69,7 +68,7 @@ const get = async (params: INavigationGetParamService) => {
 const getMany = async (params: INavigationGetManyParamService) => {
   let filters: mongoose.FilterQuery<INavigationModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
+  const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (params._id)
     filters = {
@@ -81,12 +80,12 @@ const getMany = async (params: INavigationGetManyParamService) => {
       ...filters,
       statusId: params.statusId,
     };
-  if (typeof params.isPrimary !== 'undefined')
+  if (typeof params.isPrimary !== "undefined")
     filters = {
       ...filters,
       isPrimary: params.isPrimary,
     };
-  if (typeof params.isSecondary !== 'undefined')
+  if (typeof params.isSecondary !== "undefined")
     filters = {
       ...filters,
       isSecondary: params.isSecondary,
@@ -94,7 +93,7 @@ const getMany = async (params: INavigationGetManyParamService) => {
 
   const query = navigationModel.find(filters);
 
-  query.sort({ rank: 'asc', _id: 'desc' });
+  query.sort({ rank: "asc", _id: "desc" });
 
   const docs = await query.lean<INavigationModel[]>().exec();
 
@@ -126,20 +125,20 @@ const getDetailed = async (params: INavigationGetDetailedParamService) => {
   query.populate(authorPopulation);
 
   query.populate({
-    path: 'parent',
+    path: "parent",
     select: PopulationSelects.navigation,
-    transform: doc => transformContents(doc, params.langId),
+    transform: (doc) => transformContents(doc, params.langId),
   });
 
   query.populate({
     path: "contents.lang",
     match: {
       _id: params.langId ?? defaultLangId,
-      statusId: StatusId.Active
-    }
+      statusId: StatusId.Active,
+    },
   });
 
-  query.sort({ rank: 'asc', _id: 'desc' });
+  query.sort({ rank: "asc", _id: "desc" });
 
   const doc = await query.lean<INavigationGetDetailedResultService>().exec();
 
@@ -150,8 +149,8 @@ const getDetailed = async (params: INavigationGetDetailedParamService) => {
       }));
 
       const docContent =
-        doc.contents.findSingle('langId', params.langId) ??
-        doc.contents.findSingle('langId', defaultLangId);
+        doc.contents.findSingle("langId", params.langId) ??
+        doc.contents.findSingle("langId", defaultLangId);
       if (docContent) {
         doc.contents = docContent;
       }
@@ -161,9 +160,7 @@ const getDetailed = async (params: INavigationGetDetailedParamService) => {
   return doc;
 };
 
-const getManyDetailed = async (
-  params: INavigationGetManyDetailedParamService
-) => {
+const getManyDetailed = async (params: INavigationGetManyDetailedParamService) => {
   let filters: mongoose.FilterQuery<INavigationModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
@@ -178,12 +175,12 @@ const getManyDetailed = async (
       ...filters,
       statusId: params.statusId,
     };
-  if (typeof params.isPrimary !== 'undefined')
+  if (typeof params.isPrimary !== "undefined")
     filters = {
       ...filters,
       isPrimary: params.isPrimary,
     };
-  if (typeof params.isSecondary !== 'undefined')
+  if (typeof params.isSecondary !== "undefined")
     filters = {
       ...filters,
       isSecondary: params.isSecondary,
@@ -191,23 +188,23 @@ const getManyDetailed = async (
 
   const query = navigationModel.find(filters);
 
-  query.populate(authorPopulation)
+  query.populate(authorPopulation);
 
   query.populate({
-    path: 'parent',
+    path: "parent",
     select: PopulationSelects.navigation,
-    transform: doc => transformContents(doc, params.langId),
+    transform: (doc) => transformContents(doc, params.langId),
   });
 
   query.populate({
     path: "contents.lang",
     match: {
       _id: params.langId ?? defaultLangId,
-      statusId: StatusId.Active
-    }
+      statusId: StatusId.Active,
+    },
   });
 
-  query.sort({ rank: 'asc', _id: 'desc' });
+  query.sort({ rank: "asc", _id: "desc" });
 
   const docs = await query.lean<INavigationGetDetailedResultService[]>().exec();
 
@@ -217,9 +214,9 @@ const getManyDetailed = async (
         langId: content.langId.toString(),
       }));
 
-      let docContent = doc.contents.findSingle('langId', params.langId);
+      let docContent = doc.contents.findSingle("langId", params.langId);
       if (!docContent) {
-        docContent = doc.contents.findSingle('langId', defaultLangId);
+        docContent = doc.contents.findSingle("langId", defaultLangId);
       }
 
       if (docContent) {
@@ -253,10 +250,7 @@ const update = async (params: INavigationUpdateParamService) => {
 
   if (doc) {
     if (params.contents) {
-      let docContent = doc.contents.findSingle(
-        'langId',
-        params.contents.langId
-      );
+      let docContent = doc.contents.findSingle("langId", params.contents.langId);
       if (docContent) {
         docContent = Object.assign(docContent, params.contents);
       } else {
@@ -305,9 +299,7 @@ const updateRank = async (params: INavigationUpdateRankParamService) => {
   };
 };
 
-const updateStatusMany = async (
-  params: INavigationUpdateStatusManyParamService
-) => {
+const updateStatusMany = async (params: INavigationUpdateStatusManyParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
 
@@ -334,7 +326,7 @@ const updateStatusMany = async (
         statusId: doc.statusId,
         lastAuthorId: doc.lastAuthorId,
       };
-    })
+    }),
   );
 };
 

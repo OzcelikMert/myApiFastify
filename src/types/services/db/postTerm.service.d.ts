@@ -1,17 +1,14 @@
-import { IUserPopulateService } from 'types/services/db/user.service';
-import {
-  IPostTermContentModel,
-  IPostTermModel,
-} from 'types/models/postTerm.model';
-import { PostTermTypeId } from '@constants/postTermTypes';
-import { PostTypeId } from '@constants/postTypes';
-import { StatusId } from '@constants/status';
+import { PostTermTypeId } from "@constants/postTermTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { StatusId } from "@constants/status";
+import { IPostTermContentModel, IPostTermModel } from "types/models/postTerm.model";
+import { IUserPopulateService } from "types/services/db/user.service";
 
 export interface IPostTermPopulateService {
   _id: string;
   postTypeId: PostTypeId;
   typeId: PostTermTypeId;
-  rank: number
+  rank: number;
   contents?: IPostTermContentModel | IPostTermContentModel[];
 }
 
@@ -29,7 +26,7 @@ export type IPostTermGetDetailedResultService = {
   alternates?: IPostTermAlternateService[];
   postCount?: number;
   views?: number;
-} & Omit<IPostTermModel, 'contents'>;
+} & Omit<IPostTermModel, "contents">;
 
 export interface IPostTermGetParamService {
   langId?: string;
@@ -82,11 +79,11 @@ export interface IPostTermGetManyDetailedParamService {
 
 export type IPostTermAddParamService = {
   contents?: IPostTermContentModel;
-} & Omit<IPostTermModel, '_id' | 'contents'>;
+} & Omit<IPostTermModel, "_id" | "contents">;
 
 export type IPostTermUpdateParamService = {
   _id: string;
-} & Omit<IPostTermAddParamService, 'authorId'>;
+} & Omit<IPostTermAddParamService, "authorId">;
 
 export type IPostTermUpdateRankParamService = {
   _id: string;

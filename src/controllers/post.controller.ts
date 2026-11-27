@@ -1,8 +1,12 @@
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { PostService } from '@services/db/post.service';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import {
+import { PageTypeId } from "@constants/pageTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { ProductTypeId } from "@constants/productTypes";
+import { StatusId } from "@constants/status";
+import { UserRoleId } from "@constants/userRoles";
+import { ApiResult } from "@library/api/result";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   IPostDeleteManySchema,
   IPostDeleteProductManySchema,
   IPostGetCountSchema,
@@ -17,28 +21,21 @@ import {
   IPostPutStatusManySchema,
   IPostPutViewWithIdSchema,
   IPostPutWithIdSchema,
-} from '@schemas/post.schema';
-import { PermissionUtil } from '@utils/permission.util';
-import { UserRoleId } from '@constants/userRoles';
-import {
+} from "@schemas/post.schema";
+import { PostCacheService } from "@services/cache/post.cache.service";
+import { PostService } from "@services/db/post.service";
+import { PermissionUtil } from "@utils/permission.util";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { PostCachePolicy } from "policies/cache/post.cache.policy";
+import type { IPostECommerceVariationModel, IPostModel } from "types/models/post.model";
+import type {
   IPostGetDetailedResultService,
-  IPostGetPrevNextResultService,
   IPostGetManyDetailedResultService,
-} from 'types/services/db/post.service';
-import {
-  IPostECommerceVariationModel,
-  IPostModel,
-} from 'types/models/post.model';
-import { PageTypeId } from '@constants/pageTypes';
-import { PostTypeId } from '@constants/postTypes';
-import { StatusId } from '@constants/status';
-import { ProductTypeId } from '@constants/productTypes';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { PostCacheService } from '@services/cache/post.cache.service';
-import { PostCachePolicy } from 'policies/cache/post.cache.policy';
+  IPostGetPrevNextResultService,
+} from "types/services/db/post.service";
 
 const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostGetDetailedResultService>();
 
     const reqData = req as IPostGetWithIdSchema;
@@ -46,11 +43,8 @@ const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
     apiResult.data = await PostService.getDetailed({
       ...reqData.params,
       ...reqData.query,
-      ...(!PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.Editor
-      )
-        ? { authorId: req.sessionAuth!.user!.userId.toString() }
+      ...(!PermissionUtil.checkPermissionRoleRank(req.sessionAuth!.user!.roleId, UserRoleId.Editor)
+        ? { authorId: req.sessionAuth?.user?.userId.toString() }
         : {}),
     });
 
@@ -59,33 +53,31 @@ const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostGetManyDetailedResultService[]>();
 
     const reqData = req as IPostGetManySchema;
     const isCachable = PostCachePolicy.getMany(req);
 
     if (isCachable) {
-      apiResult.data = await PostCacheService.get<
-        IPostGetManyDetailedResultService[]
-      >({ ...reqData.query, typeId: reqData.query.typeId[0] });
+      apiResult.data = await PostCacheService.get<IPostGetManyDetailedResultService[]>({
+        ...reqData.query,
+        typeId: reqData.query.typeId[0],
+      });
     }
 
     if (apiResult.data == null) {
       apiResult.data = await PostService.getManyDetailed({
         ...reqData.query,
         ...(req.isFromAdminPanel &&
-        !PermissionUtil.checkPermissionRoleRank(
-          req.sessionAuth!.user!.roleId,
-          UserRoleId.Editor
-        )
+        !PermissionUtil.checkPermissionRoleRank(req.sessionAuth!.user!.roleId, UserRoleId.Editor)
           ? { authorId: req.sessionAuth!.user!.userId.toString() }
           : {}),
       });
       if (isCachable && apiResult.data.length > 0) {
         await PostCacheService.add(
           { ...reqData.query, typeId: reqData.query.typeId[0] },
-          apiResult.data
+          apiResult.data,
         );
       }
     }
@@ -95,18 +87,17 @@ const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getWithURL = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostGetDetailedResultService>();
 
     const reqData = req as IPostGetWithURLSchema;
     const isCachable = PostCachePolicy.getWithURL(req);
 
     if (isCachable) {
-      apiResult.data =
-        await PostCacheService.get<IPostGetDetailedResultService>({
-          ...reqData.params,
-          ...reqData.query,
-        });
+      apiResult.data = await PostCacheService.get<IPostGetDetailedResultService>({
+        ...reqData.params,
+        ...reqData.query,
+      });
     }
 
     if (apiResult.data == null) {
@@ -114,16 +105,12 @@ const getWithURL = async (req: FastifyRequest, reply: FastifyReply) => {
         ...reqData.params,
         ...reqData.query,
         url:
-          reqData.query.pageTypeId &&
-          reqData.query.pageTypeId != PageTypeId.Default
+          reqData.query.pageTypeId && reqData.query.pageTypeId !== PageTypeId.Default
             ? undefined
             : reqData.params.url,
       });
       if (isCachable && apiResult.data) {
-        await PostCacheService.add(
-          { ...reqData.params, ...reqData.query },
-          apiResult.data
-        );
+        await PostCacheService.add({ ...reqData.params, ...reqData.query }, apiResult.data);
       }
     }
 
@@ -132,7 +119,7 @@ const getWithURL = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getPrevNextWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<{
       prev?: IPostGetPrevNextResultService | null;
       next?: IPostGetPrevNextResultService | null;
@@ -156,7 +143,7 @@ const getPrevNextWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getCount = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<number>();
 
     const reqData = req as IPostGetCountSchema;
@@ -170,7 +157,7 @@ const getCount = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const add = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostModel>();
 
     const reqData = req as IPostPostSchema;
@@ -188,7 +175,7 @@ const add = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const addProduct = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IPostModel>();
 
     const reqData = req as IPostPostProductSchema;
@@ -223,20 +210,14 @@ const addProduct = async (req: FastifyRequest, reply: FastifyReply) => {
         reqData.body.eCommerce.defaultVariationOptions =
           reqData.body.eCommerce.defaultVariationOptions.map((option) => ({
             ...option,
-            attributeId:
-              option.attributeId == attribute._id
-                ? attributeId
-                : option.attributeId,
+            attributeId: option.attributeId === attribute._id ? attributeId : option.attributeId,
           }));
 
         variations = variations.map((variation) => ({
           ...variation,
           options: variation.options.map((option) => ({
             ...option,
-            attributeId:
-              option.attributeId == attribute._id
-                ? attributeId
-                : option.attributeId,
+            attributeId: option.attributeId === attribute._id ? attributeId : option.attributeId,
           })),
         }));
 
@@ -264,7 +245,7 @@ const addProduct = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostPutWithIdSchema;
@@ -281,11 +262,8 @@ const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
   });
 };
 
-const updateProductWithId = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const updateProductWithId = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostPutProductWithIdSchema;
@@ -294,16 +272,14 @@ const updateProductWithId = async (
     if (serviceResultProduct.eCommerce) {
       let variations: IPostECommerceVariationModel[] = [];
 
-      if (reqData.body.eCommerce.typeId == ProductTypeId.Variable) {
+      if (reqData.body.eCommerce.typeId === ProductTypeId.Variable) {
         // Delete removed variations
         const removedVariations: string[] = [];
-        for (const variation of serviceResultProduct.eCommerce.variations ??
-          []) {
+        for (const variation of serviceResultProduct.eCommerce.variations ?? []) {
           if (
             !reqData.body.eCommerce.variations.some(
               (newVariation) =>
-                newVariation.product._id?.toString() ==
-                variation.productId.toString()
+                newVariation.product._id?.toString() === variation.productId.toString(),
             )
           ) {
             removedVariations.push(variation.productId.toString());
@@ -319,12 +295,10 @@ const updateProductWithId = async (
 
         // Update variations or add new variations
         for (const newVariation of reqData.body.eCommerce.variations) {
-          let newVariationProductId = newVariation.product._id ?? '';
+          let newVariationProductId = newVariation.product._id ?? "";
           if (
             serviceResultProduct.eCommerce.variations?.some(
-              (variation) =>
-                variation.productId.toString() ==
-                newVariationProductId.toString()
+              (variation) => variation.productId.toString() === newVariationProductId.toString(),
             )
           ) {
             // Update
@@ -368,9 +342,7 @@ const updateProductWithId = async (
               reqData.body.eCommerce.defaultVariationOptions.map((option) => ({
                 ...option,
                 attributeId:
-                  option.attributeId == attribute._id
-                    ? attributeId
-                    : option.attributeId,
+                  option.attributeId === attribute._id ? attributeId : option.attributeId,
               }));
 
             variations = variations.map((variation) => ({
@@ -378,17 +350,15 @@ const updateProductWithId = async (
               options: variation.options.map((option) => ({
                 ...option,
                 attributeId:
-                  option.attributeId == attribute._id
-                    ? attributeId
-                    : option.attributeId,
+                  option.attributeId === attribute._id ? attributeId : option.attributeId,
               })),
             }));
 
             attribute._id = attributeId;
           }
         }
-      } else if (reqData.body.eCommerce.typeId == ProductTypeId.Simple) {
-        if (serviceResultProduct.eCommerce.typeId == ProductTypeId.Variable) {
+      } else if (reqData.body.eCommerce.typeId === ProductTypeId.Simple) {
+        if (serviceResultProduct.eCommerce.typeId === ProductTypeId.Variable) {
           await PostService.deleteMany({
             parentId: serviceResultProduct._id.toString(),
             typeId: PostTypeId.ProductVariation,
@@ -420,7 +390,7 @@ const updateProductWithId = async (
 };
 
 const updateRankWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostPutRankWithIdSchema;
@@ -438,7 +408,7 @@ const updateRankWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateViewWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<any>();
 
     const reqData = req as IPostPutViewWithIdSchema;
@@ -453,7 +423,7 @@ const updateViewWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateStatusMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostPutStatusManySchema;
@@ -470,7 +440,7 @@ const updateStatusMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const deleteMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostDeleteManySchema;
@@ -486,7 +456,7 @@ const deleteMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const deleteProductMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostDeleteProductManySchema;

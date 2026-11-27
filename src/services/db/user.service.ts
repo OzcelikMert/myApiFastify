@@ -1,28 +1,28 @@
-import * as mongoose from 'mongoose';
-import { userModel } from '@models/user.model';
-import {
-  IUserDeleteParamService,
+import { Config } from "@configs/index";
+import { userObjectIdKeys } from "@constants/objectIdKeys/user.objectIdKeys";
+import { PermissionId } from "@constants/permissions";
+import { PopulationSelects } from "@constants/populationSelects";
+import { StatusId } from "@constants/status";
+import { UserRoleId } from "@constants/userRoles";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { userModel } from "@models/user.model";
+import { PermissionUtil } from "@utils/permission.util";
+import { UserUtil } from "@utils/user.util";
+import type * as mongoose from "mongoose";
+import type { IUserModel } from "types/models/user.model";
+import type { ISessionAuth } from "types/services/db/sessionAuth.service";
+import type {
   IUserAddParamService,
-  IUserGetParamService,
-  IUserGetDetailedResultService,
-  IUserUpdateParamService,
-  IUserGetManyParamService,
-  IUserUpdateStatusManyParamService,
-  IUserGetManyDetailedParamService,
+  IUserDeleteParamService,
   IUserGetDetailedParamService,
-} from 'types/services/db/user.service';
-import { StatusId } from '@constants/status';
-import { UserUtil } from '@utils/user.util';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { Config } from '@configs/index';
-import { VariableLibrary } from '@library/variable';
-import { userObjectIdKeys } from '@constants/objectIdKeys/user.objectIdKeys';
-import { IUserModel } from 'types/models/user.model';
-import { PermissionUtil } from '@utils/permission.util';
-import { UserRoleId } from '@constants/userRoles';
-import { PopulationSelects } from '@constants/populationSelects';
-import { ISessionAuth } from 'types/services/db/sessionAuth.service';
-import { PermissionId } from '@constants/permissions';
+  IUserGetDetailedResultService,
+  IUserGetManyDetailedParamService,
+  IUserGetManyParamService,
+  IUserGetParamService,
+  IUserUpdateParamService,
+  IUserUpdateStatusManyParamService,
+} from "types/services/db/user.service";
 
 const createURL = async (_id: string | null, name: string) => {
   let urlAlreadyCount = 2;
@@ -43,10 +43,7 @@ const createURL = async (_id: string | null, name: string) => {
 };
 
 const get = async (params: IUserGetParamService) => {
-  params = MongoDBHelpers.convertToObjectIdData(params, [
-    ...userObjectIdKeys,
-    'ignoreUserId',
-  ]);
+  params = MongoDBHelpers.convertToObjectIdData(params, [...userObjectIdKeys, "ignoreUserId"]);
 
   let filters: mongoose.FilterQuery<IUserModel> = {
     statusId: { $ne: StatusId.Deleted },
@@ -98,7 +95,7 @@ const get = async (params: IUserGetParamService) => {
 
   const query = userModel.findOne(filters, {});
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const doc = await query.lean<IUserModel>().exec();
 
@@ -109,10 +106,7 @@ const get = async (params: IUserGetParamService) => {
 };
 
 const getMany = async (params: IUserGetManyParamService) => {
-  params = MongoDBHelpers.convertToObjectIdData(params, [
-    ...userObjectIdKeys,
-    'ignoreUserId',
-  ]);
+  params = MongoDBHelpers.convertToObjectIdData(params, [...userObjectIdKeys, "ignoreUserId"]);
 
   let filters: mongoose.FilterQuery<IUserModel> = {
     statusId: { $ne: StatusId.Deleted },
@@ -121,7 +115,7 @@ const getMany = async (params: IUserGetManyParamService) => {
   if (params.url) {
     filters = {
       ...filters,
-      url: { $regex: new RegExp(params.url, 'i') },
+      url: { $regex: new RegExp(params.url, "i") },
       roleId: { $ne: UserRoleId.SuperAdmin },
     };
   }
@@ -158,7 +152,7 @@ const getMany = async (params: IUserGetManyParamService) => {
 
   const query = userModel.find(filters, {});
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const docs = await query.lean<IUserModel[]>().exec();
 
@@ -168,19 +162,13 @@ const getMany = async (params: IUserGetManyParamService) => {
 };
 
 const authorPopulation = {
-  path: ['author', 'lastAuthor'].join(' '),
+  path: ["author", "lastAuthor"].join(" "),
   select: PopulationSelects.author,
   options: { omitUndefined: true },
 };
 
-const getDetailed = async (
-  params: IUserGetDetailedParamService,
-  sessionAuth?: ISessionAuth
-) => {
-  params = MongoDBHelpers.convertToObjectIdData(params, [
-    ...userObjectIdKeys,
-    'ignoreUserId',
-  ]);
+const getDetailed = async (params: IUserGetDetailedParamService, sessionAuth?: ISessionAuth) => {
+  params = MongoDBHelpers.convertToObjectIdData(params, [...userObjectIdKeys, "ignoreUserId"]);
 
   let filters: mongoose.FilterQuery<IUserModel> = {
     statusId: { $ne: StatusId.Deleted },
@@ -228,7 +216,7 @@ const getDetailed = async (
 
   query.populate(authorPopulation);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const doc = await query.lean<IUserGetDetailedResultService>().exec();
 
@@ -240,27 +228,19 @@ const getDetailed = async (
       delete doc.username;
     } else {
       if (
-        sessionAuth.user.userId.toString() != doc._id.toString() &&
-        PermissionUtil.checkPermissionId(
-          sessionAuth.user.roleId,
-          sessionAuth.user.permissions,
-          [PermissionId.UserAdd, PermissionId.UserEdit]
-        )
+        sessionAuth.user.userId.toString() !== doc._id.toString() &&
+        PermissionUtil.checkPermissionId(sessionAuth.user.roleId, sessionAuth.user.permissions, [
+          PermissionId.UserAdd,
+          PermissionId.UserEdit,
+        ])
       ) {
-        if (
-          !PermissionUtil.checkPermissionRoleRank(
-            sessionAuth.user.roleId,
-            doc.roleId,
-            false
-          )
-        ) {
+        if (!PermissionUtil.checkPermissionRoleRank(sessionAuth.user.roleId, doc.roleId, false)) {
           delete doc.username;
         }
       }
     }
 
-    doc.isOnline =
-      Config.onlineUsers.indexOfKey('_id', doc._id.toString()) > -1;
+    doc.isOnline = Config.onlineUsers.indexOfKey("_id", doc._id.toString()) > -1;
   }
 
   return doc;
@@ -268,12 +248,9 @@ const getDetailed = async (
 
 const getManyDetailed = async (
   params: IUserGetManyDetailedParamService,
-  sessionAuth?: ISessionAuth
+  sessionAuth?: ISessionAuth,
 ) => {
-  params = MongoDBHelpers.convertToObjectIdData(params, [
-    ...userObjectIdKeys,
-    'ignoreUserId',
-  ]);
+  params = MongoDBHelpers.convertToObjectIdData(params, [...userObjectIdKeys, "ignoreUserId"]);
 
   let filters: mongoose.FilterQuery<IUserModel> = {
     statusId: { $ne: StatusId.Deleted },
@@ -283,7 +260,7 @@ const getManyDetailed = async (
   if (params.url) {
     filters = {
       ...filters,
-      url: { $regex: new RegExp(params.url, 'i') },
+      url: { $regex: new RegExp(params.url, "i") },
       roleId: { $ne: UserRoleId.SuperAdmin },
     };
   }
@@ -322,43 +299,34 @@ const getManyDetailed = async (
 
   query.populate(authorPopulation);
 
-  if (params.page)
-    query.skip((params.count ?? 10) * (params.page > 0 ? params.page - 1 : 0));
+  if (params.page) query.skip((params.count ?? 10) * (params.page > 0 ? params.page - 1 : 0));
   if (params.count) query.limit(params.count);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const docs = await query.lean<IUserGetDetailedResultService[]>().exec();
 
   return docs.map((doc) => {
     delete doc.password;
 
-    if (!sessionAuth || !sessionAuth.user) {
+    if (!sessionAuth?.user) {
       delete doc.phone;
       delete doc.username;
     } else {
       if (
-        sessionAuth.user.userId.toString() != doc._id.toString() &&
-        PermissionUtil.checkPermissionId(
-          sessionAuth.user.roleId,
-          sessionAuth.user.permissions,
-          [PermissionId.UserAdd, PermissionId.UserEdit]
-        )
+        sessionAuth.user.userId.toString() !== doc._id.toString() &&
+        PermissionUtil.checkPermissionId(sessionAuth.user.roleId, sessionAuth.user.permissions, [
+          PermissionId.UserAdd,
+          PermissionId.UserEdit,
+        ])
       ) {
-        if (
-          !PermissionUtil.checkPermissionRoleRank(
-            sessionAuth.user.roleId,
-            doc.roleId,
-            false
-          )
-        ) {
+        if (!PermissionUtil.checkPermissionRoleRank(sessionAuth.user.roleId, doc.roleId, false)) {
           delete doc.username;
         }
       }
     }
 
-    doc.isOnline =
-      Config.onlineUsers.indexOfKey('_id', doc._id?.toString()) > -1;
+    doc.isOnline = Config.onlineUsers.indexOfKey("_id", doc._id?.toString()) > -1;
     return doc;
   });
 };
@@ -372,10 +340,7 @@ const add = async (params: IUserAddParamService) => {
   return (
     await userModel.create({
       ...params,
-      permissions: PermissionUtil.filterPermissionId(
-        params.roleId,
-        params.permissions
-      ),
+      permissions: PermissionUtil.filterPermissionId(params.roleId, params.permissions),
       password: UserUtil.encodePassword(params.password),
     })
   ).toObject();
@@ -405,15 +370,12 @@ const update = async (params: IUserUpdateParamService) => {
       delete params.password;
     }
 
-    if (params.name && doc.name != params.name) {
+    if (params.name && doc.name !== params.name) {
       params.url = await createURL(doc._id.toString(), params.name);
     }
 
     if (params.roleId && params.permissions) {
-      params.permissions = PermissionUtil.filterPermissionId(
-        params.roleId,
-        params.permissions
-      );
+      params.permissions = PermissionUtil.filterPermissionId(params.roleId, params.permissions);
     }
 
     doc = Object.assign(doc, params);
@@ -453,7 +415,7 @@ const updateStatusMany = async (params: IUserUpdateStatusManyParamService) => {
         statusId: doc.statusId,
         lastAuthorId: doc.lastAuthorId,
       };
-    })
+    }),
   );
 };
 

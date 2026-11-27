@@ -1,19 +1,16 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { ApiErrorCodes } from '@library/api/errorCodes';
-import { ApiStatusCodes } from '@library/api/statusCodes';
-import { PostTermService } from '@services/db/postTerm.service';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import {
-  IPostTermDeleteManySchema,
-  IPostTermPutWithIdSchema,
-} from '@schemas/postTerm.schema';
-import { UserRoleId } from '@constants/userRoles';
-import { PermissionUtil } from '@utils/permission.util';
-import { IPostTermModel } from 'types/models/postTerm.model';
+import { UserRoleId } from "@constants/userRoles";
+import { ApiErrorCodes } from "@library/api/errorCodes";
+import { ApiResult } from "@library/api/result";
+import { ApiStatusCodes } from "@library/api/statusCodes";
+import { SecureUtil } from "@utils/secure.util";
+import type { IPostTermDeleteManySchema, IPostTermPutWithIdSchema } from "@schemas/postTerm.schema";
+import { PostTermService } from "@services/db/postTerm.service";
+import { PermissionUtil } from "@utils/permission.util";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { IPostTermModel } from "types/models/postTerm.model";
 
 const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostTermPutWithIdSchema;
@@ -39,7 +36,7 @@ const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IPostTermDeleteManySchema;
@@ -50,10 +47,7 @@ const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
       typeId: [reqData.body.typeId],
     });
 
-    if (
-      serviceResult.length === 0 ||
-      serviceResult.length != reqData.body._id.length
-    ) {
+    if (serviceResult.length === 0 || serviceResult.length !== reqData.body._id.length) {
       apiResult.status = false;
       apiResult.setErrorCode = ApiErrorCodes.notFound;
       apiResult.setStatusCode = ApiStatusCodes.notFound;
@@ -67,28 +61,17 @@ const checkMany = async (req: FastifyRequest, reply: FastifyReply) => {
   });
 };
 
-const checkIsAuthorWithId = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const checkIsAuthorWithId = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
-    const reqData = req as IPostTermPutWithIdSchema;
+    const _reqData = req as IPostTermPutWithIdSchema;
 
-    if (
-      !PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.Editor
-      )
-    ) {
+    if (!PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.Editor)) {
       const postTerm = req.cachedAnyServiceResult as IPostTermModel;
 
       if (postTerm) {
-        if (
-          postTerm.authorId.toString() !=
-          req.sessionAuth!.user?.userId.toString()
-        ) {
+        if (postTerm.authorId.toString() !== req.sessionAuth?.user?.userId.toString()) {
           apiResult.status = false;
           apiResult.setErrorCode = ApiErrorCodes.noPerm;
           apiResult.setStatusCode = ApiStatusCodes.forbidden;
@@ -103,25 +86,17 @@ const checkIsAuthorWithId = async (
 };
 
 const checkIsAuthorMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
-    const reqData = req as IPostTermDeleteManySchema;
+    const _reqData = req as IPostTermDeleteManySchema;
 
-    if (
-      !PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.Editor
-      )
-    ) {
+    if (!PermissionUtil.checkPermissionRoleRank(req.sessionAuth?.user?.roleId || UserRoleId.User, UserRoleId.Editor)) {
       const postTerms = req.cachedAnyServiceResult as IPostTermModel[];
 
       if (postTerms) {
         for (const postTerm of postTerms) {
-          if (
-            postTerm.authorId.toString() !=
-            req.sessionAuth!.user?.userId.toString()
-          ) {
+          if (postTerm.authorId.toString() !== req.sessionAuth?.user?.userId.toString()) {
             apiResult.status = false;
             apiResult.setErrorCode = ApiErrorCodes.noPerm;
             apiResult.setStatusCode = ApiStatusCodes.forbidden;

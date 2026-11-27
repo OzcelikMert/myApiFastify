@@ -1,5 +1,5 @@
-import { object, string, array, z } from 'zod';
-import { ZodUtil } from '@utils/zod.util';
+import { ZodUtil } from "@utils/zod.util";
+import { array, object, string, type z } from "zod";
 
 const getWithIdSchema = object({
   params: object({
@@ -50,9 +50,7 @@ export type ISubscriberGetWithEmailSchema = z.infer<typeof getWithEmailSchema>;
 export type ISubscriberPostSchema = z.infer<typeof postSchema>;
 export type ISubscriberDeleteWithIdSchema = z.infer<typeof deleteWithIdSchema>;
 export type ISubscriberDeleteManySchema = z.infer<typeof deleteManySchema>;
-export type ISubscriberDeleteWithEmailSchema = z.infer<
-  typeof deleteWithEmailSchema
->;
+export type ISubscriberDeleteWithEmailSchema = z.infer<typeof deleteWithEmailSchema>;
 
 export const SubscriberSchema = {
   getWithId: getWithIdSchema,

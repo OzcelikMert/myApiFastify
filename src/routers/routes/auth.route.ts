@@ -1,30 +1,32 @@
-import { AuthSchema } from '@schemas/auth.schema';
-import { AuthController } from '@controllers/auth.controller';
-import { FastifyInstance } from 'fastify';
-import { RequestMiddleware } from '@middlewares/validates/request.middleware';
-import { SessionAuthMiddleware } from '@middlewares/validates/sessionAuth.middleware';
-import { AuthEndPoint } from '@constants/endPoints/auth.endPoint';
+import { AuthEndPoint } from "@constants/endPoints/auth.endPoint";
+import { AuthController } from "@controllers/auth.controller";
+import { RequestMiddleware } from "@middlewares/validates/request.middleware";
+import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
+import { AuthSchema } from "@schemas/auth.schema";
+import { RouterUtil } from "@utils/router.util";
+import { SecureUtil } from "@utils/secure.util";
+import type { FastifyInstance } from "fastify";
 
-export const authRoute = function (
-  fastify: FastifyInstance,
-  opts: {},
-  done: () => void
-) {
-  const endPoint = new AuthEndPoint('');
-  fastify.get(
+export const authRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
+  const endPoint = new AuthEndPoint("");
+  const router = new RouterUtil(fastify);
+  
+  router.get(
     endPoint.GET,
-    { preHandler: [SessionAuthMiddleware.check] },
-    AuthController.getSession
+    {
+      middlewares: [SessionAuthMiddleware.check],
+      controller: AuthController.getSession,
+    }
   );
-  fastify.post(
+  router.post(
     endPoint.LOGIN,
     { preHandler: [RequestMiddleware.check(AuthSchema.post)] },
-    AuthController.login
+    SecureUtil.apiResponser(AuthController.login),
   );
-  fastify.delete(
+  router.delete(
     endPoint.LOGOUT,
     { preHandler: [SessionAuthMiddleware.check] },
-    AuthController.logOut
+    AuthController.logOut,
   );
   done();
 };

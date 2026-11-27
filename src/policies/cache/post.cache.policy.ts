@@ -1,9 +1,6 @@
-import { PostTypeId } from '@constants/postTypes';
-import {
-  IPostGetManySchema,
-  IPostGetWithURLSchema,
-} from '@schemas/post.schema';
-import { FastifyRequest } from 'fastify';
+import { PostTypeId } from "@constants/postTypes";
+import type { IPostGetManySchema, IPostGetWithURLSchema } from "@schemas/post.schema";
+import type { FastifyRequest } from "fastify";
 
 const getMany = (req: FastifyRequest) => {
   const reqData = req as IPostGetManySchema;
@@ -21,10 +18,10 @@ const getMany = (req: FastifyRequest) => {
 
 const getWithURL = (req: FastifyRequest) => {
   const reqData = req as IPostGetWithURLSchema;
-  return !(req.isFromAdminPanel || reqData.query.typeId != PostTypeId.Page);
+  return !(req.isFromAdminPanel || reqData.query.typeId !== PostTypeId.Page);
 };
 
 export const PostCachePolicy = {
-    getMany,
-    getWithURL
+  getMany,
+  getWithURL,
 };

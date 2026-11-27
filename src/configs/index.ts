@@ -1,31 +1,31 @@
-import { FastifyInstance } from 'fastify';
-import fastifySecureSession from '@fastify/secure-session';
-import fastifyCookie from '@fastify/cookie';
-import fastifyStatic from '@fastify/static';
-import http from 'http';
-import https from 'https';
-import * as path from 'path';
-import { generate } from 'generate-password';
-import chalk from 'chalk';
-import fs from 'fs';
-import { IConfig } from 'types/config';
-import { UserService } from '@services/db/user.service';
-import { UserRoleId } from '@constants/userRoles';
-import { StatusId } from '@constants/status';
-import { LanguageService } from '@services/db/language.service';
-import { SettingService } from '@services/db/setting.service';
-import { PathUtil } from '@utils/path.util';
-import { sessionAuthConfig } from '@configs/session/session.auth.config';
-import { dbConnect, getDBUri } from '@configs/db';
-import { Timers } from '@timers/index';
-import { getRedisUri, redis, redisConnect } from './redis';
+import fs from "node:fs";
+import http from "node:http";
+import https from "node:https";
+import * as path from "node:path";
+import { dbConnect, getDBUri } from "@configs/db";
+import { sessionAuthConfig } from "@configs/session/session.auth.config";
+import { StatusId } from "@constants/status";
+import { UserRoleId } from "@constants/userRoles";
+import fastifyCookie from "@fastify/cookie";
+import fastifySecureSession from "@fastify/secure-session";
+import fastifyStatic from "@fastify/static";
+import { LanguageService } from "@services/db/language.service";
+import { SettingService } from "@services/db/setting.service";
+import { UserService } from "@services/db/user.service";
+import { Timers } from "@timers/index";
+import { PathUtil } from "@utils/path.util";
+import chalk from "chalk";
+import type { FastifyInstance } from "fastify";
+import { generate } from "generate-password";
+import type { IConfig } from "types/config";
+import { getRedisUri, redisConnect } from "./redis";
 
 const Config: IConfig = {
-  passwordSalt: '_@QffsDh14Q',
-  publicFolders: [['uploads']],
+  passwordSalt: "_@QffsDh14Q",
+  publicFolders: [["uploads"]],
   onlineUsers: [],
   visitorCount: 0,
-  defaultLangId: '',
+  defaultLangId: "",
 };
 
 class InitConfig {
@@ -55,10 +55,10 @@ class InitConfig {
   }
 
   private async setPublicFolders() {
-    console.log(chalk.green('#Public Folders'));
+    console.log(chalk.green("#Public Folders"));
 
     for (const publicFolder of Config.publicFolders) {
-      let folderPath = '';
+      let folderPath = "";
 
       publicFolder.forEach((publicFolderPath) => {
         folderPath = PathUtil.createPath(folderPath, publicFolderPath);
@@ -75,8 +75,7 @@ class InitConfig {
       });
 
       console.log(
-        chalk.blue(` - /${folderPath}`) +
-          ` : ${path.resolve(PathUtil.getRootPath(), folderPath)}`
+        `${chalk.blue(` - /${folderPath}`)} : ${path.resolve(PathUtil.getRootPath(), folderPath)}`,
       );
     }
   }
@@ -94,7 +93,7 @@ class InitConfig {
       await dbConnect();
       console.log(chalk.blue(`- Connected`));
     } catch (e) {
-      console.error('MongoDB Connection Error');
+      console.error("MongoDB Connection Error");
       console.error(e);
     }
   }
@@ -105,7 +104,7 @@ class InitConfig {
       await redisConnect();
       console.log(chalk.blue(`- Connected`));
     } catch (e) {
-      console.error('Redis Connection Error');
+      console.error("Redis Connection Error");
       console.error(e);
     }
   }
@@ -116,19 +115,15 @@ class InitConfig {
       roleId: UserRoleId.SuperAdmin,
     });
     if (serviceResultUser) {
-      console.log(
-        chalk.blue(
-          `- ${serviceResultUser.name} (${serviceResultUser.username})`
-        )
-      );
+      console.log(chalk.blue(`- ${serviceResultUser.name} (${serviceResultUser.username})`));
     } else {
       const password = generate({
         length: 10,
       });
       await UserService.add({
-        name: 'Super Admin',
-        username: 'super_admin_mimi',
-        email: 'admin@admin.com',
+        name: "Super Admin",
+        username: "super_admin_mimi",
+        email: "admin@admin.com",
         statusId: StatusId.Active,
         password: password,
         roleId: UserRoleId.SuperAdmin,
@@ -146,8 +141,8 @@ class InitConfig {
       Config.defaultLangId = serviceResultGet._id.toString();
       console.log(
         chalk.blue(
-          `- ${serviceResultGet.title} (${serviceResultGet.locale} - ${serviceResultGet.shortKey})`
-        )
+          `- ${serviceResultGet.title} (${serviceResultGet.locale} - ${serviceResultGet.shortKey})`,
+        ),
       );
     } else {
       const serviceResultUser = await UserService.get({
@@ -155,10 +150,10 @@ class InitConfig {
       });
       if (serviceResultUser) {
         const serviceResultAdd = await LanguageService.add({
-          title: 'English',
-          image: 'gb.webp',
-          shortKey: 'en',
-          locale: 'gb',
+          title: "English",
+          image: "gb.webp",
+          shortKey: "en",
+          locale: "gb",
           statusId: StatusId.Active,
           rank: -1,
           isDefault: true,

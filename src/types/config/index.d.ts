@@ -4,7 +4,7 @@ export interface IOnlineUser {
   ip: string;
   _id: string;
   createdAt: Date;
-  connection: WebSocket
+  connection: WebSocket;
 }
 
 export interface IConfig {

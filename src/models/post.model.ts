@@ -1,41 +1,39 @@
-import * as mongoose from 'mongoose';
-import { userModel } from '@models/user.model';
-import { StatusId } from '@constants/status';
-import { PostTypeId } from '@constants/postTypes';
-import { languageModel } from '@models/language.model';
-import { postTermModel } from '@models/postTerm.model';
-import {
+import { AttributeTypeId } from "@constants/attributeTypes";
+import { PostTermTypeId } from "@constants/postTermTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { ProductTypeId } from "@constants/productTypes";
+import { StatusId } from "@constants/status";
+import { componentModel } from "@models/component.model";
+import { languageModel } from "@models/language.model";
+import { postTermModel } from "@models/postTerm.model";
+import { userModel } from "@models/user.model";
+import * as mongoose from "mongoose";
+import type {
   IPostBeforeAndAfterModel,
   IPostContentButtonModel,
   IPostContentModel,
-  IPostModel,
   IPostECommerceAttributeModel,
-  IPostECommerceModel,
   IPostECommerceInventoryModel,
+  IPostECommerceModel,
   IPostECommercePricingModel,
   IPostECommerceShippingModel,
   IPostECommerceVariationModel,
   IPostECommerceVariationOptionModel,
-} from 'types/models/post.model';
-import { ProductTypeId } from '@constants/productTypes';
-import { AttributeTypeId } from '@constants/attributeTypes';
-import { componentModel } from '@models/component.model';
-import { PostTermTypeId } from '@constants/postTermTypes';
+  IPostModel,
+} from "types/models/post.model";
 
-const schemaECommerceShipping =
-  new mongoose.Schema<IPostECommerceShippingModel>({
-    width: { type: String, default: '' },
-    height: { type: String, default: '' },
-    depth: { type: String, default: '' },
-    weight: { type: String, default: '' },
-  });
+const schemaECommerceShipping = new mongoose.Schema<IPostECommerceShippingModel>({
+  width: { type: String, default: "" },
+  height: { type: String, default: "" },
+  depth: { type: String, default: "" },
+  weight: { type: String, default: "" },
+});
 
-const schemaECommerceInventory =
-  new mongoose.Schema<IPostECommerceInventoryModel>({
-    sku: { type: String, default: '' },
-    quantity: { type: Number, default: 0 },
-    isManageStock: { type: Boolean, default: false },
-  }).index({ sku: 1, quantity: 1, isManageStock: 1 });
+const schemaECommerceInventory = new mongoose.Schema<IPostECommerceInventoryModel>({
+  sku: { type: String, default: "" },
+  quantity: { type: Number, default: 0 },
+  isManageStock: { type: Boolean, default: false },
+}).index({ sku: 1, quantity: 1, isManageStock: 1 });
 
 const schemaECommercePricing = new mongoose.Schema<IPostECommercePricingModel>({
   compared: { type: Number, default: 0 },
@@ -45,71 +43,68 @@ const schemaECommercePricing = new mongoose.Schema<IPostECommercePricingModel>({
   taxRate: { type: Number, default: 0 },
 });
 
-const schemaECommerceAttribute =
-  new mongoose.Schema<IPostECommerceAttributeModel>(
-    {
-      attributeTermId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: postTermModel,
-        required: true,
-      },
-      variationTerms: {
-        type: [mongoose.Schema.Types.ObjectId],
-        ref: postTermModel,
-        default: [],
-      },
-      typeId: {
-        type: Number,
-        enum: AttributeTypeId,
-        default: AttributeTypeId.Text,
-      },
+const schemaECommerceAttribute = new mongoose.Schema<IPostECommerceAttributeModel>(
+  {
+    attributeTermId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: postTermModel,
+      required: true,
     },
-    {
-      timestamps: true,
-      toObject: { virtuals: true },
-      toJSON: { virtuals: true },
-    }
-  ).index({ typeId: 1, variations: 1, attributeId: 1 });
+    variationTerms: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: postTermModel,
+      default: [],
+    },
+    typeId: {
+      type: Number,
+      enum: AttributeTypeId,
+      default: AttributeTypeId.Text,
+    },
+  },
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
+).index({ typeId: 1, variations: 1, attributeId: 1 });
 
-const schemaECommerceVariationOption =
-  new mongoose.Schema<IPostECommerceVariationOptionModel>(
-    {
-      attributeId: {
-        type: mongoose.Schema.Types.ObjectId,
-        required: true,
-      },
-      variationTermId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: postTermModel,
-        required: true,
-      },
+const schemaECommerceVariationOption = new mongoose.Schema<IPostECommerceVariationOptionModel>(
+  {
+    attributeId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
     },
-    {
-      timestamps: true,
-      toObject: { virtuals: true },
-      toJSON: { virtuals: true },
-    }
-  ).index({ attributeId: 1, variationId: 1 });
+    variationTermId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: postTermModel,
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
+).index({ attributeId: 1, variationId: 1 });
 
-const schemaECommerceVariation =
-  new mongoose.Schema<IPostECommerceVariationModel>(
-    {
-      options: {
-        type: [schemaECommerceVariationOption],
-        default: [],
-      },
-      productId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'posts',
-        required: true,
-      },
+const schemaECommerceVariation = new mongoose.Schema<IPostECommerceVariationModel>(
+  {
+    options: {
+      type: [schemaECommerceVariationOption],
+      default: [],
     },
-    {
-      timestamps: true,
-      toObject: { virtuals: true },
-      toJSON: { virtuals: true },
-    }
-  );
+    productId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "posts",
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
+);
 
 const schemaECommerce = new mongoose.Schema<IPostECommerceModel>({
   typeId: { type: Number, enum: ProductTypeId, required: true },
@@ -127,19 +122,19 @@ const schemaECommerce = new mongoose.Schema<IPostECommerceModel>({
 
 const schemaContentButton = new mongoose.Schema<IPostContentButtonModel>(
   {
-    title: { type: String, default: '' },
-    url: { type: String, default: '' },
+    title: { type: String, default: "" },
+    url: { type: String, default: "" },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const schemaBeforeAndAfter = new mongoose.Schema<IPostBeforeAndAfterModel>(
   {
-    imageBefore: { type: String, default: '' },
-    imageAfter: { type: String, default: '' },
+    imageBefore: { type: String, default: "" },
+    imageAfter: { type: String, default: "" },
     images: { type: [String], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const schemaContent = new mongoose.Schema<IPostContentModel>(
@@ -149,21 +144,25 @@ const schemaContent = new mongoose.Schema<IPostContentModel>(
       ref: languageModel,
       required: true,
     },
-    image: { type: String, default: '' },
+    image: { type: String, default: "" },
     icon: { type: String },
-    title: { type: String, default: '' },
-    content: { type: String, default: '' },
-    shortContent: { type: String, default: '' },
-    url: { type: String, default: '' },
+    title: { type: String, default: "" },
+    content: { type: String, default: "" },
+    shortContent: { type: String, default: "" },
+    url: { type: String, default: "" },
     views: { type: Number, default: 0 },
     buttons: { type: [schemaContentButton] },
   },
-  { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true } }
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
 );
 
 const schema = new mongoose.Schema<IPostModel>(
   {
-    parentId: { type: mongoose.Schema.Types.ObjectId, ref: 'posts' },
+    parentId: { type: mongoose.Schema.Types.ObjectId, ref: "posts" },
     typeId: { type: Number, enum: PostTypeId, default: PostTypeId.Blog },
     statusId: { type: Number, required: true, enum: StatusId },
     authorId: {
@@ -188,9 +187,13 @@ const schema = new mongoose.Schema<IPostModel>(
     eCommerce: { type: schemaECommerce },
     beforeAndAfter: { type: schemaBeforeAndAfter },
     components: { type: [mongoose.Schema.Types.ObjectId], ref: componentModel },
-    similarItems: { type: [mongoose.Schema.Types.ObjectId], ref: 'posts' },
+    similarItems: { type: [mongoose.Schema.Types.ObjectId], ref: "posts" },
   },
-  { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true } }
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
 ).index({
   parentId: 1,
   typeId: 1,
@@ -200,37 +203,37 @@ const schema = new mongoose.Schema<IPostModel>(
   categories: 1,
 });
 
-schema.virtual('author', {
-  ref: 'users',
-  localField: 'authorId',
-  foreignField: '_id',
+schema.virtual("author", {
+  ref: "users",
+  localField: "authorId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-schema.virtual('lastAuthor', {
-  ref: 'users',
-  localField: 'lastAuthorId',
-  foreignField: '_id',
+schema.virtual("lastAuthor", {
+  ref: "users",
+  localField: "lastAuthorId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-schemaContent.virtual('lang', {
-  ref: 'languages',
-  localField: 'langId',
-  foreignField: '_id',
+schemaContent.virtual("lang", {
+  ref: "languages",
+  localField: "langId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-schemaECommerceVariation.virtual('product', {
-  ref: 'posts',
-  localField: 'productId',
-  foreignField: '_id',
+schemaECommerceVariation.virtual("product", {
+  ref: "posts",
+  localField: "productId",
+  foreignField: "_id",
   match: (schemaFields) => {
     return {
-      statusId: StatusId.Active, 
+      statusId: StatusId.Active,
       typeId: PostTypeId.ProductVariation,
       parentId: schemaFields._id,
     };
@@ -239,10 +242,10 @@ schemaECommerceVariation.virtual('product', {
   justOne: true,
 });
 
-schemaECommerceAttribute.virtual('attributeTerm', {
-  ref: 'postTerms',
-  localField: 'attributeTermId',
-  foreignField: '_id',
+schemaECommerceAttribute.virtual("attributeTerm", {
+  ref: "postTerms",
+  localField: "attributeTermId",
+  foreignField: "_id",
   match: {
     typeId: PostTermTypeId.Attributes,
     statusId: StatusId.Active,
@@ -252,7 +255,4 @@ schemaECommerceAttribute.virtual('attributeTerm', {
   justOne: true,
 });
 
-export const postModel = mongoose.model<IPostModel, mongoose.Model<IPostModel>>(
-  'posts',
-  schema
-);
+export const postModel = mongoose.model<IPostModel, mongoose.Model<IPostModel>>("posts", schema);

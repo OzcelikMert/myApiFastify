@@ -1,6 +1,6 @@
-import { IGalleryModel } from 'types/models/gallery.model';
-import { IUserPopulateService } from 'types/services/db/user.service';
-import { GalleryTypeId } from '@constants/galleryTypeId';
+import { GalleryTypeId } from "@constants/galleryTypeId";
+import { IGalleryModel } from "types/models/gallery.model";
+import { IUserPopulateService } from "types/services/db/user.service";
 
 export type IGalleryImageProperties = {
   sizeKB: number;
@@ -37,7 +37,7 @@ export interface IGalleryGetManyDetailedParamService {
   typeId?: GalleryTypeId;
 }
 
-export type IGalleryAddParamService = {} & Omit<IGalleryModel, '_id'>;
+export type IGalleryAddParamService = {} & Omit<IGalleryModel, "_id">;
 
 export interface IGalleryDeleteManyParamService {
   _id: string[];

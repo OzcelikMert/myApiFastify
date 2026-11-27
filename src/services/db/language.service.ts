@@ -1,21 +1,21 @@
-import * as mongoose from 'mongoose';
-import { languageModel } from '@models/language.model';
-import {
-  ILanguageGetManyParamService,
+import { languageObjectIdKeys } from "@constants/objectIdKeys/language.objectIdKeys";
+import { PopulationSelects } from "@constants/populationSelects";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { languageModel } from "@models/language.model";
+import type * as mongoose from "mongoose";
+import type { ILanguageModel } from "types/models/language.model";
+import type {
   ILanguageAddParamService,
+  ILanguageGetManyParamService,
   ILanguageGetParamService,
+  ILanguageUpdateIsDefaultManyParamService,
   ILanguageUpdateParamService,
   ILanguageUpdateRankParamService,
-  ILanguageUpdateIsDefaultManyParamService,
-} from 'types/services/db/language.service';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { VariableLibrary } from '@library/variable';
-import { languageObjectIdKeys } from '@constants/objectIdKeys/language.objectIdKeys';
-import { ILanguageModel } from 'types/models/language.model';
-import { PopulationSelects } from '@constants/populationSelects';
+} from "types/services/db/language.service";
 
 const authorPopulation = {
-  path: ['author', 'lastAuthor'].join(' '),
+  path: ["author", "lastAuthor"].join(" "),
   select: PopulationSelects.author,
   options: { omitUndefined: true },
 };
@@ -41,7 +41,7 @@ const get = async (params: ILanguageGetParamService) => {
 
   query.populate(authorPopulation);
 
-  query.sort({ rank: 'asc', _id: 'desc' });
+  query.sort({ rank: "asc", _id: "desc" });
 
   return await query.lean<ILanguageModel>().exec();
 };
@@ -79,7 +79,7 @@ const getMany = async (params: ILanguageGetManyParamService) => {
 
   query.populate(authorPopulation);
 
-  query.sort({ rank: 'asc', _id: 'desc' });
+  query.sort({ rank: "asc", _id: "desc" });
 
   const docs = await query.lean<ILanguageModel[]>().exec();
 
@@ -160,9 +160,7 @@ const updateRank = async (params: ILanguageUpdateRankParamService) => {
   };
 };
 
-const updateIsDefaultMany = async (
-  params: ILanguageUpdateIsDefaultManyParamService
-) => {
+const updateIsDefaultMany = async (params: ILanguageUpdateIsDefaultManyParamService) => {
   let filters: mongoose.FilterQuery<ILanguageModel> = {};
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, languageObjectIdKeys);

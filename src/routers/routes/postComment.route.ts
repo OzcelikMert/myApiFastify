@@ -1,23 +1,20 @@
-import { FastifyInstance } from 'fastify';
-import { RequestMiddleware } from '@middlewares/validates/request.middleware';
-import { SessionAuthMiddleware } from '@middlewares/validates/sessionAuth.middleware';
-import { PermissionMiddleware } from '@middlewares/validates/permission.middleware';
-import { PermissionUtil } from '@utils/permission.util';
-import { PostCommentEndPoint } from '@constants/endPoints/postComment.endPoint';
-import { PostCommentSchema } from '@schemas/postComment.schema';
-import { PostCommentController } from '@controllers/postComment.controller';
-import { PostCommentMiddleware } from '@middlewares/postComment.middleware';
+import { PostCommentEndPoint } from "@constants/endPoints/postComment.endPoint";
+import { PostCommentController } from "@controllers/postComment.controller";
+import { PostCommentMiddleware } from "@middlewares/postComment.middleware";
+import { PermissionMiddleware } from "@middlewares/validates/permission.middleware";
+import { RequestMiddleware } from "@middlewares/validates/request.middleware";
+import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
+import { PostCommentSchema } from "@schemas/postComment.schema";
+import { PermissionUtil } from "@utils/permission.util";
+import { SecureUtil } from "@utils/secure.util";
+import type { FastifyInstance } from "fastify";
 
-export const postCommentRoute = function (
-  fastify: FastifyInstance,
-  opts: {},
-  done: () => void
-) {
-  const endPoint = new PostCommentEndPoint('');
+export const postCommentRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
+  const endPoint = new PostCommentEndPoint("");
   fastify.get(
     endPoint.GET,
     { preHandler: [RequestMiddleware.check(PostCommentSchema.getMany)] },
-    PostCommentController.getMany
+    SecureUtil.apiResponser(PostCommentController.getMany),
   );
   fastify.get(
     endPoint.GET_WITH_ID,
@@ -27,17 +24,14 @@ export const postCommentRoute = function (
         SessionAuthMiddleware.check,
       ],
     },
-    PostCommentController.getWithId
+    SecureUtil.apiResponser(PostCommentController.getWithId),
   );
   fastify.post(
     endPoint.ADD,
     {
-      preHandler: [
-        RequestMiddleware.check(PostCommentSchema.post),
-        SessionAuthMiddleware.check,
-      ],
+      preHandler: [RequestMiddleware.check(PostCommentSchema.post), SessionAuthMiddleware.check],
     },
-    PostCommentController.add
+    SecureUtil.apiResponser(PostCommentController.add),
   );
   fastify.put(
     endPoint.UPDATE_STATUS,
@@ -50,7 +44,7 @@ export const postCommentRoute = function (
         PostCommentMiddleware.checkIsAuthorWithIdForPost,
       ],
     },
-    PostCommentController.updateStatusMany
+    SecureUtil.apiResponser(PostCommentController.updateStatusMany),
   );
   fastify.put(
     endPoint.UPDATE_LIKE_WITH_ID,
@@ -61,7 +55,7 @@ export const postCommentRoute = function (
         PostCommentMiddleware.checkWithId,
       ],
     },
-    PostCommentController.updateLikeWithId
+    SecureUtil.apiResponser(PostCommentController.updateLikeWithId),
   );
   fastify.delete(
     endPoint.DELETE,
@@ -69,12 +63,12 @@ export const postCommentRoute = function (
       preHandler: [
         RequestMiddleware.check(PostCommentSchema.deleteMany),
         SessionAuthMiddleware.check,
-        PermissionMiddleware.check(PermissionUtil.getPostPermission('PUT')),
+        PermissionMiddleware.check(PermissionUtil.getPostPermission("PUT")),
         PostCommentMiddleware.checkMany,
         PostCommentMiddleware.checkIsAuthorWithIdForPost,
       ],
     },
-    PostCommentController.deleteMany
+    SecureUtil.apiResponser(PostCommentController.deleteMany),
   );
   done();
 };

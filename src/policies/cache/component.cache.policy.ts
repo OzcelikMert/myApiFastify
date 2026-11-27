@@ -1,6 +1,6 @@
-import { ComponentTypeId } from '@constants/componentTypes';
-import { IComponentGetManySchema } from '@schemas/component.schema';
-import { FastifyRequest } from 'fastify';
+import { ComponentTypeId } from "@constants/componentTypes";
+import type { IComponentGetManySchema } from "@schemas/component.schema";
+import type { FastifyRequest } from "fastify";
 
 const getMany = (req: FastifyRequest) => {
   const reqData = req as IComponentGetManySchema;
@@ -8,11 +8,11 @@ const getMany = (req: FastifyRequest) => {
     req.isFromAdminPanel ||
     !reqData.query.typeId ||
     reqData.query.key ||
-    (reqData.query.typeId == ComponentTypeId.Private && !reqData.query._id) ||
-    (reqData.query.typeId == ComponentTypeId.Public && reqData.query._id)
+    (reqData.query.typeId === ComponentTypeId.Private && !reqData.query._id) ||
+    (reqData.query.typeId === ComponentTypeId.Public && reqData.query._id)
   );
 };
 
 export const ComponentCachePolicy = {
-    getMany
+  getMany,
 };

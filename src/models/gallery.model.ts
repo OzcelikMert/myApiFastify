@@ -1,7 +1,7 @@
-import * as mongoose from 'mongoose';
-import { userModel } from '@models/user.model';
-import { IGalleryModel } from 'types/models/gallery.model';
-import { GalleryTypeId } from '@constants/galleryTypeId';
+import { GalleryTypeId } from "@constants/galleryTypeId";
+import { userModel } from "@models/user.model";
+import * as mongoose from "mongoose";
+import type { IGalleryModel } from "types/models/gallery.model";
 
 const schema = new mongoose.Schema<IGalleryModel>(
   {
@@ -12,18 +12,22 @@ const schema = new mongoose.Schema<IGalleryModel>(
     sizeKB: { type: Number, required: true },
     sizeMB: { type: Number, required: true },
   },
-  { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true } }
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
 );
 
-schema.virtual('author', {
-  ref: 'users',
-  localField: 'authorId',
-  foreignField: '_id',
+schema.virtual("author", {
+  ref: "users",
+  localField: "authorId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-export const galleryModel = mongoose.model<
-  IGalleryModel,
-  mongoose.Model<IGalleryModel>
->('gallery', schema);
+export const galleryModel = mongoose.model<IGalleryModel, mongoose.Model<IGalleryModel>>(
+  "gallery",
+  schema,
+);

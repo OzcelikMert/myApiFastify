@@ -1,6 +1,6 @@
-import * as mongoose from 'mongoose';
-import { ILanguageModel } from 'types/models/language.model';
-import { StatusId } from '@constants/status';
+import { StatusId } from "@constants/status";
+import * as mongoose from "mongoose";
+import type { ILanguageModel } from "types/models/language.model";
 
 const schema = new mongoose.Schema<ILanguageModel>(
   {
@@ -13,35 +13,39 @@ const schema = new mongoose.Schema<ILanguageModel>(
     isDefault: { type: Boolean, required: true, default: false },
     authorId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'users',
+      ref: "users",
       required: true,
     },
     lastAuthorId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'users',
+      ref: "users",
       required: true,
     },
   },
-  { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true } }
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
 );
 
-schema.virtual('author', {
-  ref: 'users',
-  localField: 'authorId',
-  foreignField: '_id',
+schema.virtual("author", {
+  ref: "users",
+  localField: "authorId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-schema.virtual('lastAuthor', {
-  ref: 'users',
-  localField: 'lastAuthorId',
-  foreignField: '_id',
+schema.virtual("lastAuthor", {
+  ref: "users",
+  localField: "lastAuthorId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-export const languageModel = mongoose.model<
-  ILanguageModel,
-  mongoose.Model<ILanguageModel>
->('languages', schema);
+export const languageModel = mongoose.model<ILanguageModel, mongoose.Model<ILanguageModel>>(
+  "languages",
+  schema,
+);

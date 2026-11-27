@@ -1,7 +1,7 @@
-import { object, string, array, z } from 'zod';
-import { StatusId } from '@constants/status';
-import { PostTypeId } from '@constants/postTypes';
-import { ZodUtil } from '@utils/zod.util';
+import { PostTypeId } from "@constants/postTypes";
+import { StatusId } from "@constants/status";
+import { ZodUtil } from "@utils/zod.util";
+import { array, object, string, z } from "zod";
 
 const schema = object({
   parentId: string().optional(),
@@ -74,12 +74,8 @@ export type IPostCommentGetWithIdSchema = z.infer<typeof getWithIdSchema>;
 export type IPostCommentGetManySchema = z.infer<typeof getManySchema>;
 export type IPostCommentPostSchema = z.infer<typeof postSchema>;
 export type IPostCommentPutWithIdSchema = z.infer<typeof putWithIdSchema>;
-export type IPostCommentPutLikeWithIdSchema = z.infer<
-  typeof putLikeWithIdSchema
->;
-export type IPostCommentPutStatusManySchema = z.infer<
-  typeof putStatusManySchema
->;
+export type IPostCommentPutLikeWithIdSchema = z.infer<typeof putLikeWithIdSchema>;
+export type IPostCommentPutStatusManySchema = z.infer<typeof putStatusManySchema>;
 export type IPostCommentDeleteManySchema = z.infer<typeof deleteManySchema>;
 
 export const PostCommentSchema = {

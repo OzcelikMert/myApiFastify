@@ -1,5 +1,5 @@
-import { EndPoints } from '@constants/endPoints/index';
-import { PathUtil } from '@utils/path.util';
+import { EndPoints } from "@constants/endPoints/index";
+import { PathUtil } from "@utils/path.util";
 
 export class ComponentEndPoint {
   private mainPath: string;
@@ -9,7 +9,7 @@ export class ComponentEndPoint {
   }
 
   get GET() {
-    return PathUtil.createPath(this.mainPath, '/get');
+    return PathUtil.createPath(this.mainPath, "/get");
   }
   get GET_WITH_ID() {
     return PathUtil.createPath(this.mainPath, `/get/:_id`);
@@ -18,12 +18,12 @@ export class ComponentEndPoint {
     return PathUtil.createPath(this.mainPath, `/get/key/:key`);
   }
   get ADD() {
-    return PathUtil.createPath(this.mainPath, '/add');
+    return PathUtil.createPath(this.mainPath, "/add");
   }
   get UPDATE_WITH_ID() {
     return PathUtil.createPath(this.mainPath, `/update/:_id`);
   }
   get DELETE() {
-    return PathUtil.createPath(this.mainPath, '/delete');
+    return PathUtil.createPath(this.mainPath, "/delete");
   }
 }

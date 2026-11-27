@@ -1,5 +1,5 @@
-import { ObjectId } from 'mongoose';
-import { GalleryTypeId } from '@constants/galleryTypeId';
+import { GalleryTypeId } from "@constants/galleryTypeId";
+import { ObjectId } from "mongoose";
 
 export interface IGalleryModel {
   _id?: string | ObjectId;

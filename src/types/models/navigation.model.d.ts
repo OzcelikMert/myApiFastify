@@ -1,5 +1,5 @@
-import { ObjectId } from 'mongoose';
-import { StatusId } from '@constants/status';
+import { StatusId } from "@constants/status";
+import { ObjectId } from "mongoose";
 
 export interface INavigationModel {
   _id?: string | ObjectId;

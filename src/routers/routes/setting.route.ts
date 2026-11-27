@@ -1,23 +1,20 @@
-import { FastifyInstance } from 'fastify';
-import { SettingSchema } from '@schemas/setting.schema';
-import { SettingController } from '@controllers/setting.controller';
-import { RequestMiddleware } from '@middlewares/validates/request.middleware';
-import { SessionAuthMiddleware } from '@middlewares/validates/sessionAuth.middleware';
-import { PermissionMiddleware } from '@middlewares/validates/permission.middleware';
-import { SettingEndPoint } from '@constants/endPoints/setting.endPoint';
-import { SettingEndPointPermission } from '@constants/endPointPermissions/setting.endPoint.permission';
-import { SettingMiddleware } from '@middlewares/setting.middleware';
+import { SettingEndPointPermission } from "@constants/endPointPermissions/setting.endPoint.permission";
+import { SettingEndPoint } from "@constants/endPoints/setting.endPoint";
+import { SettingController } from "@controllers/setting.controller";
+import { SettingMiddleware } from "@middlewares/setting.middleware";
+import { PermissionMiddleware } from "@middlewares/validates/permission.middleware";
+import { RequestMiddleware } from "@middlewares/validates/request.middleware";
+import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
+import { SettingSchema } from "@schemas/setting.schema";
+import { SecureUtil } from "@utils/secure.util";
+import type { FastifyInstance } from "fastify";
 
-export const settingRoute = function (
-  fastify: FastifyInstance,
-  opts: {},
-  done: () => void
-) {
-  const endPoint = new SettingEndPoint('');
+export const settingRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
+  const endPoint = new SettingEndPoint("");
   fastify.get(
     endPoint.GET,
     { preHandler: [RequestMiddleware.check(SettingSchema.get)] },
-    SettingController.get
+    SecureUtil.apiResponser(SettingController.get),
   );
   fastify.put(
     endPoint.UPDATE_GENERAL,
@@ -29,7 +26,7 @@ export const settingRoute = function (
         SettingMiddleware.checkPermissionForGeneral,
       ],
     },
-    SettingController.updateGeneral
+    SecureUtil.apiResponser(SettingController.updateGeneral),
   );
   fastify.put(
     endPoint.UPDATE_SEO,
@@ -40,7 +37,7 @@ export const settingRoute = function (
         PermissionMiddleware.check(SettingEndPointPermission.UPDATE_SEO),
       ],
     },
-    SettingController.updateSEO
+    SecureUtil.apiResponser(SettingController.updateSEO),
   );
   fastify.put(
     endPoint.UPDATE_CONTACT_FORM,
@@ -48,13 +45,11 @@ export const settingRoute = function (
       preHandler: [
         RequestMiddleware.check(SettingSchema.putContactForm),
         SessionAuthMiddleware.check,
-        PermissionMiddleware.check(
-          SettingEndPointPermission.UPDATE_CONTACT_FORM
-        ),
+        PermissionMiddleware.check(SettingEndPointPermission.UPDATE_CONTACT_FORM),
         SettingMiddleware.checkPermissionForContactForms,
       ],
     },
-    SettingController.updateContactForm
+    SecureUtil.apiResponser(SettingController.updateContactForm),
   );
   fastify.put(
     endPoint.UPDATE_SOCIAL_MEDIA,
@@ -62,13 +57,11 @@ export const settingRoute = function (
       preHandler: [
         RequestMiddleware.check(SettingSchema.putSocialMedia),
         SessionAuthMiddleware.check,
-        PermissionMiddleware.check(
-          SettingEndPointPermission.UPDATE_SOCIAL_MEDIA
-        ),
+        PermissionMiddleware.check(SettingEndPointPermission.UPDATE_SOCIAL_MEDIA),
         SettingMiddleware.checkPermissionForSocialMedia,
       ],
     },
-    SettingController.updateSocialMedia
+    SecureUtil.apiResponser(SettingController.updateSocialMedia),
   );
   fastify.put(
     endPoint.UPDATE_ECOMMERCE,
@@ -79,7 +72,7 @@ export const settingRoute = function (
         PermissionMiddleware.check(SettingEndPointPermission.UPDATE_ECOMMERCE),
       ],
     },
-    SettingController.updateECommerce
+    SecureUtil.apiResponser(SettingController.updateECommerce),
   );
   fastify.put(
     endPoint.UPDATE_PATH,
@@ -90,7 +83,7 @@ export const settingRoute = function (
         PermissionMiddleware.check(SettingEndPointPermission.UPDATE_PATH),
       ],
     },
-    SettingController.updatePath
+    SecureUtil.apiResponser(SettingController.updatePath),
   );
   done();
 };

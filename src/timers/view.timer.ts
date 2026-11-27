@@ -1,4 +1,4 @@
-import { ViewService } from '@services/db/view.service';
+import { ViewService } from "@services/db/view.service";
 
 const checkOld = async () => {
   try {
@@ -10,7 +10,7 @@ const checkOld = async () => {
     if (serviceResult) {
       await ViewService.deleteMany({ dateEnd: dateEnd });
     }
-  } catch (e) {}
+  } catch (_e) {}
 };
 
 export const ViewTimer = {

@@ -1,5 +1,5 @@
-import { UserRoleId } from '@constants/userRoles';
-import { ObjectId } from 'mongoose';
+import { UserRoleId } from "@constants/userRoles";
+import { ObjectId } from "mongoose";
 
 export interface ISessionAuthUserModel {
   userId: string | ObjectId;

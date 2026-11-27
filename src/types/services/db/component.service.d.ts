@@ -1,10 +1,10 @@
-import { IUserPopulateService } from 'types/services/db/user.service';
+import { ComponentTypeId } from "@constants/componentTypes";
 import {
+  IComponentElementContentModel,
   IComponentElementModel,
   IComponentModel,
-  IComponentElementContentModel,
-} from 'types/models/component.model';
-import { ComponentTypeId } from '@constants/componentTypes';
+} from "types/models/component.model";
+import { IUserPopulateService } from "types/services/db/user.service";
 
 export interface IComponentAlternateService {
   langId: string;
@@ -13,13 +13,13 @@ export interface IComponentAlternateService {
 export type IComponentGetDetailedResultServiceElement = {
   contents?: IComponentElementContentModel | IComponentElementContentModel[];
   alternates?: IComponentAlternateService[];
-} & Omit<IComponentElementModel, 'contents'>
+} & Omit<IComponentElementModel, "contents">;
 
 export type IComponentGetDetailedResultService = {
   author?: IUserPopulateService;
   lastAuthor?: IUserPopulateService;
   elements: IComponentGetDetailedResultServiceElement[];
-} & Omit<IComponentModel, 'elements'>;
+} & Omit<IComponentModel, "elements">;
 
 export interface IComponentGetParamService {
   _id?: string;
@@ -50,14 +50,14 @@ export interface IComponentGetManyDetailedParamService {
 }
 
 export type IComponentAddParamService = {
-  elements?: (Omit<IComponentElementModel, 'contents'> & {
+  elements?: (Omit<IComponentElementModel, "contents"> & {
     contents: IComponentElementContentModel;
   })[];
-} & Omit<IComponentModel, '_id' | 'elements'>;
+} & Omit<IComponentModel, "_id" | "elements">;
 
 export type IComponentUpdateParamService = {
   _id: string;
-} & Omit<IComponentAddParamService, 'authorId'>;
+} & Omit<IComponentAddParamService, "authorId">;
 
 export interface IComponentDeleteManyParamService {
   _id: string[];

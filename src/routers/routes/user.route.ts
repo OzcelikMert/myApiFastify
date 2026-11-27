@@ -1,38 +1,32 @@
-import { FastifyInstance } from 'fastify';
-import { UserController } from '@controllers/user.controller';
-import { UserSchema } from '@schemas/user.schema';
-import { UserMiddleware } from '@middlewares/user.middleware';
-import { RequestMiddleware } from '@middlewares/validates/request.middleware';
-import { SessionAuthMiddleware } from '@middlewares/validates/sessionAuth.middleware';
-import { PermissionMiddleware } from '@middlewares/validates/permission.middleware';
-import { UserEndPointPermission } from '@constants/endPointPermissions/user.endPoint.permission';
-import { UserEndPoint } from '@constants/endPoints/user.endPoint';
+import { UserEndPointPermission } from "@constants/endPointPermissions/user.endPoint.permission";
+import { UserEndPoint } from "@constants/endPoints/user.endPoint";
+import { UserController } from "@controllers/user.controller";
+import { UserMiddleware } from "@middlewares/user.middleware";
+import { PermissionMiddleware } from "@middlewares/validates/permission.middleware";
+import { RequestMiddleware } from "@middlewares/validates/request.middleware";
+import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
+import { UserSchema } from "@schemas/user.schema";
+import { SecureUtil } from "@utils/secure.util";
+import type { FastifyInstance } from "fastify";
 
-export const userRoute = function (
-  fastify: FastifyInstance,
-  opts: {},
-  done: () => void
-) {
-  const endPoint = new UserEndPoint('');
+export const userRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
+  const endPoint = new UserEndPoint("");
   fastify.get(
     endPoint.GET,
     { preHandler: [RequestMiddleware.check(UserSchema.getMany)] },
-    UserController.getMany
+    SecureUtil.apiResponser(UserController.getMany),
   );
   fastify.get(
     endPoint.GET_WITH_URL,
     { preHandler: [RequestMiddleware.check(UserSchema.getWithURL)] },
-    UserController.getWithURL
+    SecureUtil.apiResponser(UserController.getWithURL),
   );
   fastify.get(
     endPoint.GET_WITH_ID,
     {
-      preHandler: [
-        RequestMiddleware.check(UserSchema.getWithId),
-        SessionAuthMiddleware.check,
-      ],
+      preHandler: [RequestMiddleware.check(UserSchema.getWithId), SessionAuthMiddleware.check],
     },
-    UserController.getWithId
+    SecureUtil.apiResponser(UserController.getWithId),
   );
   fastify.post(
     endPoint.ADD,
@@ -45,17 +39,14 @@ export const userRoute = function (
         UserMiddleware.checkRegisteredUsername,
       ],
     },
-    UserController.add
+    SecureUtil.apiResponser(UserController.add),
   );
   fastify.put(
     endPoint.UPDATE_PROFILE,
     {
-      preHandler: [
-        RequestMiddleware.check(UserSchema.putProfile),
-        SessionAuthMiddleware.check,
-      ],
+      preHandler: [RequestMiddleware.check(UserSchema.putProfile), SessionAuthMiddleware.check],
     },
-    UserController.updateProfile
+    SecureUtil.apiResponser(UserController.updateProfile),
   );
   fastify.put(
     endPoint.UPDATE_PROFILE_IMAGE,
@@ -65,7 +56,7 @@ export const userRoute = function (
         SessionAuthMiddleware.check,
       ],
     },
-    UserController.updateProfileImage
+    SecureUtil.apiResponser(UserController.updateProfileImage),
   );
   fastify.put(
     endPoint.UPDATE_PASSWORD,
@@ -76,7 +67,7 @@ export const userRoute = function (
         UserMiddleware.checkPasswordWithSessionUsername,
       ],
     },
-    UserController.updatePassword
+    SecureUtil.apiResponser(UserController.updatePassword),
   );
   fastify.put(
     endPoint.UPDATE_WITH_ID,
@@ -90,7 +81,7 @@ export const userRoute = function (
         UserMiddleware.checkRegisteredUsername,
       ],
     },
-    UserController.updateWithId
+    SecureUtil.apiResponser(UserController.updateWithId),
   );
   fastify.delete(
     endPoint.DELETE_WITH_ID,
@@ -103,7 +94,7 @@ export const userRoute = function (
         UserMiddleware.checkRoleRank,
       ],
     },
-    UserController.deleteWithId
+    SecureUtil.apiResponser(UserController.deleteWithId),
   );
   done();
 };

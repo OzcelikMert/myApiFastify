@@ -1,50 +1,50 @@
 export class EndPoints {
   static get AUTH() {
-    return '/auth';
+    return "/auth";
   }
   static get USER() {
-    return '/user';
+    return "/user";
   }
   static get POST() {
-    return '/post';
+    return "/post";
   }
   static get POST_TERM() {
-    return '/post-term';
+    return "/post-term";
   }
   static get POST_COMMENT() {
-    return '/post-comment';
+    return "/post-comment";
   }
   static get GALLERY() {
-    return '/gallery';
+    return "/gallery";
   }
   static get SETTING() {
-    return '/setting';
+    return "/setting";
   }
   static get LANGUAGE() {
-    return '/language';
+    return "/language";
   }
   static get SERVER_INFO() {
-    return '/server-info';
+    return "/server-info";
   }
   static get VIEW() {
-    return '/view';
+    return "/view";
   }
   static get MAILER() {
-    return '/mailer';
+    return "/mailer";
   }
   static get SUBSCRIBER() {
-    return '/subscriber';
+    return "/subscriber";
   }
   static get SITEMAP() {
-    return '/sitemap';
+    return "/sitemap";
   }
   static get NAVIGATION() {
-    return '/navigation';
+    return "/navigation";
   }
   static get COMPONENT() {
-    return '/component';
+    return "/component";
   }
   static get CACHE() {
-    return '/cache';
+    return "/cache";
   }
 }

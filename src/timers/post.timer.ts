@@ -1,5 +1,5 @@
-import { PostService } from '@services/db/post.service';
-import { StatusId } from '@constants/status';
+import { StatusId } from "@constants/status";
+import { PostService } from "@services/db/post.service";
 
 const checkIsPending = async () => {
   try {
@@ -15,7 +15,7 @@ const checkIsPending = async () => {
         statusId: StatusId.Active,
       });
     }
-  } catch (e) {}
+  } catch (_e) {}
 };
 
 export const PostTimer = {

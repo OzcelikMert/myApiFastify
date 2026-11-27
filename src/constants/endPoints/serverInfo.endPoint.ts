@@ -1,5 +1,5 @@
-import { EndPoints } from '@constants/endPoints/index';
-import { PathUtil } from '@utils/path.util';
+import { EndPoints } from "@constants/endPoints/index";
+import { PathUtil } from "@utils/path.util";
 
 export class ServerInfoEndPoint {
   private mainPath: string;
@@ -9,6 +9,6 @@ export class ServerInfoEndPoint {
   }
 
   get GET() {
-    return PathUtil.createPath(this.mainPath, '/get');
+    return PathUtil.createPath(this.mainPath, "/get");
   }
 }

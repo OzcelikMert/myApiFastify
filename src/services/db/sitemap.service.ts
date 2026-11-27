@@ -1,12 +1,12 @@
-import * as mongoose from 'mongoose';
-import { postModel } from '@models/post.model';
-import { IPostModel } from 'types/models/post.model';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { postObjectIdKeys } from '@constants/objectIdKeys/post.objectIdKeys';
-import { StatusId } from '@constants/status';
-import { postTermObjectIdKeys } from '@constants/objectIdKeys/postTerm.objectIdKeys';
-import { postTermModel } from '@models/postTerm.model';
-import {
+import { postObjectIdKeys } from "@constants/objectIdKeys/post.objectIdKeys";
+import { postTermObjectIdKeys } from "@constants/objectIdKeys/postTerm.objectIdKeys";
+import { StatusId } from "@constants/status";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { postModel } from "@models/post.model";
+import { postTermModel } from "@models/postTerm.model";
+import type * as mongoose from "mongoose";
+import type { IPostModel } from "types/models/post.model";
+import type {
   ISitemapGetPostCountParamService,
   ISitemapGetPostCountResultService,
   ISitemapGetPostParamService,
@@ -15,7 +15,7 @@ import {
   ISitemapGetPostTermCountResultService,
   ISitemapGetPostTermParamService,
   ISitemapGetPostTermResultService,
-} from 'types/services/db/sitemap.service';
+} from "types/services/db/sitemap.service";
 
 export const sitemapLimit = 500;
 
@@ -35,28 +35,24 @@ const getPost = async (params: ISitemapGetPostParamService) => {
 
   const query = postModel.find(filters);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
-  query.skip(
-    sitemapLimit * (params.page && params.page > 0 ? params.page - 1 : 0)
-  );
+  query.skip(sitemapLimit * (params.page && params.page > 0 ? params.page - 1 : 0));
   query.limit(sitemapLimit);
 
-  return (await query.lean<ISitemapGetPostResultService[]>().exec()).map(
-    (doc) => {
-      return {
-        updatedAt: doc.updatedAt,
-        createdAt: doc.createdAt,
-        typeId: doc.typeId,
-        pageTypeId: doc.pageTypeId,
-        contents: doc.contents.map((content) => ({
-          langId: content.langId,
-          title: content.title,
-          url: content.url,
-        })),
-      };
-    }
-  );
+  return (await query.lean<ISitemapGetPostResultService[]>().exec()).map((doc) => {
+    return {
+      updatedAt: doc.updatedAt,
+      createdAt: doc.createdAt,
+      typeId: doc.typeId,
+      pageTypeId: doc.pageTypeId,
+      contents: doc.contents.map((content) => ({
+        langId: content.langId,
+        title: content.title,
+        url: content.url,
+      })),
+    };
+  });
 };
 
 const getPostCount = async (params: ISitemapGetPostCountParamService) => {
@@ -79,13 +75,13 @@ const getPostCount = async (params: ISitemapGetPostCountParamService) => {
     },
     {
       $group: {
-        _id: '$typeId',
+        _id: "$typeId",
         total: { $sum: 1 },
       },
     },
   ]);
 
-  query.sort({ _id: 'asc' });
+  query.sort({ _id: "asc" });
 
   return (await query.exec()).map((doc) => {
     return {
@@ -117,33 +113,27 @@ const getPostTerm = async (params: ISitemapGetPostTermParamService) => {
 
   const query = postTermModel.find(filters);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
-  query.skip(
-    sitemapLimit * (params.page && params.page > 0 ? params.page - 1 : 0)
-  );
+  query.skip(sitemapLimit * (params.page && params.page > 0 ? params.page - 1 : 0));
   query.limit(sitemapLimit);
 
-  return (await query.lean<ISitemapGetPostTermResultService[]>().exec()).map(
-    (doc) => {
-      return {
-        updatedAt: doc.updatedAt,
-        createdAt: doc.createdAt,
-        typeId: doc.typeId,
-        postTypeId: doc.postTypeId,
-        contents: doc.contents.map((content) => ({
-          langId: content.langId,
-          title: content.title,
-          url: content.url,
-        })),
-      };
-    }
-  );
+  return (await query.lean<ISitemapGetPostTermResultService[]>().exec()).map((doc) => {
+    return {
+      updatedAt: doc.updatedAt,
+      createdAt: doc.createdAt,
+      typeId: doc.typeId,
+      postTypeId: doc.postTypeId,
+      contents: doc.contents.map((content) => ({
+        langId: content.langId,
+        title: content.title,
+        url: content.url,
+      })),
+    };
+  });
 };
 
-const getPostTermCount = async (
-  params: ISitemapGetPostTermCountParamService
-) => {
+const getPostTermCount = async (params: ISitemapGetPostTermCountParamService) => {
   let filters: mongoose.FilterQuery<IPostModel> = {
     statusId: StatusId.Active,
     $or: [{ isNoIndex: false }, { isNoIndex: null }],
@@ -169,13 +159,13 @@ const getPostTermCount = async (
     },
     {
       $group: {
-        _id: { postTypeId: '$postTypeId', typeId: '$typeId' },
+        _id: { postTypeId: "$postTypeId", typeId: "$typeId" },
         total: { $sum: 1 },
       },
     },
   ]);
 
-  query.sort({ _id: 'asc' });
+  query.sort({ _id: "asc" });
 
   return (await query.exec()).map((doc) => {
     return {

@@ -1,25 +1,25 @@
-import * as mongoose from 'mongoose';
-import { Config } from '@configs/index';
-import {
+import { Config } from "@configs/index";
+import { componentObjectIdKeys } from "@constants/objectIdKeys/component.objectIdKeys";
+import { PopulationSelects } from "@constants/populationSelects";
+import { StatusId } from "@constants/status";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { componentModel } from "@models/component.model";
+import type * as mongoose from "mongoose";
+import type { IComponentModel } from "types/models/component.model";
+import type {
   IComponentAddParamService,
   IComponentDeleteManyParamService,
   IComponentGetDetailedParamService,
+  IComponentGetDetailedResultService,
   IComponentGetManyDetailedParamService,
   IComponentGetManyParamService,
   IComponentGetParamService,
-  IComponentGetDetailedResultService,
   IComponentUpdateParamService,
-} from 'types/services/db/component.service';
-import { IComponentModel } from 'types/models/component.model';
-import { componentObjectIdKeys } from '@constants/objectIdKeys/component.objectIdKeys';
-import { componentModel } from '@models/component.model';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { VariableLibrary } from '@library/variable';
-import { StatusId } from '@constants/status';
-import { PopulationSelects } from '@constants/populationSelects';
+} from "types/services/db/component.service";
 
 const authorPopulation = {
-  path: ['author', 'lastAuthor'].join(' '),
+  path: ["author", "lastAuthor"].join(" "),
   select: PopulationSelects.author,
   options: { omitUndefined: true },
 };
@@ -27,7 +27,7 @@ const authorPopulation = {
 const get = async (params: IComponentGetParamService) => {
   let filters: mongoose.FilterQuery<IComponentModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
+  const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (params._id)
     filters = {
@@ -42,7 +42,7 @@ const get = async (params: IComponentGetParamService) => {
 
   const query = componentModel.findOne(filters);
 
-  query.sort({ rank: 'asc', _id: 'desc' });
+  query.sort({ rank: "asc", _id: "desc" });
 
   const doc = await query.lean<IComponentModel>().exec();
 
@@ -58,7 +58,7 @@ const get = async (params: IComponentGetParamService) => {
 const getMany = async (params: IComponentGetManyParamService) => {
   let filters: mongoose.FilterQuery<IComponentModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
+  const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (params._id)
     filters = {
@@ -78,7 +78,7 @@ const getMany = async (params: IComponentGetManyParamService) => {
 
   const query = componentModel.find(filters);
 
-  query.sort({ rank: 'asc', _id: 'desc' });
+  query.sort({ rank: "asc", _id: "desc" });
 
   const docs = await query.lean<IComponentModel[]>().exec();
 
@@ -112,14 +112,14 @@ const getDetailed = async (params: IComponentGetDetailedParamService) => {
   query.populate(authorPopulation);
 
   query.populate({
-    path: 'elements.contents.lang',
+    path: "elements.contents.lang",
     match: {
       _id: params.langId ?? defaultLangId,
       statusId: StatusId.Active,
     },
   });
 
-  query.sort({ rank: 'asc', _id: 'desc' });
+  query.sort({ rank: "asc", _id: "desc" });
 
   const doc = await query.lean<IComponentGetDetailedResultService>().exec();
 
@@ -131,8 +131,8 @@ const getDetailed = async (params: IComponentGetDetailedParamService) => {
         }));
 
         docElement.contents =
-          docElement.contents.findSingle('langId', params.langId) ??
-          docElement.contents.findSingle('langId', defaultLangId);
+          docElement.contents.findSingle("langId", params.langId) ??
+          docElement.contents.findSingle("langId", defaultLangId);
       }
     }
   }
@@ -140,9 +140,7 @@ const getDetailed = async (params: IComponentGetDetailedParamService) => {
   return doc;
 };
 
-const getManyDetailed = async (
-  params: IComponentGetManyDetailedParamService
-) => {
+const getManyDetailed = async (params: IComponentGetManyDetailedParamService) => {
   let filters: mongoose.FilterQuery<IComponentModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
@@ -168,7 +166,7 @@ const getManyDetailed = async (
   query.populate(authorPopulation);
 
   query.populate({
-    path: 'elements.contents.lang',
+    path: "elements.contents.lang",
     match: {
       _id: params.langId ?? defaultLangId,
       statusId: StatusId.Active,
@@ -176,7 +174,7 @@ const getManyDetailed = async (
   });
 
   if (!params.withCustomSort) {
-    query.sort({ rank: 'asc', _id: 'desc' });
+    query.sort({ rank: "asc", _id: "desc" });
   }
 
   const docs = await query.lean<IComponentGetDetailedResultService[]>().exec();
@@ -189,8 +187,8 @@ const getManyDetailed = async (
         }));
 
         docElement.contents =
-          docElement.contents.findSingle('langId', params.langId) ??
-          docElement.contents.findSingle('langId', defaultLangId);
+          docElement.contents.findSingle("langId", params.langId) ??
+          docElement.contents.findSingle("langId", defaultLangId);
         if (docElement.contents) {
           if (!params.withContent) {
             delete docElement.contents?.content;
@@ -228,23 +226,18 @@ const update = async (params: IComponentUpdateParamService) => {
     if (params.elements) {
       // Check delete
       doc.elements = doc.elements.filter(
-        (docElement) =>
-          params.elements &&
-          params.elements.indexOfKey('_id', docElement._id) > -1
+        (docElement) => params.elements && params.elements.indexOfKey("_id", docElement._id) > -1,
       );
       // Check Update
       for (const paramElement of params.elements) {
-        let docElement = doc.elements.findSingle('_id', paramElement._id);
+        let docElement = doc.elements.findSingle("_id", paramElement._id);
         if (docElement) {
           let docElementContent = docElement.contents.findSingle(
-            'langId',
-            paramElement.contents.langId
+            "langId",
+            paramElement.contents.langId,
           );
           if (docElementContent) {
-            docElementContent = Object.assign(
-              docElementContent,
-              paramElement.contents
-            );
+            docElementContent = Object.assign(docElementContent, paramElement.contents);
           } else {
             docElement.contents.push(paramElement.contents);
           }

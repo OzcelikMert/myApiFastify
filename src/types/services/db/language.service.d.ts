@@ -1,10 +1,10 @@
-import { ILanguageModel } from 'types/models/language.model';
-import { StatusId } from '@constants/status';
+import { StatusId } from "@constants/status";
+import { ILanguageModel } from "types/models/language.model";
 
 export type ILanguageGetResultService = {
   author?: IUserPopulateService;
   lastAuthor?: IUserPopulateService;
-} & ILanguageModel
+} & ILanguageModel;
 
 export interface ILanguageGetParamService {
   _id?: string;
@@ -20,7 +20,7 @@ export interface ILanguageGetManyParamService {
   statusId?: StatusId;
 }
 
-export type ILanguageAddParamService = {} & Omit<ILanguageModel, '_id'>;
+export type ILanguageAddParamService = {} & Omit<ILanguageModel, "_id">;
 
 export type ILanguageUpdateParamService = {
   _id: string;

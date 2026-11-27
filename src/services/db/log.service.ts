@@ -1,8 +1,8 @@
-import { VariableLibrary } from '@library/variable';
-import { ILogAddParamService } from 'types/services/db/log.service';
-import { logModel } from '@models/log.model';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { logObjectIdKeys } from '@constants/objectIdKeys/log.objectIdKeys';
+import { logObjectIdKeys } from "@constants/objectIdKeys/log.objectIdKeys";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { logModel } from "@models/log.model";
+import type { ILogAddParamService } from "types/services/db/log.service";
 
 const add = async (params: ILogAddParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);

@@ -1,13 +1,13 @@
-import * as mongoose from 'mongoose';
-import {
+import { ComponentTypeId } from "@constants/componentTypes";
+import { ElementTypeId } from "@constants/elementTypes";
+import { languageModel } from "@models/language.model";
+import { userModel } from "@models/user.model";
+import * as mongoose from "mongoose";
+import type {
   IComponentElementContentModel,
   IComponentElementModel,
   IComponentModel,
-} from 'types/models/component.model';
-import { ElementTypeId } from '@constants/elementTypes';
-import { ComponentTypeId } from '@constants/componentTypes';
-import { languageModel } from '@models/language.model';
-import { userModel } from '@models/user.model';
+} from "types/models/component.model";
 
 const schemaElementContent = new mongoose.Schema<IComponentElementContentModel>(
   {
@@ -16,10 +16,14 @@ const schemaElementContent = new mongoose.Schema<IComponentElementContentModel>(
       ref: languageModel,
       required: true,
     },
-    content: { type: String, default: '' },
+    content: { type: String, default: "" },
     url: { type: String },
   },
-  { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true } }
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
 );
 
 const schemaElement = new mongoose.Schema<IComponentElementModel>(
@@ -30,7 +34,7 @@ const schemaElement = new mongoose.Schema<IComponentElementModel>(
     rank: { type: Number, default: 0 },
     contents: { type: [schemaElementContent], default: [] },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const schema = new mongoose.Schema<IComponentModel>(
@@ -50,34 +54,38 @@ const schema = new mongoose.Schema<IComponentModel>(
     elements: { type: [schemaElement], default: [] },
     typeId: { type: Number, required: true, enum: ComponentTypeId },
   },
-  { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true } }
+  {
+    timestamps: true,
+    toObject: { virtuals: true },
+    toJSON: { virtuals: true },
+  },
 ).index({ authorId: 1, typeId: 1 });
 
-schema.virtual('author', {
-  ref: 'users',
-  localField: 'authorId',
-  foreignField: '_id',
+schema.virtual("author", {
+  ref: "users",
+  localField: "authorId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-schema.virtual('lastAuthor', {
-  ref: 'users',
-  localField: 'lastAuthorId',
-  foreignField: '_id',
+schema.virtual("lastAuthor", {
+  ref: "users",
+  localField: "lastAuthorId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-schemaElementContent.virtual('lang', {
-  ref: 'languages',
-  localField: 'langId',
-  foreignField: '_id',
+schemaElementContent.virtual("lang", {
+  ref: "languages",
+  localField: "langId",
+  foreignField: "_id",
   options: { omitUndefined: true },
   justOne: true,
 });
 
-export const componentModel = mongoose.model<
-  IComponentModel,
-  mongoose.Model<IComponentModel>
->('components', schema);
+export const componentModel = mongoose.model<IComponentModel, mongoose.Model<IComponentModel>>(
+  "components",
+  schema,
+);

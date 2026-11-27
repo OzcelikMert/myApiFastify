@@ -1,10 +1,11 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { ViewService } from '@services/db/view.service';
-import { Config } from '@configs/index';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { IViewGetTotalResultService } from 'types/services/db/view.service';
-import { WebSocket } from '@fastify/websocket';
+import { Config } from "@configs/index";
+import type { WebSocket } from "@fastify/websocket";
+import { ApiResult } from "@library/api/result";
+import { SecureUtil } from "@utils/secure.util";
+import { ViewService } from "@services/db/view.service";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { IViewGetTotalResultService } from "types/services/db/view.service";
+import { DateLibrary } from "@library/variable/date";
 
 const sendVisitorCount = (connection?: WebSocket) => {
   const apiResult = new ApiResult<number>();
@@ -19,14 +20,14 @@ const sendVisitorCount = (connection?: WebSocket) => {
 };
 
 const getNumber = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<{
       averageTotal: number;
       weeklyTotal: number;
     }>();
 
     const dateStart = new Date();
-    dateStart.addDays(-7);
+    DateLibrary.addDays(dateStart, -7);
 
     const serviceResult = await ViewService.getTotalWithDate({
       dateStart: dateStart,
@@ -51,14 +52,14 @@ const getNumber = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getStatistics = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<{
       day: IViewGetTotalResultService[];
       country: IViewGetTotalResultService[];
     }>();
 
     const dateStart = new Date();
-    dateStart.addDays(-7);
+    DateLibrary.addDays(dateStart, -7);
 
     apiResult.data = {
       day: await ViewService.getTotalWithDate({ dateStart: dateStart }),
@@ -69,23 +70,17 @@ const getStatistics = async (req: FastifyRequest, reply: FastifyReply) => {
   });
 };
 
-const webSocketLiveVisitorCount = async (
-  connection: WebSocket,
-  req: FastifyRequest
-) => {
+const webSocketLiveVisitorCount = async (connection: WebSocket, _req: FastifyRequest) => {
   Config.visitorCount += 1;
   sendVisitorCount();
 
-  connection.on('close', () => {
+  connection.on("close", () => {
     Config.visitorCount = Config.visitorCount > 0 ? Config.visitorCount - 1 : 0;
     sendVisitorCount();
   });
 };
 
-const webSocketOnlineUsers = async (
-  connection: WebSocket,
-  req: FastifyRequest
-) => {
+const webSocketOnlineUsers = async (connection: WebSocket, req: FastifyRequest) => {
   const ip = req.ip;
   const date = new Date();
 
@@ -98,10 +93,8 @@ const webSocketOnlineUsers = async (
 
   sendVisitorCount(connection);
 
-  connection.on('close', () => {
-    Config.onlineUsers = Config.onlineUsers.filter(
-      (item) => item.connection !== connection
-    );
+  connection.on("close", () => {
+    Config.onlineUsers = Config.onlineUsers.filter((item) => item.connection !== connection);
   });
 };
 

@@ -1,14 +1,14 @@
-import config from 'config';
-import Redis from 'ioredis';
+import config from "config";
+import Redis from "ioredis";
 
-const protocol = config.get<string>('redisProtocol');
-const host = config.get<string>('redisHost');
-const port = config.get<number>('redisPort');
-const user = config.get<string>('redisUser');
-const password = config.get<string>('redisPassword');
+const protocol = config.get<string>("redisProtocol");
+const host = config.get<string>("redisHost");
+const port = config.get<number>("redisPort");
+const user = config.get<string>("redisUser");
+const password = config.get<string>("redisPassword");
 
 export function getRedisUri() {
-  return `${protocol}://${host}${port ? `:${port}` : ''}`;
+  return `${protocol}://${host}${port ? `:${port}` : ""}`;
 }
 
 export async function redisConnect() {
@@ -24,6 +24,6 @@ export const redis = new Redis({
   enableReadyCheck: true,
 });
 
-redis.on('error', (err) => {
-  console.error('Redis Connection Error:', err);
+redis.on("error", (err) => {
+  console.error("Redis Connection Error:", err);
 });

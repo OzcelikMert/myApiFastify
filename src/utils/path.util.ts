@@ -1,32 +1,32 @@
-import * as path from 'path';
+import * as path from "node:path";
 
 const getRootPath = () => {
-  return path.resolve('./', 'src');
+  return path.resolve("./", "src");
 };
 
 const getUploadPaths = () => {
-  const uploadsPath = path.resolve(getRootPath(), 'uploads');
+  const uploadsPath = path.resolve(getRootPath(), "uploads");
   return {
     get Images() {
-      return path.resolve(uploadsPath, 'images');
+      return path.resolve(uploadsPath, "images");
     },
     get Flags() {
-      return path.resolve(uploadsPath, 'flags');
+      return path.resolve(uploadsPath, "flags");
     },
     get Video() {
-      return path.resolve(uploadsPath, 'video');
+      return path.resolve(uploadsPath, "video");
     },
     get Static() {
-      return path.resolve(uploadsPath, 'static');
+      return path.resolve(uploadsPath, "static");
     },
   };
 };
 
 const createPath = (...paths: (number | string | undefined)[]) => {
-  let returnPath = '';
+  let returnPath = "";
   for (let path of paths) {
     if (path) {
-      if (typeof path === 'string' && path.length > 0 && path.startsWith('/')) {
+      if (typeof path === "string" && path.length > 0 && path.startsWith("/")) {
         path = path.slice(1);
       }
 
@@ -39,5 +39,5 @@ const createPath = (...paths: (number | string | undefined)[]) => {
 export const PathUtil = {
   createPath: createPath,
   getRootPath,
-  getUploadPaths
+  getUploadPaths,
 };

@@ -1,45 +1,42 @@
-import { FastifyReply, FastifyRequest } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { ApiErrorCodes } from '@library/api/errorCodes';
-import { ApiStatusCodes } from '@library/api/statusCodes';
-import fs from 'fs';
-import { Config } from '@configs/index';
-import path from 'path';
-import sharp from 'sharp';
-import multer from 'fastify-multer';
-import {
-  IGalleryDeleteManySchema,
-  IGalleryGetManySchema,
-} from '@schemas/gallery.schema';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { GalleryService } from '@services/db/gallery.service';
-import { PermissionUtil } from '@utils/permission.util';
-import { UserRoleId } from '@constants/userRoles';
-import { GalleryTypeId } from '@constants/galleryTypeId';
-import {
+import fs from "node:fs";
+import path from "node:path";
+import { GalleryTypeId } from "@constants/galleryTypeId";
+import { UserRoleId } from "@constants/userRoles";
+import { ApiErrorCodes } from "@library/api/errorCodes";
+import { ApiResult } from "@library/api/result";
+import { ApiStatusCodes } from "@library/api/statusCodes";
+import { DateLibrary, DateMask } from "@library/variable/date";
+import { SecureUtil } from "@utils/secure.util";
+import type { IGalleryDeleteManySchema, IGalleryGetManySchema } from "@schemas/gallery.schema";
+import { GalleryService } from "@services/db/gallery.service";
+import { PathUtil } from "@utils/path.util";
+import { PermissionUtil } from "@utils/permission.util";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import multer from "fastify-multer";
+import sharp from "sharp";
+import type { IGalleryModel } from "types/models/gallery.model";
+import type {
   IGalleryGetDetailedResultService,
   IGalleryImageProperties,
-} from 'types/services/db/gallery.service';
-import { IGalleryModel } from 'types/models/gallery.model';
-import { DateMask } from '@library/variable/date';
-import { PathUtil } from '@utils/path.util';
+} from "types/services/db/gallery.service";
+import { MathLibrary } from "@library/variable/math";
 
 const upload: any = multer({
   storage: multer.memoryStorage(),
-  fileFilter: (req, file, cb: any) => {
-    const ext = path.extname(file.originalname)?.replace('.', '');
-    const filter = ['jpg', 'jpeg', 'png', 'gif'];
+  fileFilter: (_req, file, cb: any) => {
+    const ext = path.extname(file.originalname)?.replace(".", "");
+    const filter = ["jpg", "jpeg", "png", "gif"];
     if (filter.includes(ext)) {
       cb(null, true);
     } else {
-      cb('Only Images Are Allow', false);
+      cb("Only Images Are Allow", false);
     }
   },
-}).single('image');
+}).single("image");
 
 async function getImageProperties(name: string) {
   return new Promise<IGalleryImageProperties>((resolve) => {
-    fs.stat(path.resolve(PathUtil.getUploadPaths().Images, name), (err, stats) => {
+    fs.stat(path.resolve(PathUtil.getUploadPaths().Images, name), (_err, stats) => {
       const sizeKB = Number((stats.size / 1024).toFixed(2));
       const sizeMB = Number((stats.size / (1024 * 1024)).toFixed(2));
       resolve({
@@ -51,44 +48,36 @@ async function getImageProperties(name: string) {
 }
 
 const getManyImage = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
-    const apiResult = new ApiResult<IGalleryGetDetailedResultService[]>();
-    apiResult.data = [];
-
+  await SecureUtil.apiResponser<IGalleryGetDetailedResultService[]>(req, reply, async (apiResult) => {
     const reqData = req as IGalleryGetManySchema;
+    apiResult.data = [];
 
     const gallery = await GalleryService.getManyDetailed({
       ...reqData.query,
-      ...(!PermissionUtil.checkPermissionRoleRank(
-        req.sessionAuth!.user!.roleId,
-        UserRoleId.Editor
-      )
+      ...(!PermissionUtil.checkPermissionRoleRank(req.sessionAuth!.user!.roleId, UserRoleId.Editor)
         ? { authorId: req.sessionAuth!.user!.userId.toString() }
         : {}),
     });
 
     for (const item of gallery) {
-      apiResult.data?.push({
+      apiResult.data.push({
         ...item,
       });
     }
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
   });
 };
 
 const addImage = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
-    const apiResult = new ApiResult<IGalleryModel[]>();
+  await SecureUtil.apiResponser<IGalleryModel[]>(req, reply, async (apiResult) => {
     apiResult.data = [];
 
     function newName() {
-      const timestamp = new Date().getStringWithMask(DateMask.UNIFIED_ALL);
-      return `${timestamp}-${Math.randomCustom(1, 999999)}.webp`;
+      const timestamp = DateLibrary.getStringWithMask(new Date(), DateMask.UNIFIED_ALL);
+      return `${timestamp}-${MathLibrary.randomCustom(1, 999999)}.webp`;
     }
 
     await new Promise((resolve) => {
-      upload(req, reply, async function (err: any) {
+      upload(req, reply, async (err: any) => {
         if (err) {
           console.log(err);
           apiResult.status = false;
@@ -101,9 +90,7 @@ const addImage = async (req: FastifyRequest, reply: FastifyReply) => {
 
         try {
           let name = newName();
-          while (
-            fs.existsSync(path.resolve(PathUtil.getUploadPaths().Images, newName()))
-          ) {
+          while (fs.existsSync(path.resolve(PathUtil.getUploadPaths().Images, newName()))) {
             name = newName();
           }
 
@@ -115,11 +102,12 @@ const addImage = async (req: FastifyRequest, reply: FastifyReply) => {
               .toBuffer();
 
             await new Promise<number>((resolveCreate) => {
-              fs.createWriteStream(
-                path.resolve(PathUtil.getUploadPaths().Images, name)
-              ).write(data, () => {
-                resolveCreate(0);
-              });
+              fs.createWriteStream(path.resolve(PathUtil.getUploadPaths().Images, name)).write(
+                data,
+                () => {
+                  resolveCreate(0);
+                },
+              );
             });
 
             const imageProperties = await getImageProperties(name);
@@ -150,17 +138,13 @@ const addImage = async (req: FastifyRequest, reply: FastifyReply) => {
         }
       });
     });
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
   });
 };
 
 const deleteManyImage = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
-    const apiResult = new ApiResult<string[]>();
-    apiResult.data = [];
-
+  await SecureUtil.apiResponser<string[]>(req, reply, async (apiResult) => {
     const reqData = req as IGalleryDeleteManySchema;
+    apiResult.data = [];
 
     const galleryItems = await GalleryService.getMany({
       _id: reqData.body._id,
@@ -168,16 +152,10 @@ const deleteManyImage = async (req: FastifyRequest, reply: FastifyReply) => {
 
     await new Promise((resolve) => {
       galleryItems.forEach((galleryItem) => {
-        if (
-          fs.existsSync(
-            path.resolve(PathUtil.getUploadPaths().Images, galleryItem.name)
-          )
-        ) {
-          fs.unlinkSync(
-            path.resolve(PathUtil.getUploadPaths().Images, galleryItem.name)
-          );
+        if (fs.existsSync(path.resolve(PathUtil.getUploadPaths().Images, galleryItem.name))) {
+          fs.unlinkSync(path.resolve(PathUtil.getUploadPaths().Images, galleryItem.name));
           fs.close(0);
-          apiResult.data?.push(galleryItem.name);
+          apiResult.data.push(galleryItem.name);
         }
       });
       resolve(0);
@@ -186,8 +164,6 @@ const deleteManyImage = async (req: FastifyRequest, reply: FastifyReply) => {
     await GalleryService.deleteMany({
       ...reqData.body,
     });
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
   });
 };
 

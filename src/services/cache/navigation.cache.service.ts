@@ -1,13 +1,10 @@
-import { redis } from '@configs/redis';
-import { RedisHelper } from '@library/redis/helpers';
-import { INavigationParamCacheService } from 'types/services/cache/navigation.cache.service';
-import { INavigationGetDetailedResultService } from 'types/services/db/navigation.service';
+import { redis } from "@configs/redis";
+import { RedisHelper } from "@library/redis/helpers";
+import type { INavigationParamCacheService } from "types/services/cache/navigation.cache.service";
+import type { INavigationGetDetailedResultService } from "types/services/db/navigation.service";
 
-const KEY = 'navigation';
-const getKey = (
-  params: INavigationParamCacheService,
-  relate: boolean = false
-) => {
+const KEY = "navigation";
+const getKey = (params: INavigationParamCacheService, relate: boolean = false) => {
   let key = KEY;
 
   if (params.langId) key += `:langId:${params.langId}`;
@@ -17,23 +14,17 @@ const getKey = (
   return !relate ? key : `${key}*`;
 };
 
-const get = async (params: INavigationParamCacheService) => {
+const get = async (params: INavigationParamCacheService): Promise<INavigationGetDetailedResultService[]> => {
   const data = await redis.get(getKey(params));
-  return data
-    ? (JSON.parse(data) as INavigationGetDetailedResultService[])
-    : null;
+  return data ? (JSON.parse(data)) : [];
 };
 
 const add = async (
   params: INavigationParamCacheService,
   data: INavigationGetDetailedResultService[],
-  expirationInSeconds: number = Date.convertDaysToSeconds(1)
+  expirationInSeconds: number = Date.convertDaysToSeconds(1),
 ) => {
-  return await redis.setex(
-    getKey(params),
-    expirationInSeconds,
-    JSON.stringify(data)
-  );
+  return await redis.setex(getKey(params), expirationInSeconds, JSON.stringify(data));
 };
 
 const deleteMany = async (params: INavigationParamCacheService) => {

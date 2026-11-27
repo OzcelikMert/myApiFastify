@@ -1,27 +1,27 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import {
+import { ApiErrorCodes } from "@library/api/errorCodes";
+import { ApiResult } from "@library/api/result";
+import { ApiStatusCodes } from "@library/api/statusCodes";
+import { SecureUtil } from "@utils/secure.util";
+import type {
   IUserDeleteWithIdSchema,
-  IUserGetWithIdSchema,
   IUserGetManySchema,
-  IUserPostSchema,
-  IUserPutWithIdSchema,
-  IUserPutPasswordSchema,
-  IUserPutProfileSchema,
+  IUserGetWithIdSchema,
   IUserGetWithURLSchema,
+  IUserPostSchema,
+  IUserPutPasswordSchema,
   IUserPutProfileImageSchema,
-} from '@schemas/user.schema';
-import { UserService } from '@services/db/user.service';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { IUserGetDetailedResultService } from 'types/services/db/user.service';
-import { IUserModel } from 'types/models/user.model';
-import { SessionAuthUtil } from '@utils/sessinAuth.util';
-import { ApiErrorCodes } from '@library/api/errorCodes';
-import { ApiStatusCodes } from '@library/api/statusCodes';
-import { ISessionAuth } from 'types/services/db/sessionAuth.service';
+  IUserPutProfileSchema,
+  IUserPutWithIdSchema,
+} from "@schemas/user.schema";
+import { UserService } from "@services/db/user.service";
+import { SessionAuthUtil } from "@utils/sessinAuth.util";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { IUserModel } from "types/models/user.model";
+import type { ISessionAuth } from "types/services/db/sessionAuth.service";
+import type { IUserGetDetailedResultService } from "types/services/db/user.service";
 
 const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IUserGetDetailedResultService>();
 
     const reqData = req as IUserGetWithIdSchema;
@@ -31,7 +31,7 @@ const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
         ...reqData.params,
         ...reqData.query,
       },
-      req.sessionAuth as (ISessionAuth | undefined)
+      req.sessionAuth as ISessionAuth | undefined,
     );
 
     await reply.status(apiResult.getStatusCode).send(apiResult);
@@ -39,7 +39,7 @@ const getWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IUserGetDetailedResultService[]>();
 
     const reqData = req as IUserGetManySchema;
@@ -48,7 +48,7 @@ const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
       {
         ...reqData.query,
       },
-      req.sessionAuth as (ISessionAuth | undefined)
+      req.sessionAuth as ISessionAuth | undefined,
     );
 
     await reply.status(apiResult.getStatusCode).send(apiResult);
@@ -56,7 +56,7 @@ const getMany = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const getWithURL = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IUserGetDetailedResultService>();
 
     const reqData = req as IUserGetWithURLSchema;
@@ -66,7 +66,7 @@ const getWithURL = async (req: FastifyRequest, reply: FastifyReply) => {
         ...reqData.params,
         ...reqData.query,
       },
-      req.sessionAuth as (ISessionAuth | undefined)
+      req.sessionAuth as ISessionAuth | undefined,
     );
 
     await reply.status(apiResult.getStatusCode).send(apiResult);
@@ -74,7 +74,7 @@ const getWithURL = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const add = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult<IUserModel>();
 
     const reqData = req as IUserPostSchema;
@@ -84,8 +84,8 @@ const add = async (req: FastifyRequest, reply: FastifyReply) => {
       ...(reqData.body.banDateEnd
         ? { banDateEnd: new Date(reqData.body.banDateEnd) }
         : { banDateEnd: undefined }),
-      authorId: req.sessionAuth!.user!.userId.toString(),
-      lastAuthorId: req.sessionAuth!.user!.userId.toString(),
+      authorId: req.sessionAuth?.user?.userId.toString(),
+      lastAuthorId: req.sessionAuth?.user?.userId.toString(),
     });
 
     await reply.status(apiResult.getStatusCode).send(apiResult);
@@ -93,7 +93,7 @@ const add = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IUserPutWithIdSchema;
@@ -104,7 +104,7 @@ const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
       ...(reqData.body.banDateEnd
         ? { banDateEnd: new Date(reqData.body.banDateEnd) }
         : { banDateEnd: undefined }),
-      lastAuthorId: req.sessionAuth!.user!.userId.toString(),
+      lastAuthorId: req.sessionAuth?.user?.userId.toString(),
     });
 
     await reply.status(apiResult.getStatusCode).send(apiResult);
@@ -112,24 +112,24 @@ const updateWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateProfile = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IUserPutProfileSchema;
 
-    let user = await UserService.update({
+    const user = await UserService.update({
       ...reqData.body,
       _id: req.sessionAuth!.user!.userId.toString(),
     });
 
-    if(user){
-      req.sessionAuth!.set('user', {
-        ...req.sessionAuth!.user!,
+    if (user) {
+      req.sessionAuth?.set("user", {
+        ...req.sessionAuth?.user!,
         name: user.name,
         url: user.url ?? "",
         updatedAt: new Date(),
       });
-    }else{
+    } else {
       apiResult.status = false;
       apiResult.setErrorCode = ApiErrorCodes.notFound;
       apiResult.setStatusCode = ApiStatusCodes.notFound;
@@ -140,7 +140,7 @@ const updateProfile = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updateProfileImage = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IUserPutProfileImageSchema;
@@ -150,8 +150,8 @@ const updateProfileImage = async (req: FastifyRequest, reply: FastifyReply) => {
       _id: req.sessionAuth!.user!.userId.toString(),
     });
 
-    req.sessionAuth!.set('user', {
-      ...req.sessionAuth!.user!,
+    req.sessionAuth?.set("user", {
+      ...req.sessionAuth?.user!,
       image: reqData.body.image,
       updatedAt: new Date(),
     });
@@ -161,7 +161,7 @@ const updateProfileImage = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const updatePassword = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IUserPutPasswordSchema;
@@ -176,11 +176,11 @@ const updatePassword = async (req: FastifyRequest, reply: FastifyReply) => {
         serviceResult._id.toString(),
         serviceResult.username,
         serviceResult.password,
-        req.ip
+        req.ip,
       );
-      req.sessionAuth!.set('_id', token);
-      req.sessionAuth!.set('user', {
-        ...req.sessionAuth!.user!,
+      req.sessionAuth?.set("_id", token);
+      req.sessionAuth?.set("user", {
+        ...req.sessionAuth?.user!,
         updatedAt: new Date(),
       });
     }
@@ -190,7 +190,7 @@ const updatePassword = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const deleteWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IUserDeleteWithIdSchema;

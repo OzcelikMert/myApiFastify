@@ -1,15 +1,15 @@
-import { object, string, number, array, boolean, z, coerce } from 'zod';
-import { StatusId } from '@constants/status';
-import { ZodUtil } from '@utils/zod.util';
+import { StatusId } from "@constants/status";
+import { ZodUtil } from "@utils/zod.util";
+import { array, boolean, coerce, number, object, string, z } from "zod";
 
 const schemaContent = object({
   langId: string().min(1),
-  title: string().default(''),
+  title: string().default(""),
   url: string().optional(),
 });
 
 const schema = object({
-  parentId: string().optional().default(''),
+  parentId: string().optional().default(""),
   statusId: z.nativeEnum(StatusId),
   rank: number().min(0),
   isPrimary: boolean().optional(),
@@ -74,12 +74,8 @@ export type INavigationGetWithIdSchema = z.infer<typeof getWithIdSchema>;
 export type INavigationGetManySchema = z.infer<typeof getManySchema>;
 export type INavigationPostSchema = z.infer<typeof postSchema>;
 export type INavigationPutWithIdSchema = z.infer<typeof putWithIdSchema>;
-export type INavigationPutStatusManySchema = z.infer<
-  typeof putStatusManySchema
->;
-export type INavigationPutRankWithIdSchema = z.infer<
-  typeof putRankWithIdSchema
->;
+export type INavigationPutStatusManySchema = z.infer<typeof putStatusManySchema>;
+export type INavigationPutRankWithIdSchema = z.infer<typeof putRankWithIdSchema>;
 export type INavigationDeleteManySchema = z.infer<typeof deleteManySchema>;
 
 export const NavigationSchema = {

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 export class MongoDBHelpers {
   static createObjectId() {
@@ -8,13 +8,13 @@ export class MongoDBHelpers {
     if (string) {
       try {
         return new mongoose.Types.ObjectId(string)._id;
-      } catch (e) {}
+      } catch (_e) {}
     }
     return undefined;
   }
   static convertToObjectIdArray(strings: any[]) {
     return strings.map((string) => {
-      return this.convertToObjectId(string);
+      return MongoDBHelpers.convertToObjectId(string);
     });
   }
   static convertToObjectIdData<T>(data: T, keys: string[]): T {
@@ -23,18 +23,13 @@ export class MongoDBHelpers {
     for (const dataKey of dataKeys) {
       if (keys.includes(dataKey)) {
         if (Array.isArray(anyData[dataKey])) {
-          anyData[dataKey] = MongoDBHelpers.convertToObjectIdArray(
-            anyData[dataKey]
-          );
+          anyData[dataKey] = MongoDBHelpers.convertToObjectIdArray(anyData[dataKey]);
         } else {
           anyData[dataKey] = MongoDBHelpers.convertToObjectId(anyData[dataKey]);
         }
       } else {
-        if (typeof anyData[dataKey] === 'object') {
-          anyData[dataKey] = MongoDBHelpers.convertToObjectIdData(
-            anyData[dataKey],
-            keys
-          );
+        if (typeof anyData[dataKey] === "object") {
+          anyData[dataKey] = MongoDBHelpers.convertToObjectIdData(anyData[dataKey], keys);
         }
       }
     }

@@ -1,19 +1,16 @@
-import { IUserPopulateService } from 'types/services/db/user.service';
-import { IPostTermPopulateService } from 'types/services/db/postTerm.service';
+import { PageTypeId } from "@constants/pageTypes";
+import { PostSortTypeId } from "@constants/postSortTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { StatusId } from "@constants/status";
 import {
   IPostContentModel,
-  IPostModel,
+  IPostECommerceAttributeModel,
   IPostECommerceModel,
   IPostECommerceVariationModel,
-  IPostECommerceAttributeModel,
-  IPostECommerceVariationOptionModel,
-} from 'types/models/post.model';
-import { PostTypeId } from '@constants/postTypes';
-import { PageTypeId } from '@constants/pageTypes';
-import { StatusId } from '@constants/status';
-import { IComponentModel } from 'types/models/component.model';
-import { PostSortTypeId } from '@constants/postSortTypes';
-import { ILanguageModel } from 'types/models/language.model';
+  IPostModel,
+} from "types/models/post.model";
+import { IPostTermPopulateService } from "types/services/db/postTerm.service";
+import { IUserPopulateService } from "types/services/db/user.service";
 
 export interface IPostPopulateService {
   _id: string;
@@ -31,7 +28,7 @@ export interface IPostAlternateService {
 }
 
 export type IPostGetResultServiceECommerceVariation = {
-  product?: Omit<IPostModel, 'contents'> & {
+  product?: Omit<IPostModel, "contents"> & {
     alternates?: IPostAlternateService[];
     contents?: IPostContentModel | IPostContentModel[];
     author?: IUserPopulateService;
@@ -42,12 +39,12 @@ export type IPostGetResultServiceECommerceVariation = {
 export type IPostGetResultServiceECommerceAttribute<T = string> = {
   variationTerms: T[];
   attributeTerm?: IPostTermPopulateService;
-} & Omit<IPostECommerceAttributeModel, 'variationTerms'>;
+} & Omit<IPostECommerceAttributeModel, "variationTerms">;
 
 export type IPostGetResultServiceECommerce<T = string> = {
   variations: IPostGetResultServiceECommerceVariation[];
   attributes: IPostGetResultServiceECommerceAttribute<T>[];
-} & Omit<IPostECommerceModel, 'variations' | 'attributes'>;
+} & Omit<IPostECommerceModel, "variations" | "attributes">;
 
 export type IPostGetDetailedResultService = {
   author?: IUserPopulateService;
@@ -59,10 +56,7 @@ export type IPostGetDetailedResultService = {
   contents?: IPostContentModel | IPostContentModel[];
   alternates?: IPostAlternateService[];
   eCommerce?: IPostGetResultServiceECommerce<IPostTermPopulateService>;
-} & Omit<
-  IPostModel,
-  'contents' | 'categories' | 'tags' | 'eCommerce' | 'authors'
->;
+} & Omit<IPostModel, "contents" | "categories" | "tags" | "eCommerce" | "authors">;
 
 export type IPostGetManyDetailedResultService = {} & IPostGetDetailedResultService;
 
@@ -149,12 +143,12 @@ export type IPostAddParamService = {
   _id?: string;
   contents: IPostContentModel;
   rank?: number;
-} & Omit<IPostModel, '_id' | 'views' | 'contents' | 'rank'>;
+} & Omit<IPostModel, "_id" | "views" | "contents" | "rank">;
 
 export type IPostUpdateParamService = {
   _id: string;
   contents?: IPostContentModel;
-} & Omit<IPostAddParamService, '_id' | 'authorId' | 'contents'>;
+} & Omit<IPostAddParamService, "_id" | "authorId" | "contents">;
 
 export type IPostUpdateRankParamService = {
   _id: string;

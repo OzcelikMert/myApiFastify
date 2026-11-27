@@ -1,15 +1,15 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { ApiErrorCodes } from '@library/api/errorCodes';
-import { ApiStatusCodes } from '@library/api/statusCodes';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { LanguageService } from '@services/db/language.service';
-import { ILanguagePutWithIdSchema } from '@schemas/language.schema';
-import { ILanguageModel } from 'types/models/language.model';
-import { StatusId } from '@constants/status';
+import { StatusId } from "@constants/status";
+import { ApiErrorCodes } from "@library/api/errorCodes";
+import { ApiResult } from "@library/api/result";
+import { ApiStatusCodes } from "@library/api/statusCodes";
+import { SecureUtil } from "@utils/secure.util";
+import type { ILanguagePutWithIdSchema } from "@schemas/language.schema";
+import { LanguageService } from "@services/db/language.service";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import type { ILanguageModel } from "types/models/language.model";
 
 const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ILanguagePutWithIdSchema;
@@ -32,11 +32,8 @@ const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
   });
 };
 
-const checkIsDefaultWithId = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const checkIsDefaultWithId = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as ILanguagePutWithIdSchema;
@@ -45,7 +42,10 @@ const checkIsDefaultWithId = async (
 
     if (!serviceResult.isDefault && reqData.body.isDefault) {
       await LanguageService.updateIsDefaultMany({ isDefault: false });
-    } else if (serviceResult.isDefault && (!reqData.body.isDefault || reqData.body.statusId != StatusId.Active)) {
+    } else if (
+      serviceResult.isDefault &&
+      (!reqData.body.isDefault || reqData.body.statusId !== StatusId.Active)
+    ) {
       apiResult.status = false;
       apiResult.setErrorCode = ApiErrorCodes.emptyValue;
       apiResult.setStatusCode = ApiStatusCodes.badRequest;

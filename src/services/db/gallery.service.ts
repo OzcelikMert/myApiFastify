@@ -1,22 +1,22 @@
-import * as mongoose from 'mongoose';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { VariableLibrary } from '@library/variable';
-import { galleryObjectIdKeys } from '@constants/objectIdKeys/gallery.objectIdKeys';
-import { IGalleryModel } from 'types/models/gallery.model';
-import {
+import { galleryObjectIdKeys } from "@constants/objectIdKeys/gallery.objectIdKeys";
+import { PopulationSelects } from "@constants/populationSelects";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { galleryModel } from "@models/gallery.model";
+import type * as mongoose from "mongoose";
+import type { IGalleryModel } from "types/models/gallery.model";
+import type {
   IGalleryAddParamService,
   IGalleryDeleteManyParamService,
   IGalleryGetDetailedParamService,
+  IGalleryGetDetailedResultService,
   IGalleryGetManyDetailedParamService,
   IGalleryGetManyParamService,
   IGalleryGetParamService,
-  IGalleryGetDetailedResultService,
-} from 'types/services/db/gallery.service';
-import { galleryModel } from '@models/gallery.model';
-import { PopulationSelects } from '@constants/populationSelects';
+} from "types/services/db/gallery.service";
 
 const authorPopulation = {
-  path: ['author'].join(' '),
+  path: ["author"].join(" "),
   select: PopulationSelects.author,
   options: { omitUndefined: true },
 };
@@ -43,7 +43,7 @@ const get = async (params: IGalleryGetParamService) => {
 
   const query = galleryModel.findOne(filters);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   return await query.lean<IGalleryModel>().exec();
 };
@@ -75,7 +75,7 @@ const getMany = async (params: IGalleryGetManyParamService) => {
 
   const query = galleryModel.find(filters);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const docs = await query.lean<IGalleryModel[]>().exec();
 
@@ -106,7 +106,7 @@ const getDetailed = async (params: IGalleryGetDetailedParamService) => {
 
   query.populate(authorPopulation);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   return await query.lean<IGalleryGetDetailedResultService>().exec();
 };
@@ -140,7 +140,7 @@ const getManyDetailed = async (params: IGalleryGetManyDetailedParamService) => {
 
   query.populate(authorPopulation);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const docs = await query.lean<IGalleryGetDetailedResultService[]>().exec();
 

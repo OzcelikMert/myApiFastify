@@ -1,19 +1,13 @@
-// @ts-ignore
-import { Readable } from 'stream';
+import { Readable } from "node:stream";
 
-declare global {
-  interface Buffer {
-    convertToStream(): Readable;
-  }
-}
-
-// @ts-ignore
-Buffer.prototype.convertToStream = function () {
+const convertToStream = (buffer: Buffer): Readable => {
   const readable = new Readable();
   readable._read = () => {};
-  readable.push(this);
+  readable.push(buffer);
   readable.push(null);
   return readable;
 };
 
-export default {};
+export const BufferLibrary = {
+  convertToStream,
+};

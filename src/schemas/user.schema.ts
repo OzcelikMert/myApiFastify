@@ -1,8 +1,8 @@
-import { object, string, array, z } from 'zod';
-import { UserRoleId } from '@constants/userRoles';
-import { StatusId } from '@constants/status';
-import { PermissionId } from '@constants/permissions';
-import { ZodUtil } from '@utils/zod.util';
+import { PermissionId } from "@constants/permissions";
+import { StatusId } from "@constants/status";
+import { UserRoleId } from "@constants/userRoles";
+import { ZodUtil } from "@utils/zod.util";
+import { array, object, string, z } from "zod";
 
 const schema = object({
   roleId: z.nativeEnum(UserRoleId),
@@ -45,7 +45,7 @@ const getManySchema = object({
     count: z.coerce.number().optional(),
     page: z.coerce.number().optional(),
     permissions: ZodUtil.convertToArray(
-      array(ZodUtil.convertToNumber(z.nativeEnum(PermissionId)))
+      array(ZodUtil.convertToNumber(z.nativeEnum(PermissionId))),
     ).optional(),
   }),
 });
@@ -61,7 +61,7 @@ const putWithIdSchema = object({
   body: schema.merge(
     object({
       password: string().optional(),
-    })
+    }),
   ),
 });
 

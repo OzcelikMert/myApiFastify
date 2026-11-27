@@ -1,7 +1,7 @@
-import { object, string, number, array, z } from 'zod';
-import { ElementTypeId } from '@constants/elementTypes';
-import { ComponentTypeId } from '@constants/componentTypes';
-import { ZodUtil } from '@utils/zod.util';
+import { ComponentTypeId } from "@constants/componentTypes";
+import { ElementTypeId } from "@constants/elementTypes";
+import { ZodUtil } from "@utils/zod.util";
+import { array, number, object, string, z } from "zod";
 
 const schemaElementContent = object({
   url: string().optional(),

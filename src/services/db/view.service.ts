@@ -1,16 +1,16 @@
-import * as mongoose from 'mongoose';
-import { viewModel } from '@models/view.model';
-import {
-  IViewDeleteManyParamService,
+import { Config } from "@configs/index";
+import { viewObjectIdKeys } from "@constants/objectIdKeys/view.objectIdKeys";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { viewModel } from "@models/view.model";
+import type * as mongoose from "mongoose";
+import type { IViewModel } from "types/models/view.model";
+import type {
   IViewAddParamService,
+  IViewDeleteManyParamService,
   IViewGetParamService,
   IViewGetTotalResultService,
-} from 'types/services/db/view.service';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { VariableLibrary } from '@library/variable';
-import { viewObjectIdKeys } from '@constants/objectIdKeys/view.objectIdKeys';
-import { IViewModel } from 'types/models/view.model';
-import { Config } from '@configs/index';
+} from "types/services/db/view.service";
 
 const get = async (params: IViewGetParamService) => {
   let filters: mongoose.FilterQuery<IViewModel> = {};
@@ -80,16 +80,16 @@ const getTotalWithDate = async (params: IViewGetParamService) => {
       },
       {
         $group: {
-          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-          ipList: { $addToSet: '$ip' },
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+          ipList: { $addToSet: "$ip" },
         },
       },
       {
-        $unwind: '$ipList',
+        $unwind: "$ipList",
       },
       {
         $group: {
-          _id: '$_id',
+          _id: "$_id",
           total: { $sum: 1 },
         },
       },
@@ -119,16 +119,16 @@ const getTotalWithCountry = async (params: IViewGetParamService) => {
       },
       {
         $group: {
-          _id: '$country',
-          ipList: { $addToSet: '$ip' },
+          _id: "$country",
+          ipList: { $addToSet: "$ip" },
         },
       },
       {
-        $unwind: '$ipList',
+        $unwind: "$ipList",
       },
       {
         $group: {
-          _id: '$_id',
+          _id: "$_id",
           total: { $sum: 1 },
         },
       },

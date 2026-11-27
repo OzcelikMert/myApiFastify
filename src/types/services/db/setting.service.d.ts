@@ -1,14 +1,13 @@
+import { SettingProjectionKeys } from "@constants/settingProjections";
 import {
   ISettingContactFormModel,
-  ISettingModel,
   ISettingECommerceModel,
+  ISettingModel,
+  ISettingPathContentModel,
+  ISettingPathModel,
   ISettingSeoContentModel,
   ISettingSocialMediaModel,
-  ISettingPathModel,
-  ISettingPathContentModel,
-} from 'types/models/setting.model';
-import { SettingProjectionKeys } from '@constants/settingProjections';
-import { ILanguageModel } from 'types/models/language.model';
+} from "types/models/setting.model";
 
 export interface ISettingSeoContentAlternateService {
   langId: string;
@@ -17,27 +16,26 @@ export interface ISettingSeoContentAlternateService {
 export type ISettingGetResultService = {
   seoContents?: ISettingSeoContentModel | ISettingSeoContentModel[];
   paths?: ISettingPathGetResultService | ISettingPathGetResultService[];
-  seoContentAlternates?: ISettingSeoContentAlternateService[]
-} & Omit<ISettingModel, 'seoContents' | 'paths'>;
+  seoContentAlternates?: ISettingSeoContentAlternateService[];
+} & Omit<ISettingModel, "seoContents" | "paths">;
 
 export type ISettingPathGetResultService = {
   contents?: ISettingPathContentModel | ISettingPathContentModel[];
-} & Omit<ISettingPathModel, 'contents'>;
+} & Omit<ISettingPathModel, "contents">;
 
 export type ISettingGetParamService = {
   langId?: string;
   projection?: SettingProjectionKeys;
 };
 
-export type ISettingAddParamService = {
-} & Omit<
+export type ISettingAddParamService = {} & Omit<
   ISettingModel,
-  '_id' | 'seoContents' | 'contactForms' | 'socialMedia' | 'paths'
+  "_id" | "seoContents" | "contactForms" | "socialMedia" | "paths"
 >;
 
 export type ISettingUpdateGeneralParamService = {} & Omit<
   ISettingAddParamService,
-  'seoContents' | 'contactForms' | 'socialMedia' | "paths"
+  "seoContents" | "contactForms" | "socialMedia" | "paths"
 >;
 
 export type ISettingUpdateSEOParamService = {
@@ -57,7 +55,7 @@ export type ISettingUpdateSocialMediaParamService = {
 };
 
 export type ISettingUpdatePathParamService = {
-  paths: (Omit<ISettingPathModel, 'contents'> & {
+  paths: (Omit<ISettingPathModel, "contents"> & {
     contents: ISettingPathContentModel;
   })[];
 };

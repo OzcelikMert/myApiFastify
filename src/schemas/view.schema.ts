@@ -1,9 +1,9 @@
-import { object, string, z } from 'zod';
+import { object, string, type z } from "zod";
 
 const postSchema = object({
   body: object({
     langId: string().optional(),
-    url: string().default(''),
+    url: string().default(""),
   }),
 });
 

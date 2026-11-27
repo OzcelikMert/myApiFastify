@@ -1,46 +1,39 @@
-import * as mongoose from 'mongoose';
-import { postModel } from '@models/post.model';
-import {
+import { Config } from "@configs/index";
+import { postObjectIdKeys } from "@constants/objectIdKeys/post.objectIdKeys";
+import { PopulationSelects } from "@constants/populationSelects";
+import { PostSortTypeId } from "@constants/postSortTypes";
+import { PostTermTypeId } from "@constants/postTermTypes";
+import { PostTypeId } from "@constants/postTypes";
+import { StatusId } from "@constants/status";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { postModel } from "@models/post.model";
+import type * as mongoose from "mongoose";
+import type { IPostECommerceVariationOptionModel, IPostModel } from "types/models/post.model";
+import type {
   IPostAddParamService,
   IPostDeleteManyParamService,
   IPostGetCountParamService,
-  IPostGetManyParamService,
+  IPostGetDetailedParamService,
+  IPostGetDetailedResultService,
+  IPostGetManyDetailedParamService,
   IPostGetManyDetailedResultService,
+  IPostGetManyParamService,
   IPostGetParamService,
   IPostGetPrevNextParamService,
   IPostGetPrevNextResultService,
-  IPostGetDetailedResultService,
+  IPostGetResultServiceECommerceAttribute,
   IPostUpdateParamService,
   IPostUpdateRankParamService,
   IPostUpdateStatusManyParamService,
   IPostUpdateViewParamService,
-  IPostGetDetailedParamService,
-  IPostGetManyDetailedParamService,
-  IPostGetResultServiceECommerceAttribute,
-} from 'types/services/db/post.service';
-import {
-  IPostECommerceVariationOptionModel,
-  IPostModel,
-} from 'types/models/post.model';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { VariableLibrary } from '@library/variable';
-import { Config } from '@configs/index';
-import { postObjectIdKeys } from '@constants/objectIdKeys/post.objectIdKeys';
-import { StatusId } from '@constants/status';
-import { PostTermTypeId } from '@constants/postTermTypes';
-import { PostTypeId } from '@constants/postTypes';
-import { PostSortTypeId } from '@constants/postSortTypes';
-import {
+} from "types/services/db/post.service";
+import type {
   IPostTermGetDetailedResultService,
   IPostTermPopulateService,
-} from 'types/services/db/postTerm.service';
-import { PopulationSelects } from '@constants/populationSelects';
+} from "types/services/db/postTerm.service";
 
-const createURL = async (
-  _id: string | null,
-  title: string,
-  typeId: PostTypeId
-) => {
+const createURL = async (_id: string | null, title: string, typeId: PostTypeId) => {
   let urlAlreadyCount = 2;
   let url = title.convertSEOUrl();
 
@@ -61,21 +54,21 @@ const createURL = async (
 
 const sortECommerceVariationOptions = (
   options: IPostECommerceVariationOptionModel[],
-  attributes: IPostGetResultServiceECommerceAttribute<IPostTermPopulateService>[]
+  attributes: IPostGetResultServiceECommerceAttribute<IPostTermPopulateService>[],
 ) => {
   const filteredOptions = options.filter((option) =>
     attributes.some(
       (attribute) =>
-        attribute._id?.toString() == option.attributeId?.toString() &&
+        attribute._id?.toString() === option.attributeId?.toString() &&
         attribute.variationTerms.some(
-          (variationTerm) => variationTerm._id?.toString() == option.variationTermId?.toString()
-        )
-    )
+          (variationTerm) => variationTerm._id?.toString() === option.variationTermId?.toString(),
+        ),
+    ),
   );
 
   return filteredOptions.sort((optionA, optionB) => {
-    const optionAAttribute = attributes.findSingle('_id', optionA.attributeId);
-    const optionBAttribute = attributes.findSingle('_id', optionB.attributeId);
+    const optionAAttribute = attributes.findSingle("_id", optionA.attributeId);
+    const optionBAttribute = attributes.findSingle("_id", optionB.attributeId);
     if (
       optionAAttribute &&
       optionBAttribute &&
@@ -94,14 +87,13 @@ const sortECommerceVariationOptions = (
 const transformContents = (
   doc: IPostTermGetDetailedResultService,
   langId?: string,
-  removeContent?: boolean
+  removeContent?: boolean,
 ) => {
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (doc && Array.isArray(doc.contents)) {
     doc.contents =
-      doc.contents.findSingle('langId', langId) ??
-      doc.contents.findSingle('langId', defaultLangId);
+      doc.contents.findSingle("langId", langId) ?? doc.contents.findSingle("langId", defaultLangId);
 
     if (removeContent) {
       delete doc.contents?.content;
@@ -113,7 +105,7 @@ const transformContents = (
 const transformProduct = (
   doc: IPostGetDetailedResultService,
   langId?: string,
-  removeContent?: boolean
+  removeContent?: boolean,
 ) => {
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -132,8 +124,8 @@ const transformProduct = (
       });
 
       doc.contents =
-        doc.contents.findSingle('langId', langId) ??
-        doc.contents.findSingle('langId', defaultLangId);
+        doc.contents.findSingle("langId", langId) ??
+        doc.contents.findSingle("langId", defaultLangId);
 
       if (removeContent) {
         delete doc.contents?.content;
@@ -146,17 +138,14 @@ const transformProduct = (
 };
 
 const authorPopulation = {
-  path: ['author', 'lastAuthor', 'authors'].join(' '),
+  path: ["author", "lastAuthor", "authors"].join(" "),
   select: PopulationSelects.author,
   options: { omitUndefined: true },
 };
 
 const get = async (params: IPostGetParamService) => {
   let filters: mongoose.FilterQuery<IPostModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(params, [
-    ...postObjectIdKeys,
-    'ignorePostId',
-  ]);
+  params = MongoDBHelpers.convertToObjectIdData(params, [...postObjectIdKeys, "ignorePostId"]);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (params._id)
@@ -167,16 +156,13 @@ const get = async (params: IPostGetParamService) => {
   if (params.authorId)
     filters = {
       ...filters,
-      $or: [
-        { authorId: params.authorId },
-        { authors: { $in: params.authorId } },
-      ],
+      $or: [{ authorId: params.authorId }, { authors: { $in: params.authorId } }],
     };
   if (params.url)
     filters = {
       ...filters,
-      'contents.url': params.url,
-      'contents.langId': { $in: [params.langId, defaultLangId] },
+      "contents.url": params.url,
+      "contents.langId": { $in: [params.langId, defaultLangId] },
     };
   if (params.typeId) {
     filters = {
@@ -203,7 +189,7 @@ const get = async (params: IPostGetParamService) => {
 
   const query = postModel.findOne(filters);
 
-  query.sort({ isFixed: 'desc', rank: 'asc', _id: 'desc' });
+  query.sort({ isFixed: "desc", rank: "asc", _id: "desc" });
 
   const doc = await query.lean<IPostModel>().exec();
 
@@ -216,11 +202,8 @@ const get = async (params: IPostGetParamService) => {
 
 const getMany = async (params: IPostGetManyParamService) => {
   let filters: mongoose.FilterQuery<IPostModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(params, [
-    ...postObjectIdKeys,
-    'ignorePostId',
-  ]);
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
+  params = MongoDBHelpers.convertToObjectIdData(params, [...postObjectIdKeys, "ignorePostId"]);
+  const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (params._id)
     filters = {
@@ -230,15 +213,12 @@ const getMany = async (params: IPostGetManyParamService) => {
   if (params.authorId)
     filters = {
       ...filters,
-      $or: [
-        { authorId: params.authorId },
-        { authors: { $in: params.authorId } },
-      ],
+      $or: [{ authorId: params.authorId }, { authors: { $in: params.authorId } }],
     };
   if (params.title)
     filters = {
       ...filters,
-      'contents.title': { $regex: new RegExp(params.title, 'i') },
+      "contents.title": { $regex: new RegExp(params.title, "i") },
     };
   if (params.typeId)
     filters = {
@@ -280,7 +260,7 @@ const getMany = async (params: IPostGetManyParamService) => {
 
   const query = postModel.find(filters);
 
-  query.sort({ isFixed: 'desc', rank: 'asc', _id: 'desc' });
+  query.sort({ isFixed: "desc", rank: "asc", _id: "desc" });
 
   const docs = await query.lean<IPostModel[]>().exec();
 
@@ -293,10 +273,7 @@ const getMany = async (params: IPostGetManyParamService) => {
 
 const getDetailed = async (params: IPostGetDetailedParamService) => {
   let filters: mongoose.FilterQuery<IPostModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(params, [
-    ...postObjectIdKeys,
-    'ignorePostId',
-  ]);
+  params = MongoDBHelpers.convertToObjectIdData(params, [...postObjectIdKeys, "ignorePostId"]);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
   let views = 0;
 
@@ -308,16 +285,13 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
   if (params.authorId)
     filters = {
       ...filters,
-      $or: [
-        { authorId: params.authorId },
-        { authors: { $in: params.authorId } },
-      ],
+      $or: [{ authorId: params.authorId }, { authors: { $in: params.authorId } }],
     };
   if (params.url)
     filters = {
       ...filters,
-      'contents.url': params.url,
-      'contents.langId': { $in: [params.langId, defaultLangId] },
+      "contents.url": params.url,
+      "contents.langId": { $in: [params.langId, defaultLangId] },
     };
   if (params.typeId) {
     filters = {
@@ -345,7 +319,7 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
   const query = postModel.findOne(filters);
 
   query.populate({
-    path: ['categories', 'tags'].join(' '),
+    path: ["categories", "tags"].join(" "),
     select: PopulationSelects.term,
     match: {
       typeId: { $in: [PostTermTypeId.Category, PostTermTypeId.Tag] },
@@ -359,7 +333,7 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
   query.populate(authorPopulation);
 
   query.populate({
-    path: 'contents.lang',
+    path: "contents.lang",
     match: {
       _id: params.langId ?? defaultLangId,
       statusId: StatusId.Active,
@@ -369,10 +343,9 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
   switch (params.typeId) {
     case PostTypeId.Product:
       query.populate({
-        path: [
-          'eCommerce.attributes.attributeTerm',
-          'eCommerce.attributes.variationTerms',
-        ].join(' '),
+        path: ["eCommerce.attributes.attributeTerm", "eCommerce.attributes.variationTerms"].join(
+          " ",
+        ),
         select: PopulationSelects.term,
         match: {
           typeId: {
@@ -386,7 +359,7 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
       });
 
       query.populate({
-        path: 'eCommerce.variations.product',
+        path: "eCommerce.variations.product",
         options: { omitUndefined: true },
         transform: (doc) => transformProduct(doc, params.langId),
         populate: authorPopulation,
@@ -394,7 +367,7 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
       break;
   }
 
-  query.sort({ isFixed: 'desc', rank: 'asc', _id: 'desc' });
+  query.sort({ isFixed: "desc", rank: "asc", _id: "desc" });
 
   const doc = await query.lean<IPostGetDetailedResultService>().exec();
 
@@ -410,8 +383,8 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
     if (Array.isArray(doc.contents)) {
       doc.alternates = doc.contents.map((content) => ({
         langId: content.langId.toString(),
-        title: content.title ?? '',
-        url: content.url ?? '',
+        title: content.title ?? "",
+        url: content.url ?? "",
       }));
 
       for (const docContent of doc.contents) {
@@ -421,12 +394,9 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
       }
 
       const docContent =
-        doc.contents.findSingle('langId', params.langId) ??
-        doc.contents.findSingle('langId', defaultLangId);
-      if (
-        docContent &&
-        docContent.langId.toString() != params.langId?.toString()
-      ) {
+        doc.contents.findSingle("langId", params.langId) ??
+        doc.contents.findSingle("langId", defaultLangId);
+      if (docContent && docContent.langId.toString() !== params.langId?.toString()) {
         docContent.views = 0;
       }
 
@@ -435,32 +405,29 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
 
     if (doc.eCommerce) {
       if (doc.eCommerce.attributes) {
-        doc.eCommerce.attributes = doc.eCommerce.attributes.filter(
-          (item) => item.attributeTermId
-        );
+        doc.eCommerce.attributes = doc.eCommerce.attributes.filter((item) => item.attributeTermId);
       }
 
       if (doc.eCommerce.variations) {
         for (const docECommerceVariation of doc.eCommerce.variations) {
           docECommerceVariation.options = docECommerceVariation.options.filter(
-            (item) => item.attributeId
+            (item) => item.attributeId,
           );
 
           docECommerceVariation.options = sortECommerceVariationOptions(
             docECommerceVariation.options,
-            doc.eCommerce?.attributes ?? []
+            doc.eCommerce?.attributes ?? [],
           );
         }
       }
 
       if (doc.eCommerce.defaultVariationOptions) {
-        doc.eCommerce.defaultVariationOptions =
-          doc.eCommerce.defaultVariationOptions.filter(
-            (item) => item.attributeId
-          );
+        doc.eCommerce.defaultVariationOptions = doc.eCommerce.defaultVariationOptions.filter(
+          (item) => item.attributeId,
+        );
         doc.eCommerce.defaultVariationOptions = sortECommerceVariationOptions(
           doc.eCommerce.defaultVariationOptions,
-          doc.eCommerce?.attributes ?? []
+          doc.eCommerce?.attributes ?? [],
         );
       }
     }
@@ -475,10 +442,7 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
 
 const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
   let filters: mongoose.FilterQuery<IPostModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(params, [
-    ...postObjectIdKeys,
-    'ignorePostId',
-  ]);
+  params = MongoDBHelpers.convertToObjectIdData(params, [...postObjectIdKeys, "ignorePostId"]);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (params._id)
@@ -489,15 +453,12 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
   if (params.authorId)
     filters = {
       ...filters,
-      $or: [
-        { authorId: params.authorId },
-        { authors: { $in: params.authorId } },
-      ],
+      $or: [{ authorId: params.authorId }, { authors: { $in: params.authorId } }],
     };
   if (params.title)
     filters = {
       ...filters,
-      'contents.title': { $regex: new RegExp(params.title, 'i') },
+      "contents.title": { $regex: new RegExp(params.title, "i") },
     };
   if (params.typeId)
     filters = {
@@ -540,7 +501,7 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
   const query = postModel.find(filters);
 
   query.populate({
-    path: ['categories', 'tags'].join(' '),
+    path: ["categories", "tags"].join(" "),
     select: PopulationSelects.term,
     match: {
       typeId: { $in: [PostTermTypeId.Category, PostTermTypeId.Tag] },
@@ -554,7 +515,7 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
   query.populate(authorPopulation);
 
   query.populate({
-    path: 'contents.lang',
+    path: "contents.lang",
     match: {
       _id: params.langId ?? defaultLangId,
       statusId: StatusId.Active,
@@ -564,10 +525,9 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
   if (params.typeId) {
     if (params.typeId.includes(PostTypeId.Product)) {
       query.populate({
-        path: [
-          'eCommerce.attributes.attributeTerm',
-          'eCommerce.attributes.variationTerms',
-        ].join(' '),
+        path: ["eCommerce.attributes.attributeTerm", "eCommerce.attributes.variationTerms"].join(
+          " ",
+        ),
         select: PopulationSelects.term,
         match: {
           typeId: {
@@ -581,7 +541,7 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
       });
 
       query.populate({
-        path: 'eCommerce.variations.product',
+        path: "eCommerce.variations.product",
         options: { omitUndefined: true },
         transform: (doc) => transformProduct(doc, params.langId),
         populate: authorPopulation,
@@ -591,21 +551,20 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
 
   switch (params.sortTypeId) {
     case PostSortTypeId.Newest:
-      query.sort({ _id: 'desc' });
+      query.sort({ _id: "desc" });
       break;
     case PostSortTypeId.Oldest:
-      query.sort({ _id: 'asc' });
+      query.sort({ _id: "asc" });
       break;
     case PostSortTypeId.MostPopular:
-      query.sort({ views: 'desc', _id: 'desc' });
+      query.sort({ views: "desc", _id: "desc" });
       break;
     default:
-      query.sort({ isFixed: 'desc', rank: 'asc', _id: 'desc' });
+      query.sort({ isFixed: "desc", rank: "asc", _id: "desc" });
       break;
   }
 
-  if (params.page)
-    query.skip((params.count ?? 10) * (params.page > 0 ? params.page - 1 : 0));
+  if (params.page) query.skip((params.count ?? 10) * (params.page > 0 ? params.page - 1 : 0));
   if (params.count) query.limit(params.count);
 
   const docs = await query.lean<IPostGetManyDetailedResultService[]>().exec();
@@ -634,9 +593,9 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
         }
       }
 
-      let docContent = doc.contents.findSingle('langId', params.langId);
+      let docContent = doc.contents.findSingle("langId", params.langId);
       if (!docContent) {
-        docContent = doc.contents.findSingle('langId', defaultLangId);
+        docContent = doc.contents.findSingle("langId", defaultLangId);
         if (docContent) {
           docContent.views = 0;
         }
@@ -648,25 +607,19 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
 
     if (doc.eCommerce) {
       if (doc.eCommerce.attributes) {
-        doc.eCommerce.attributes = doc.eCommerce.attributes.filter(
-          (item) => item.attributeTerm
-        );
+        doc.eCommerce.attributes = doc.eCommerce.attributes.filter((item) => item.attributeTerm);
 
-        doc.eCommerce.attributes = doc.eCommerce.attributes.map(
-          (attribute) => ({
-            ...attribute,
-            variationTerms: attribute.variationTerms.filter(
-              (variationTerm) => variationTerm
-            ),
-          })
-        );
+        doc.eCommerce.attributes = doc.eCommerce.attributes.map((attribute) => ({
+          ...attribute,
+          variationTerms: attribute.variationTerms.filter((variationTerm) => variationTerm),
+        }));
       }
 
       if (doc.eCommerce.variations) {
         for (const docECommerceVariation of doc.eCommerce.variations) {
           docECommerceVariation.options = sortECommerceVariationOptions(
             docECommerceVariation.options,
-            doc.eCommerce?.attributes ?? []
+            doc.eCommerce?.attributes ?? [],
           );
         }
       }
@@ -674,7 +627,7 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
       if (doc.eCommerce.defaultVariationOptions) {
         doc.eCommerce.defaultVariationOptions = sortECommerceVariationOptions(
           doc.eCommerce.defaultVariationOptions,
-          doc.eCommerce?.attributes ?? []
+          doc.eCommerce?.attributes ?? [],
         );
       }
     }
@@ -687,20 +640,14 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
 
 const getPrevNext = async (params: IPostGetPrevNextParamService) => {
   let filters: mongoose.FilterQuery<IPostModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(params, [
-    ...postObjectIdKeys,
-    'ignorePostId',
-  ]);
+  params = MongoDBHelpers.convertToObjectIdData(params, [...postObjectIdKeys, "ignorePostId"]);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
   let sortTypeId: PostSortTypeId = PostSortTypeId.Newest;
 
   if (params.authorId)
     filters = {
       ...filters,
-      $or: [
-        { authorId: params.authorId },
-        { authors: { $in: params.authorId } },
-      ],
+      $or: [{ authorId: params.authorId }, { authors: { $in: params.authorId } }],
     };
   if (params.typeId)
     filters = {
@@ -738,15 +685,15 @@ const getPrevNext = async (params: IPostGetPrevNextParamService) => {
 
   const query = postModel.findOne(
     filters,
-    '_id contents._id contents.langId contents.title contents.url contents.image createdAt updatedAt'
+    "_id contents._id contents.langId contents.title contents.url contents.image createdAt updatedAt",
   );
 
   switch (sortTypeId) {
     case PostSortTypeId.Newest:
-      query.sort({ _id: 'desc' });
+      query.sort({ _id: "desc" });
       break;
     case PostSortTypeId.Oldest:
-      query.sort({ _id: 'asc' });
+      query.sort({ _id: "asc" });
       break;
   }
 
@@ -755,8 +702,8 @@ const getPrevNext = async (params: IPostGetPrevNextParamService) => {
   if (doc) {
     if (Array.isArray(doc.contents)) {
       doc.contents =
-        doc.contents.findSingle('langId', params.langId) ??
-        doc.contents.findSingle('langId', defaultLangId);
+        doc.contents.findSingle("langId", params.langId) ??
+        doc.contents.findSingle("langId", defaultLangId);
     }
   }
 
@@ -780,15 +727,12 @@ const getCount = async (params: IPostGetCountParamService) => {
   if (params.authorId)
     filters = {
       ...filters,
-      $or: [
-        { authorId: params.authorId },
-        { authors: { $in: params.authorId } },
-      ],
+      $or: [{ authorId: params.authorId }, { authors: { $in: params.authorId } }],
     };
   if (params.title)
     filters = {
       ...filters,
-      'contents.title': { $regex: new RegExp(params.title, 'i') },
+      "contents.title": { $regex: new RegExp(params.title, "i") },
     };
   if (params.categories) {
     filters = {
@@ -802,16 +746,12 @@ const getCount = async (params: IPostGetCountParamService) => {
   return await query.countDocuments().exec();
 };
 
-const add = async (params: IPostAddParamService) => {  
+const add = async (params: IPostAddParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, postObjectIdKeys);
-    
+
   if (params.contents) {
-    params.contents.url = await createURL(
-      null,
-      params.contents.title ?? '',
-      params.typeId
-    );
+    params.contents.url = await createURL(null, params.contents.title ?? "", params.typeId);
   }
 
   if (params.dateStart) {
@@ -844,24 +784,21 @@ const update = async (params: IPostUpdateParamService) => {
   if (doc) {
     if (params.contents) {
       if (Array.isArray(doc.contents)) {
-        let docContent = doc.contents.findSingle(
-          'langId',
-          params.contents.langId
-        );
+        let docContent = doc.contents.findSingle("langId", params.contents.langId);
         if (docContent) {
-          if (docContent.title != params.contents.title) {
+          if (docContent.title !== params.contents.title) {
             params.contents.url = await createURL(
               doc._id.toString(),
-              params.contents.title ?? '',
-              params.typeId
+              params.contents.title ?? "",
+              params.typeId,
             );
           }
           docContent = Object.assign(docContent, params.contents);
         } else {
           params.contents.url = await createURL(
             doc._id.toString(),
-            params.contents.title ?? '',
-            params.typeId
+            params.contents.title ?? "",
+            params.typeId,
           );
           doc.contents.push(params.contents);
         }
@@ -956,8 +893,8 @@ const updateView = async (params: IPostUpdateViewParamService) => {
     totalViews = 0;
   if (doc) {
     const docContent =
-      doc.contents.findSingle('langId', params.langId) ??
-      doc.contents.findSingle('langId', defaultLangId);
+      doc.contents.findSingle("langId", params.langId) ??
+      doc.contents.findSingle("langId", defaultLangId);
 
     if (docContent) {
       if (docContent.views) {
@@ -1022,7 +959,7 @@ const updateStatusMany = async (params: IPostUpdateStatusManyParamService) => {
         statusId: doc.statusId,
         lastAuthorId: doc.lastAuthorId,
       };
-    })
+    }),
   );
 };
 

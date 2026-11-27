@@ -1,16 +1,16 @@
-import * as mongoose from 'mongoose';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { VariableLibrary } from '@library/variable';
-import {
-  ISubscriberDeleteManyParamService,
+import { subscriberObjectIdKeys } from "@constants/objectIdKeys/subscriber.objectIdKeys";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { subscriberModel } from "@models/subscriber.model";
+import type * as mongoose from "mongoose";
+import type { ISubscriberModel } from "types/models/subscriber.model";
+import type {
   ISubscriberAddParamService,
+  ISubscriberDeleteManyParamService,
+  ISubscriberDeleteParamService,
   ISubscriberGetManyParamService,
   ISubscriberGetParamService,
-  ISubscriberDeleteParamService,
-} from 'types/services/db/subscriber.service';
-import { subscriberModel } from '@models/subscriber.model';
-import { ISubscriberModel } from 'types/models/subscriber.model';
-import { subscriberObjectIdKeys } from '@constants/objectIdKeys/subscriber.objectIdKeys';
+} from "types/services/db/subscriber.service";
 
 const get = async (params: ISubscriberGetParamService) => {
   let filters: mongoose.FilterQuery<ISubscriberModel> = {};
@@ -31,7 +31,7 @@ const get = async (params: ISubscriberGetParamService) => {
 
   const query = subscriberModel.findOne(filters, {});
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   return await query.lean<ISubscriberModel>().exec();
 };
@@ -55,7 +55,7 @@ const getMany = async (params: ISubscriberGetManyParamService) => {
 
   const query = subscriberModel.find(filters, {});
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const docs = await query.lean<ISubscriberModel[]>().exec();
 

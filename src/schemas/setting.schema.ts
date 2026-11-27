@@ -1,7 +1,7 @@
-import { array, boolean, number, object, string, z } from 'zod';
-import { SettingProjectionKeys } from '@constants/settingProjections';
-import { CurrencyId } from '@constants/currencyTypes';
-import { ZodUtil } from '@utils/zod.util';
+import { CurrencyId } from "@constants/currencyTypes";
+import { SettingProjectionKeys } from "@constants/settingProjections";
+import { ZodUtil } from "@utils/zod.util";
+import { array, boolean, number, object, string, z } from "zod";
 
 const schemaPathContent = object({
   _id: string().optional(),
@@ -33,8 +33,8 @@ const schemaContactForm = object({
 const schemaSocialMedia = object({
   _id: string().optional(),
   key: string().min(1),
-  title: string().default(''),
-  url: string().default(''),
+  title: string().default(""),
+  url: string().default(""),
 });
 
 const schemaECommerce = object({
@@ -58,9 +58,7 @@ const schemaSEOContent = object({
 const getSchema = object({
   query: object({
     langId: string().optional(),
-    projection: ZodUtil.convertToNumber(
-      z.nativeEnum(SettingProjectionKeys)
-    ).optional(),
+    projection: ZodUtil.convertToNumber(z.nativeEnum(SettingProjectionKeys)).optional(),
   }),
 });
 

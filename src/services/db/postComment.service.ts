@@ -1,35 +1,32 @@
-import * as mongoose from 'mongoose';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { VariableLibrary } from '@library/variable';
-import {
+import { postCommentObjectIdKeys } from "@constants/objectIdKeys/postComment.objectIdKeys";
+import { PopulationSelects } from "@constants/populationSelects";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { postCommentModel } from "@models/postComment.model";
+import type * as mongoose from "mongoose";
+import type { IPostCommentModel } from "types/models/postComment.model";
+import type {
   IPostCommentAddParamService,
   IPostCommentDeleteManyParamService,
   IPostCommentGetDetailedManyParamService,
   IPostCommentGetDetailedParamService,
+  IPostCommentGetDetailedResultService,
   IPostCommentGetManyParamService,
   IPostCommentGetParamService,
-  IPostCommentGetDetailedResultService,
   IPostCommentUpdateLikeParamService,
   IPostCommentUpdateParamService,
   IPostCommentUpdateStatusManyParamService,
-} from 'types/services/db/postComment.service';
-import { IPostCommentModel } from 'types/models/postComment.model';
-import { postCommentObjectIdKeys } from '@constants/objectIdKeys/postComment.objectIdKeys';
-import { postCommentModel } from '@models/postComment.model';
-import { PopulationSelects } from '@constants/populationSelects';
+} from "types/services/db/postComment.service";
 
 const authorPopulation = {
-  path: ['author', 'lastAuthor'].join(' '),
+  path: ["author", "lastAuthor"].join(" "),
   select: PopulationSelects.author,
   options: { omitUndefined: true },
 };
 
 const get = async (params: IPostCommentGetParamService) => {
   let filters: mongoose.FilterQuery<IPostCommentModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(
-    params,
-    postCommentObjectIdKeys
-  );
+  params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
   if (params._id)
     filters = {
@@ -59,7 +56,7 @@ const get = async (params: IPostCommentGetParamService) => {
 
   const query = postCommentModel.findOne(filters);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const doc = await query.lean<IPostCommentModel>().exec();
 
@@ -71,10 +68,7 @@ const get = async (params: IPostCommentGetParamService) => {
 
 const getMany = async (params: IPostCommentGetManyParamService) => {
   let filters: mongoose.FilterQuery<IPostCommentModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(
-    params,
-    postCommentObjectIdKeys
-  );
+  params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
   if (params._id)
     filters = {
@@ -104,7 +98,7 @@ const getMany = async (params: IPostCommentGetManyParamService) => {
 
   const query = postCommentModel.find(filters);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const docs = await query.lean<IPostCommentModel[]>().exec();
 
@@ -115,10 +109,7 @@ const getMany = async (params: IPostCommentGetManyParamService) => {
 
 const getDetailed = async (params: IPostCommentGetDetailedParamService) => {
   let filters: mongoose.FilterQuery<IPostCommentModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(
-    params,
-    postCommentObjectIdKeys
-  );
+  params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
   if (params._id)
     filters = {
@@ -150,7 +141,7 @@ const getDetailed = async (params: IPostCommentGetDetailedParamService) => {
 
   query.populate(authorPopulation);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
   const doc = await query.lean<IPostCommentGetDetailedResultService>().exec();
 
@@ -158,9 +149,7 @@ const getDetailed = async (params: IPostCommentGetDetailedParamService) => {
     doc.likeNumber = doc.likes?.length ?? 0;
 
     if (params.authorIdDidLike) {
-      doc.didLike = doc.likes?.some(
-        (likedAuthorId) => likedAuthorId == params.authorIdDidLike
-      );
+      doc.didLike = doc.likes?.some((likedAuthorId) => likedAuthorId === params.authorIdDidLike);
     }
 
     delete doc.likes;
@@ -169,14 +158,9 @@ const getDetailed = async (params: IPostCommentGetDetailedParamService) => {
   return doc;
 };
 
-const getManyDetailed = async (
-  params: IPostCommentGetDetailedManyParamService
-) => {
+const getManyDetailed = async (params: IPostCommentGetDetailedManyParamService) => {
   let filters: mongoose.FilterQuery<IPostCommentModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(
-    params,
-    postCommentObjectIdKeys
-  );
+  params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
   if (params._id)
     filters = {
@@ -208,19 +192,15 @@ const getManyDetailed = async (
 
   query.populate(authorPopulation);
 
-  query.sort({ _id: 'desc' });
+  query.sort({ _id: "desc" });
 
-  const docs = await query
-    .lean<IPostCommentGetDetailedResultService[]>()
-    .exec();
+  const docs = await query.lean<IPostCommentGetDetailedResultService[]>().exec();
 
   return docs.map((doc) => {
     doc.likeNumber = doc.likes?.length ?? 0;
 
     if (params.authorIdDidLike) {
-      doc.didLike = doc.likes?.some(
-        (likedAuthorId) => likedAuthorId == params.authorIdDidLike
-      );
+      doc.didLike = doc.likes?.some((likedAuthorId) => likedAuthorId === params.authorIdDidLike);
     }
 
     delete doc.likes;
@@ -231,10 +211,7 @@ const getManyDetailed = async (
 
 const add = async (params: IPostCommentAddParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
-  params = MongoDBHelpers.convertToObjectIdData(
-    params,
-    postCommentObjectIdKeys
-  );
+  params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
   return (await postCommentModel.create(params)).toObject();
 };
@@ -242,10 +219,7 @@ const add = async (params: IPostCommentAddParamService) => {
 const update = async (params: IPostCommentUpdateParamService) => {
   let filters: mongoose.FilterQuery<IPostCommentModel> = {};
   params = VariableLibrary.clearAllScriptTags(params);
-  params = MongoDBHelpers.convertToObjectIdData(
-    params,
-    postCommentObjectIdKeys
-  );
+  params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
   if (params._id) {
     filters = {
@@ -277,10 +251,7 @@ const update = async (params: IPostCommentUpdateParamService) => {
 const updateLike = async (params: IPostCommentUpdateLikeParamService) => {
   let filters: mongoose.FilterQuery<IPostCommentModel> = {};
   params = VariableLibrary.clearAllScriptTags(params);
-  params = MongoDBHelpers.convertToObjectIdData(
-    params,
-    postCommentObjectIdKeys
-  );
+  params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
   if (params._id) {
     filters = {
@@ -303,21 +274,19 @@ const updateLike = async (params: IPostCommentUpdateLikeParamService) => {
 
   const doc = await postCommentModel.findOne(filters).exec();
 
- 
-
   let likeNumber = 0;
 
   if (doc) {
     likeNumber = doc.likeCount ?? 0;
 
-    const foundIndex = doc.likes.indexOfKey('', params.authorId);
+    const foundIndex = doc.likes.indexOfKey("", params.authorId);
 
     if (foundIndex > -1) {
       doc.likes.remove(foundIndex);
     } else {
       doc.likes.push(params.authorId as any);
     }
-    
+
     likeNumber = doc.likes.length;
 
     doc.likeCount = likeNumber;
@@ -328,15 +297,10 @@ const updateLike = async (params: IPostCommentUpdateLikeParamService) => {
   return likeNumber;
 };
 
-const updateStatusMany = async (
-  params: IPostCommentUpdateStatusManyParamService
-) => {
+const updateStatusMany = async (params: IPostCommentUpdateStatusManyParamService) => {
   let filters: mongoose.FilterQuery<IPostCommentModel> = {};
   params = VariableLibrary.clearAllScriptTags(params);
-  params = MongoDBHelpers.convertToObjectIdData(
-    params,
-    postCommentObjectIdKeys
-  );
+  params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
   if (params._id) {
     filters = {
@@ -371,16 +335,13 @@ const updateStatusMany = async (
         statusId: doc.statusId,
         lastAuthorId: doc.lastAuthorId,
       };
-    })
+    }),
   );
 };
 
 const deleteMany = async (params: IPostCommentDeleteManyParamService) => {
   let filters: mongoose.FilterQuery<IPostCommentModel> = {};
-  params = MongoDBHelpers.convertToObjectIdData(
-    params,
-    postCommentObjectIdKeys
-  );
+  params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
   if (params._id) {
     filters = {

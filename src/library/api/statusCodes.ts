@@ -8,26 +8,26 @@ export enum ApiStatusCodes {
 }
 
 export function getApiStatusCodeMessage(apiStatusCode: ApiStatusCodes) {
-  let message = '';
+  let message = "";
 
   switch (apiStatusCode) {
     case ApiStatusCodes.success:
-      message = 'Success';
+      message = "Success";
       break;
     case ApiStatusCodes.badRequest:
-      message = 'Bad Request';
+      message = "Bad Request";
       break;
     case ApiStatusCodes.unauthorized:
-      message = 'Unauthorized';
+      message = "Unauthorized";
       break;
     case ApiStatusCodes.forbidden:
-      message = 'Forbidden';
+      message = "Forbidden";
       break;
     case ApiStatusCodes.notFound:
-      message = 'Not Found';
+      message = "Not Found";
       break;
     case ApiStatusCodes.conflict:
-      message = 'Conflict';
+      message = "Conflict";
       break;
   }
 

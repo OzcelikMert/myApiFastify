@@ -1,6 +1,6 @@
-import { array, boolean, number, object, string, z } from 'zod';
-import { StatusId } from '@constants/status';
-import { ZodUtil } from '@utils/zod.util';
+import { StatusId } from "@constants/status";
+import { ZodUtil } from "@utils/zod.util";
+import { array, boolean, number, object, string, z } from "zod";
 
 const schema = object({
   title: string().min(1),

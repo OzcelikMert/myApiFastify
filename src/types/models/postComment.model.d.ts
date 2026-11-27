@@ -1,6 +1,6 @@
-import { ObjectId } from 'mongoose';
-import { StatusId } from '@constants/status';
-import { PostTypeId } from '@constants/postTypes';
+import { PostTypeId } from "@constants/postTypes";
+import { StatusId } from "@constants/status";
+import { ObjectId } from "mongoose";
 
 export interface IPostCommentModel {
   _id?: string | ObjectId;
@@ -11,6 +11,6 @@ export interface IPostCommentModel {
   postTypeId: PostTypeId;
   message: string;
   likes: string[] | ObjectId[];
-  likeCount: number,
+  likeCount: number;
   statusId: StatusId;
 }

@@ -1,4 +1,4 @@
-import { ISubscriberModel } from 'types/models/subscriber.model';
+import { ISubscriberModel } from "types/models/subscriber.model";
 
 export interface ISubscriberGetParamService {
   _id?: string;
@@ -10,7 +10,7 @@ export interface ISubscriberGetManyParamService {
   email?: string[];
 }
 
-export type ISubscriberAddParamService = {} & Omit<ISubscriberModel, '_id'>;
+export type ISubscriberAddParamService = {} & Omit<ISubscriberModel, "_id">;
 
 export interface ISubscriberDeleteParamService {
   email?: string;

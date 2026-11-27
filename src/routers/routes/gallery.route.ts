@@ -1,31 +1,25 @@
-import { FastifyInstance } from 'fastify';
-import { GalleryController } from '@controllers/gallery.controller';
-import { GallerySchema } from '@schemas/gallery.schema';
-import { SessionAuthMiddleware } from '@middlewares/validates/sessionAuth.middleware';
-import { RequestMiddleware } from '@middlewares/validates/request.middleware';
-import { GalleryEndPoint } from '@constants/endPoints/gallery.endPoint';
-import { GalleryMiddleware } from '@middlewares/gallery.middleware';
+import { GalleryEndPoint } from "@constants/endPoints/gallery.endPoint";
+import { GalleryController } from "@controllers/gallery.controller";
+import { GalleryMiddleware } from "@middlewares/gallery.middleware";
+import { RequestMiddleware } from "@middlewares/validates/request.middleware";
+import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
+import { GallerySchema } from "@schemas/gallery.schema";
+import { SecureUtil } from "@utils/secure.util";
+import type { FastifyInstance } from "fastify";
 
-export const galleryRoute = function (
-  fastify: FastifyInstance,
-  opts: {},
-  done: () => void
-) {
-  const endPoint = new GalleryEndPoint('');
+export const galleryRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
+  const endPoint = new GalleryEndPoint("");
   fastify.get(
     endPoint.GET_IMAGE,
     {
-      preHandler: [
-        RequestMiddleware.check(GallerySchema.getMany),
-        SessionAuthMiddleware.check,
-      ],
+      preHandler: [RequestMiddleware.check(GallerySchema.getMany), SessionAuthMiddleware.check],
     },
-    GalleryController.getManyImage
+    SecureUtil.apiResponser(GalleryController.getManyImage),
   );
   fastify.post(
     endPoint.ADD_IMAGE,
     { preHandler: [SessionAuthMiddleware.check] },
-    GalleryController.addImage
+    SecureUtil.apiResponser(GalleryController.addImage),
   );
   fastify.delete(
     endPoint.DELETE_IMAGE,
@@ -37,7 +31,7 @@ export const galleryRoute = function (
         GalleryMiddleware.checkIsAuthorMany,
       ],
     },
-    GalleryController.deleteManyImage
+    SecureUtil.apiResponser(GalleryController.deleteManyImage),
   );
   done();
 };

@@ -1,17 +1,15 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { ApiErrorCodes } from '@library/api/errorCodes';
-import { ApiStatusCodes } from '@library/api/statusCodes';
-import { UserService } from '@services/db/user.service';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import {
-  IUserPutWithIdSchema,
-  IUserPutPasswordSchema,
-} from '@schemas/user.schema';
-import { PermissionUtil } from '@utils/permission.util';
+import { ApiErrorCodes } from "@library/api/errorCodes";
+import { ApiResult } from "@library/api/result";
+import { ApiStatusCodes } from "@library/api/statusCodes";
+import { SecureUtil } from "@utils/secure.util";
+import type { IUserPutPasswordSchema, IUserPutWithIdSchema } from "@schemas/user.schema";
+import { UserService } from "@services/db/user.service";
+import { PermissionUtil } from "@utils/permission.util";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { UserRoleId } from "@constants/userRoles";
 
 const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IUserPutWithIdSchema;
@@ -35,7 +33,7 @@ const checkWithId = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const checkRoleRank = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IUserPutWithIdSchema;
@@ -53,18 +51,12 @@ const checkRoleRank = async (req: FastifyRequest, reply: FastifyReply) => {
     }
 
     if (userRoleId > 0) {
-      if (req.sessionAuth && req.sessionAuth.user) {
+      if (req.sessionAuth?.user) {
         const sessionUser = await UserService.get({
           _id: req.sessionAuth.user.userId.toString(),
         });
 
-        if (
-          PermissionUtil.checkPermissionRoleRank(
-            userRoleId,
-            sessionUser!.roleId,
-            false
-          )
-        ) {
+        if (PermissionUtil.checkPermissionRoleRank(userRoleId, sessionUser?.roleId || UserRoleId.User, false)) {
           apiResult.status = false;
           apiResult.setErrorCode = ApiErrorCodes.noPerm;
           apiResult.setStatusCode = ApiStatusCodes.forbidden;
@@ -87,7 +79,7 @@ const checkRoleRank = async (req: FastifyRequest, reply: FastifyReply) => {
 };
 
 const checkRegisteredUsername = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IUserPutWithIdSchema;
@@ -111,17 +103,14 @@ const checkRegisteredUsername = async (req: FastifyRequest, reply: FastifyReply)
   });
 };
 
-const checkPasswordWithSessionUsername = async (
-  req: FastifyRequest,
-  reply: FastifyReply
-) => {
-  await LogMiddleware.error(req, reply, async () => {
+const checkPasswordWithSessionUsername = async (req: FastifyRequest, reply: FastifyReply) => {
+  await SecureUtil.apiResponser(req, reply, async () => {
     const apiResult = new ApiResult();
 
     const reqData = req as IUserPutPasswordSchema;
 
     const serviceResult = await UserService.get({
-      username: req.sessionAuth!.user?.username,
+      username: req.sessionAuth?.user?.username,
       password: reqData.body.password,
     });
 

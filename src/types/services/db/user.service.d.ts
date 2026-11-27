@@ -1,7 +1,7 @@
-import { IUserModel } from 'types/models/user.model';
-import { StatusId } from '@constants/status';
-import { UserRoleId } from '@constants/userRoles';
-import { PermissionId } from '@constants/permissions';
+import { PermissionId } from "@constants/permissions";
+import { StatusId } from "@constants/status";
+import { UserRoleId } from "@constants/userRoles";
+import { IUserModel } from "types/models/user.model";
 
 export interface IUserPopulateService {
   _id: string;
@@ -19,7 +19,7 @@ export type IUserGetDetailedResultService = {
   username?: string;
   author?: IUserPopulateService;
   lastAuthor?: IUserPopulateService;
-} & Omit<IUserModel, 'password' | 'username'>;
+} & Omit<IUserModel, "password" | "username">;
 
 export interface IUserGetParamService {
   _id?: string;
@@ -62,11 +62,11 @@ export interface IUserGetManyDetailedParamService {
 
 export type IUserAddParamService = {
   image?: string;
-} & Omit<IUserModel, '_id' | 'image'>;
+} & Omit<IUserModel, "_id" | "image">;
 
 export type IUserUpdateParamService = {
   _id: string;
-} & Omit<Partial<IUserAddParamService>, '_id'>;
+} & Omit<Partial<IUserAddParamService>, "_id">;
 
 export type IUserUpdateStatusManyParamService = {
   _id: string[];

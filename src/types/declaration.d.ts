@@ -1,14 +1,13 @@
-import { Session } from '@fastify/secure-session';
-import { ISessionAuth } from './services/db/sessionAuth.service';
-import { IUserGetParamService } from './services/db/user.service';
-import { IUserModel } from './models/user.model';
+import { Session } from "@fastify/secure-session";
+import { IUserModel } from "./models/user.model";
+import { ISessionAuth } from "./services/db/sessionAuth.service";
 
-declare module '*.png';
-declare module '*.svg';
-declare module '*.jpeg';
-declare module '*.jpg';
+declare module "*.png";
+declare module "*.svg";
+declare module "*.jpeg";
+declare module "*.jpg";
 
-declare module 'fastify' {
+declare module "fastify" {
   export interface FastifyRequest {
     sessionAuth?: Session<ISessionAuth>;
     isFromAdminPanel: boolean;

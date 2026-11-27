@@ -1,17 +1,16 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { ApiErrorCodes } from '@library/api/errorCodes';
-import { ApiStatusCodes } from '@library/api/statusCodes';
-import { IMailerPostSchema } from '@schemas/mailer.schema';
-import * as NodeMailer from 'nodemailer';
-import { LogMiddleware } from '@middlewares/log.middleware';
+import { ApiErrorCodes } from "@library/api/errorCodes";
+import { ApiResult } from "@library/api/result";
+import { ApiStatusCodes } from "@library/api/statusCodes";
+import { SecureUtil } from "@utils/secure.util";
+import type { IMailerPostSchema } from "@schemas/mailer.schema";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import * as NodeMailer from "nodemailer";
 
 const send = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
-    const apiResult = new ApiResult<
+  await SecureUtil.apiResponser<
       { _id: string; response: string; contactFormId: string }[],
       any
-    >();
+    >(req, reply, async (apiResult) => {
     apiResult.data = [];
 
     const reqData = req as IMailerPostSchema;
@@ -77,8 +76,6 @@ const send = async (req: FastifyRequest, reply: FastifyReply) => {
       apiResult.setStatusCode = ApiStatusCodes.notFound;
       apiResult.setErrorCode = ApiErrorCodes.notFound;
     }
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
   });
 };
 

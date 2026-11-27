@@ -1,24 +1,16 @@
-import { FastifyRequest, FastifyReply } from 'fastify';
-import { ApiResult } from '@library/api/result';
-import { LogMiddleware } from '@middlewares/log.middleware';
-import { PostCacheService } from '@services/cache/post.cache.service';
-import { PostTermCacheService } from '@services/cache/postTerm.cache.service';
-import { ComponentCacheService } from '@services/cache/component.cache.service';
-import { NavigationCacheService } from '@services/cache/navigation.cache.service';
+import { IApiResponserMethod } from "@utils/secure.util";
+import { ComponentCacheService } from "@services/cache/component.cache.service";
+import { NavigationCacheService } from "@services/cache/navigation.cache.service";
+import { PostCacheService } from "@services/cache/post.cache.service";
+import { PostTermCacheService } from "@services/cache/postTerm.cache.service";
 
-const deleteAll = async (req: FastifyRequest, reply: FastifyReply) => {
-  await LogMiddleware.error(req, reply, async () => {
-    const apiResult = new ApiResult<boolean>();
+const deleteAll: IApiResponserMethod<boolean> = async (req, apiResult) => {
+  await PostCacheService.deleteAll();
+  await PostTermCacheService.deleteAll();
+  await ComponentCacheService.deleteAll();
+  await NavigationCacheService.deleteAll();
 
-    await PostCacheService.deleteAll();
-    await PostTermCacheService.deleteAll();
-    await ComponentCacheService.deleteAll();
-    await NavigationCacheService.deleteAll();
-
-    apiResult.data = true;
-
-    await reply.status(apiResult.getStatusCode).send(apiResult);
-  });
+  apiResult.data = true;
 };
 
 export const CacheController = {

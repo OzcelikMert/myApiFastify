@@ -1,7 +1,1 @@
-export const postTermObjectIdKeys = [
-  '_id',
-  'parentId',
-  'authorId',
-  'lastAuthorId',
-  'langId',
-];
+export const postTermObjectIdKeys = ["_id", "parentId", "authorId", "lastAuthorId", "langId"];

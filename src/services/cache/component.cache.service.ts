@@ -1,43 +1,34 @@
-import { redis } from '@configs/redis';
-import { RedisHelper } from '@library/redis/helpers';
-import { IComponentParamCacheService } from 'types/services/cache/component.cache.service';
-import { IComponentGetDetailedResultService } from 'types/services/db/component.service';
+import { redis } from "@configs/redis";
+import { RedisHelper } from "@library/redis/helpers";
+import type { IComponentParamCacheService } from "types/services/cache/component.cache.service";
+import type { IComponentGetDetailedResultService } from "types/services/db/component.service";
 
-const KEY = 'component';
+const KEY = "component";
 
-const getKey = (
-  params: IComponentParamCacheService,
-  relate: boolean = false
-) => {
+const getKey = (params: IComponentParamCacheService, relate: boolean = false) => {
   let key = KEY;
 
   if (params.langId) key += `:langId:${params.langId}`;
   if (params.typeId) key += `:typeId:${params.typeId}`;
-  if (params._id) key += `:id:${params._id.join(',')}`;
+  if (params._id) key += `:id:${params._id.join(",")}`;
 
   return !relate ? key : `${key}*`;
 };
 
 const get = async (params: IComponentParamCacheService) => {
   const data = await redis.get(getKey(params));
-  return data
-    ? (JSON.parse(data) as IComponentGetDetailedResultService[])
-    : null;
+  return data ? (JSON.parse(data) as IComponentGetDetailedResultService[]) : null;
 };
 
 const add = async (
   params: IComponentParamCacheService,
   data: IComponentGetDetailedResultService[],
-  expirationInSeconds: number = Date.convertDaysToSeconds(1)
+  expirationInSeconds: number = Date.convertDaysToSeconds(1),
 ) => {
-  return await redis.setex(
-    getKey(params),
-    expirationInSeconds,
-    JSON.stringify(data)
-  );
+  return await redis.setex(getKey(params), expirationInSeconds, JSON.stringify(data));
 };
 
-const deleteMany = async (params: IComponentParamCacheService) => {
+const deleteMany = async (_params: IComponentParamCacheService) => {
   const keys = await RedisHelper.scanByPattern(redis, `${KEY}:*`);
   if (keys.length > 0) {
     return await redis.del(keys);

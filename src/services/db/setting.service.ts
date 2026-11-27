@@ -1,6 +1,12 @@
-import * as mongoose from 'mongoose';
-import { settingModel } from '@models/setting.model';
-import {
+import { Config } from "@configs/index";
+import { settingObjectIdKeys } from "@constants/objectIdKeys/setting.objectIdKeys";
+import { SettingProjectionKeys } from "@constants/settingProjections";
+import { MongoDBHelpers } from "@library/mongodb/helpers";
+import { VariableLibrary } from "@library/variable";
+import { settingModel } from "@models/setting.model";
+import type * as mongoose from "mongoose";
+import type { ISettingModel } from "types/models/setting.model";
+import type {
   ISettingAddParamService,
   ISettingGetParamService,
   ISettingGetResultService,
@@ -10,18 +16,9 @@ import {
   ISettingUpdatePathParamService,
   ISettingUpdateSEOParamService,
   ISettingUpdateSocialMediaParamService,
-} from 'types/services/db/setting.service';
-import { MongoDBHelpers } from '@library/mongodb/helpers';
-import { VariableLibrary } from '@library/variable';
-import { Config } from '@configs/index';
-import { settingObjectIdKeys } from '@constants/objectIdKeys/setting.objectIdKeys';
-import { ISettingModel } from 'types/models/setting.model';
-import { SettingProjectionKeys } from '@constants/settingProjections';
+} from "types/services/db/setting.service";
 
-const get = async (
-  params: ISettingGetParamService,
-  withPasswordContactForm: boolean = false
-) => {
+const get = async (params: ISettingGetParamService, withPasswordContactForm: boolean = false) => {
   const filters: mongoose.FilterQuery<ISettingModel> = {};
   let projection: mongoose.ProjectionType<ISettingModel> = { contactForms: 0 };
 
@@ -61,10 +58,10 @@ const get = async (
   if (params.projection) {
     switch (params.projection) {
       case SettingProjectionKeys.SEO:
-        query.populate("seoContents.lang")
+        query.populate("seoContents.lang");
         break;
       case SettingProjectionKeys.Path:
-        query.populate("paths.contents.lang")
+        query.populate("paths.contents.lang");
         break;
     }
   }
@@ -78,16 +75,16 @@ const get = async (
       }));
 
       doc.seoContents =
-        doc.seoContents.findSingle('langId', params.langId) ??
-        doc.seoContents.findSingle('langId', defaultLangId);
+        doc.seoContents.findSingle("langId", params.langId) ??
+        doc.seoContents.findSingle("langId", defaultLangId);
     }
 
     if (Array.isArray(doc.paths)) {
       doc.paths = doc.paths.map((path) => {
         if (Array.isArray(path.contents)) {
           path.contents =
-            path.contents.findSingle('langId', params.langId) ??
-            path.contents.findSingle('langId', defaultLangId);
+            path.contents.findSingle("langId", params.langId) ??
+            path.contents.findSingle("langId", defaultLangId);
         }
         return path;
       });
@@ -133,10 +130,7 @@ const updateSEO = async (params: ISettingUpdateSEOParamService) => {
 
   if (doc) {
     if (params.seoContents) {
-      let docSeoContent = doc.seoContents.findSingle(
-        'langId',
-        params.seoContents.langId
-      );
+      let docSeoContent = doc.seoContents.findSingle("langId", params.seoContents.langId);
       if (docSeoContent) {
         docSeoContent = Object.assign(docSeoContent, params.seoContents);
       } else {
@@ -152,9 +146,7 @@ const updateSEO = async (params: ISettingUpdateSEOParamService) => {
   return params;
 };
 
-const updateContactForm = async (
-  params: ISettingUpdateContactFormParamService
-) => {
+const updateContactForm = async (params: ISettingUpdateContactFormParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, settingObjectIdKeys);
 
@@ -170,8 +162,8 @@ const updateContactForm = async (
   if (doc) {
     for (const paramContactForm of params.contactForms) {
       let docContactForm = doc.contactForms.findSingle(
-        '_id',
-        MongoDBHelpers.convertToObjectId(paramContactForm._id)
+        "_id",
+        MongoDBHelpers.convertToObjectId(paramContactForm._id),
       );
       if (docContactForm) {
         docContactForm = Object.assign(docContactForm, paramContactForm);
@@ -183,9 +175,7 @@ const updateContactForm = async (
   return params;
 };
 
-const updateSocialMedia = async (
-  params: ISettingUpdateSocialMediaParamService
-) => {
+const updateSocialMedia = async (params: ISettingUpdateSocialMediaParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, settingObjectIdKeys);
 
@@ -222,17 +212,12 @@ const updatePath = async (params: ISettingUpdatePathParamService) => {
   if (doc) {
     if (params.paths) {
       // Check delete
-      doc.paths = doc.paths.filter(
-        (path) => params.paths.indexOfKey('_id', path._id) > -1
-      );
+      doc.paths = doc.paths.filter((path) => params.paths.indexOfKey("_id", path._id) > -1);
       // Check Update
       for (const paramPath of params.paths) {
-        let docPath = doc.paths.findSingle('_id', paramPath._id);
+        let docPath = doc.paths.findSingle("_id", paramPath._id);
         if (docPath) {
-          let docPathContent = docPath.contents.findSingle(
-            'langId',
-            paramPath.contents.langId
-          );
+          let docPathContent = docPath.contents.findSingle("langId", paramPath.contents.langId);
           if (docPathContent) {
             docPathContent = Object.assign(docPathContent, paramPath.contents);
           } else {

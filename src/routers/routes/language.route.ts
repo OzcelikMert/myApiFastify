@@ -1,28 +1,25 @@
-import { FastifyInstance } from 'fastify';
-import { LanguageSchema } from '@schemas/language.schema';
-import { LanguageController } from '@controllers/language.controller';
-import { LanguageMiddleware } from '@middlewares/language.middleware';
-import { RequestMiddleware } from '@middlewares/validates/request.middleware';
-import { SessionAuthMiddleware } from '@middlewares/validates/sessionAuth.middleware';
-import { PermissionMiddleware } from '@middlewares/validates/permission.middleware';
-import { LanguageEndPoint } from '@constants/endPoints/language.endPoint';
-import { LanguageEndPointPermission } from '@constants/endPointPermissions/language.endPoint.permission';
+import { LanguageEndPointPermission } from "@constants/endPointPermissions/language.endPoint.permission";
+import { LanguageEndPoint } from "@constants/endPoints/language.endPoint";
+import { LanguageController } from "@controllers/language.controller";
+import { LanguageMiddleware } from "@middlewares/language.middleware";
+import { PermissionMiddleware } from "@middlewares/validates/permission.middleware";
+import { RequestMiddleware } from "@middlewares/validates/request.middleware";
+import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
+import { LanguageSchema } from "@schemas/language.schema";
+import { SecureUtil } from "@utils/secure.util";
+import type { FastifyInstance } from "fastify";
 
-export const languageRoute = function (
-  fastify: FastifyInstance,
-  opts: {},
-  done: () => void
-) {
-  const endPoint = new LanguageEndPoint('');
+export const languageRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
+  const endPoint = new LanguageEndPoint("");
   fastify.get(
     endPoint.GET,
     { preHandler: [RequestMiddleware.check(LanguageSchema.getMany)] },
-    LanguageController.getMany
+    SecureUtil.apiResponser(LanguageController.getMany),
   );
   fastify.get(
     endPoint.GET_DEFAULT,
     { preHandler: [RequestMiddleware.check(LanguageSchema.getDefault)] },
-    LanguageController.getDefault
+    SecureUtil.apiResponser(LanguageController.getDefault),
   );
   fastify.get(
     endPoint.GET_FLAGS,
@@ -32,12 +29,12 @@ export const languageRoute = function (
         PermissionMiddleware.check(LanguageEndPointPermission.GET_FLAGS),
       ],
     },
-    LanguageController.getFlags
+    SecureUtil.apiResponser(LanguageController.getFlags),
   );
   fastify.get(
     endPoint.GET_WITH_ID,
     { preHandler: [RequestMiddleware.check(LanguageSchema.getWithId)] },
-    LanguageController.getWithId
+    SecureUtil.apiResponser(LanguageController.getWithId),
   );
   fastify.post(
     endPoint.ADD,
@@ -48,7 +45,7 @@ export const languageRoute = function (
         PermissionMiddleware.check(LanguageEndPointPermission.ADD),
       ],
     },
-    LanguageController.add
+    SecureUtil.apiResponser(LanguageController.add),
   );
   fastify.put(
     endPoint.UPDATE_RANK_WITH_ID,
@@ -60,7 +57,7 @@ export const languageRoute = function (
         LanguageMiddleware.checkWithId,
       ],
     },
-    LanguageController.updateRankWithId
+    SecureUtil.apiResponser(LanguageController.updateRankWithId),
   );
   fastify.put(
     endPoint.UPDATE_WITH_ID,
@@ -73,7 +70,7 @@ export const languageRoute = function (
         LanguageMiddleware.checkIsDefaultWithId,
       ],
     },
-    LanguageController.updateWithId
+    SecureUtil.apiResponser(LanguageController.updateWithId),
   );
   done();
 };
