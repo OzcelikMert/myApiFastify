@@ -16,6 +16,7 @@ import { userRoute } from "@routers/routes/user.route";
 import { viewRoute } from "@routers/routes/view.route";
 import type { FastifyInstance } from "fastify";
 import { cacheRoute } from "./routes/cache.route";
+import { RouterUtil } from "@utils/router.util";
 
 export const routers = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
   fastify.register(userRoute, { prefix: EndPoints.USER });

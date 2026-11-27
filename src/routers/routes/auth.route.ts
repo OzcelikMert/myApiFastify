@@ -20,13 +20,17 @@ export const authRoute = (fastify: FastifyInstance, _opts: {}, done: () => void)
   );
   router.post(
     endPoint.LOGIN,
-    { preHandler: [RequestMiddleware.check(AuthSchema.post)] },
-    SecureUtil.apiResponser(AuthController.login),
+    { 
+      middlewares: [RequestMiddleware.check(AuthSchema.post)],
+      controller: AuthController.login,
+    },
   );
   router.delete(
     endPoint.LOGOUT,
-    { preHandler: [SessionAuthMiddleware.check] },
-    AuthController.logOut,
+    { 
+      preHandler: [SessionAuthMiddleware.check],
+      controller: AuthController.logOut,
+    },
   );
   done();
 };

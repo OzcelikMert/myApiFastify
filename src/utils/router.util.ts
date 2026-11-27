@@ -21,7 +21,7 @@ type IRouterOptions = Omit<
   "method" | "url" | "handler" | "preHandler"
 > & {
   middlewares?: IRouterMiddleware[];
-  controller: IRouterController;
+  controller: IRouterController<any>;
   preHandler?: RouteOptions["preHandler"];
 };
 
