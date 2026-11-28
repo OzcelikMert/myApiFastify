@@ -55,7 +55,7 @@ const add: IApiResponserMethod<INavigationModel> = async (req, apiResult) => {
   await NavigationCacheService.deleteMany({});
 };
 
-const updateWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const updateWithId: IApiResponserMethod<unknown> = async (req) => {
   const reqData = req as INavigationPutWithIdSchema;
   await NavigationService.update({
     ...reqData.params,
@@ -65,7 +65,7 @@ const updateWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {
   await NavigationCacheService.deleteMany({});
 };
 
-const updateRankWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const updateRankWithId: IApiResponserMethod<unknown> = async (req) => {
   const reqData = req as INavigationPutRankWithIdSchema;
   await NavigationService.updateRank({
     ...reqData.params,
@@ -75,7 +75,7 @@ const updateRankWithId: IApiResponserMethod<unknown> = async (req, apiResult) =>
   await NavigationCacheService.deleteMany({});
 };
 
-const updateStatusMany: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const updateStatusMany: IApiResponserMethod<unknown> = async (req) => {
   const reqData = req as INavigationPutStatusManySchema;
   await NavigationService.updateStatusMany({
     ...reqData.body,
@@ -84,7 +84,7 @@ const updateStatusMany: IApiResponserMethod<unknown> = async (req, apiResult) =>
   await NavigationCacheService.deleteMany({});
 };
 
-const deleteMany: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const deleteMany: IApiResponserMethod<unknown> = async (req) => {
   const reqData = req as INavigationDeleteManySchema;
   await NavigationService.deleteMany({
     ...reqData.body,

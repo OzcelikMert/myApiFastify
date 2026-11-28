@@ -14,12 +14,11 @@ import { PostTermCacheService } from "@services/cache/postTerm.cache.service";
 import { PostTermService } from "@services/db/postTerm.service";
 import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import { PostTermCachePolicy } from "policies/cache/postTerm.cache.policy";
 import type { IPostTermModel } from "types/models/postTerm.model";
 import type { IPostTermGetDetailedResultService } from "types/services/db/postTerm.service";
 
-const getWithId: IApiResponserMethod<IPostTermGetDetailedResultService> = async (
+const getWithId: IApiResponserMethod<IPostTermGetDetailedResultService | null> = async (
   req,
   apiResult,
 ) => {
@@ -33,7 +32,7 @@ const getWithId: IApiResponserMethod<IPostTermGetDetailedResultService> = async 
   });
 };
 
-const getMany: IApiResponserMethod<IPostTermGetDetailedResultService[]> = async (
+const getMany: IApiResponserMethod<IPostTermGetDetailedResultService[] | null> = async (
   req,
   apiResult,
 ) => {
@@ -62,7 +61,7 @@ const getMany: IApiResponserMethod<IPostTermGetDetailedResultService[]> = async 
   }
 };
 
-const getWithURL: IApiResponserMethod<IPostTermGetDetailedResultService> = async (
+const getWithURL: IApiResponserMethod<IPostTermGetDetailedResultService | null> = async (
   req,
   apiResult,
 ) => {

@@ -1,15 +1,14 @@
+import os from "node:os";
 import { PathUtil } from "@utils/path.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
 import { checkDiskSpace } from "check-disk-space";
-import type { FastifyRequest } from "fastify";
 import { OSUtils } from "node-os-utils";
-import os from "os";
 
 const get: IApiResponserMethod<{
   cpu: string;
   memory: string;
   storage: string;
-}> = async (req, apiResult) => {
+}> = async (_req, apiResult) => {
   const osutils = new OSUtils();
   const cpu = await osutils.cpu.usage();
   const diskSpace = await checkDiskSpace(PathUtil.getRootPath());

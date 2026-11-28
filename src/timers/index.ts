@@ -1,3 +1,4 @@
+import { DateLibrary } from "@library/variable/date";
 import { PostTimer } from "@timers/post.timer";
 import { UserTimer } from "@timers/user.timer";
 import { ViewTimer } from "@timers/view.timer";
@@ -27,7 +28,7 @@ const initLongTimer = (hours: number = 6) => {
         console.log(chalk.blue(`- Long Timer Finished`));
       } catch (_e) {}
       start();
-    }, Date.convertHoursToMS(hours));
+    }, DateLibrary.convertHoursToMS(hours));
   }
 
   start();

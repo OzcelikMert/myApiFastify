@@ -19,7 +19,7 @@ import type { IUserModel } from "types/models/user.model";
 import type { ISessionAuth } from "types/services/db/sessionAuth.service";
 import type { IUserGetDetailedResultService } from "types/services/db/user.service";
 
-const getWithId: IApiResponserMethod<IUserGetDetailedResultService> = async (req, apiResult) => {
+const getWithId: IApiResponserMethod<IUserGetDetailedResultService | null> = async (req, apiResult) => {
   const reqData = req as IUserGetWithIdSchema;
   apiResult.data = await UserService.getDetailed(
     {
@@ -40,7 +40,7 @@ const getMany: IApiResponserMethod<IUserGetDetailedResultService[]> = async (req
   );
 };
 
-const getWithURL: IApiResponserMethod<IUserGetDetailedResultService> = async (req, apiResult) => {
+const getWithURL: IApiResponserMethod<IUserGetDetailedResultService | null> = async (req, apiResult) => {
   const reqData = req as IUserGetWithURLSchema;
   apiResult.data = await UserService.getDetailed(
     {

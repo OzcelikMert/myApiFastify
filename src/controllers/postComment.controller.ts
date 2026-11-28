@@ -9,11 +9,10 @@ import type {
 } from "@schemas/postComment.schema";
 import { PostCommentService } from "@services/db/postComment.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import type { IPostCommentModel } from "types/models/postComment.model";
 import type { IPostCommentGetDetailedResultService } from "types/services/db/postComment.service";
 
-const getWithId: IApiResponserMethod<IPostCommentGetDetailedResultService> = async (
+const getWithId: IApiResponserMethod<IPostCommentGetDetailedResultService | null> = async (
   req,
   apiResult,
 ) => {

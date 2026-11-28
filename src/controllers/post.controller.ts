@@ -33,7 +33,7 @@ import type {
   IPostGetPrevNextResultService,
 } from "types/services/db/post.service";
 
-const getWithId: IApiResponserMethod<IPostGetDetailedResultService> = async (req, apiResult) => {
+const getWithId: IApiResponserMethod<IPostGetDetailedResultService | null> = async (req, apiResult) => {
   const reqData = req as IPostGetWithIdSchema;
   apiResult.data = await PostService.getDetailed({
     ...reqData.params,
@@ -44,7 +44,7 @@ const getWithId: IApiResponserMethod<IPostGetDetailedResultService> = async (req
   });
 };
 
-const getMany: IApiResponserMethod<IPostGetManyDetailedResultService[]> = async (
+const getMany: IApiResponserMethod<IPostGetManyDetailedResultService[] | null> = async (
   req,
   apiResult,
 ) => {
@@ -73,7 +73,7 @@ const getMany: IApiResponserMethod<IPostGetManyDetailedResultService[]> = async 
   }
 };
 
-const getWithURL: IApiResponserMethod<IPostGetDetailedResultService> = async (req, apiResult) => {
+const getWithURL: IApiResponserMethod<IPostGetDetailedResultService | null> = async (req, apiResult) => {
   const reqData = req as IPostGetWithURLSchema;
   const isCachable = PostCachePolicy.getWithURL(req);
   if (isCachable) {

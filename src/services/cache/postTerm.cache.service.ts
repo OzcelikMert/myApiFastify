@@ -1,5 +1,6 @@
 import { redis } from "@configs/redis";
 import { RedisHelper } from "@library/redis/helpers";
+import { DateLibrary } from "@library/variable/date";
 import type { IPostTermParamCacheService } from "types/services/cache/postTerm.cache.service";
 import type { IPostTermGetDetailedResultService } from "types/services/db/postTerm.service";
 
@@ -21,7 +22,7 @@ const get = async <T>(params: IPostTermParamCacheService) => {
 const add = async (
   params: IPostTermParamCacheService,
   data: IPostTermGetDetailedResultService | IPostTermGetDetailedResultService[],
-  expirationInSeconds: number = Date.convertDaysToSeconds(1),
+  expirationInSeconds: number = DateLibrary.convertDaysToSeconds(1),
 ) => {
   return await redis.setex(getKey(params), expirationInSeconds, JSON.stringify(data));
 };

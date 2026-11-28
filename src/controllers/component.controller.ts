@@ -9,7 +9,6 @@ import type {
 import { ComponentCacheService } from "@services/cache/component.cache.service";
 import { ComponentService } from "@services/db/component.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import { ComponentCachePolicy } from "policies/cache/component.cache.policy";
 import type { IComponentModel } from "types/models/component.model";
 import type { IComponentGetDetailedResultService } from "types/services/db/component.service";
@@ -26,7 +25,7 @@ const getWithId: IApiResponserMethod<IComponentGetDetailedResultService | null> 
   });
 };
 
-const getWithKey: IApiResponserMethod<IComponentGetDetailedResultService> = async (
+const getWithKey: IApiResponserMethod<IComponentGetDetailedResultService | null> = async (
   req,
   apiResult,
 ) => {
@@ -37,7 +36,7 @@ const getWithKey: IApiResponserMethod<IComponentGetDetailedResultService> = asyn
   });
 };
 
-const getMany: IApiResponserMethod<IComponentGetDetailedResultService[]> = async (
+const getMany: IApiResponserMethod<IComponentGetDetailedResultService[] | null> = async (
   req,
   apiResult,
 ) => {
@@ -85,7 +84,7 @@ const updateWithId: IApiResponserMethod = async (req) => {
   await ComponentCacheService.deleteMany({ _id: [reqData.params._id] });
 };
 
-const deleteMany: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const deleteMany: IApiResponserMethod<unknown> = async (req) => {
   const reqData = req as IComponentDeleteManySchema;
   await ComponentService.deleteMany({
     ...reqData.body,

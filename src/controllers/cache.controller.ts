@@ -4,7 +4,7 @@ import { PostCacheService } from "@services/cache/post.cache.service";
 import { PostTermCacheService } from "@services/cache/postTerm.cache.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
 
-const deleteAll: IApiResponserMethod<boolean> = async (req, apiResult) => {
+const deleteAll: IApiResponserMethod<boolean> = async (_req, apiResult) => {
   await PostCacheService.deleteAll();
   await PostTermCacheService.deleteAll();
   await ComponentCacheService.deleteAll();

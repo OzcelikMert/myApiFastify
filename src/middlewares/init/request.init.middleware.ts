@@ -1,7 +1,6 @@
 import { StatusId } from "@constants/status";
 import { UserService } from "@services/db/user.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 
 const set: IApiResponserMethod<unknown> = async (req, apiResult) => {
   const requestURL = req.headers.origin || "";

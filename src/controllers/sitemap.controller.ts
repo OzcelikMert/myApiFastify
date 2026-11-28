@@ -3,14 +3,13 @@ import { PostTypeId } from "@constants/postTypes";
 import type { ISitemapGetPostSchema, ISitemapGetPostTermSchema } from "@schemas/sitemap.schema";
 import { SitemapService } from "@services/db/sitemap.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import type {
   ISitemapGetMapsResultService,
   ISitemapGetPostResultService,
   ISitemapGetPostTermResultService,
 } from "types/services/db/sitemap.service";
 
-const getMaps: IApiResponserMethod<ISitemapGetMapsResultService> = async (req, apiResult) => {
+const getMaps: IApiResponserMethod<ISitemapGetMapsResultService> = async (_req, apiResult) => {
   apiResult.data = {
     post: await SitemapService.getPostCount({
       typeId: [PostTypeId.Page, PostTypeId.Portfolio, PostTypeId.Blog],

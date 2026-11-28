@@ -3,6 +3,7 @@ import { EndPoints } from "@constants/endPoints";
 import { type PermissionId, permissions } from "@constants/permissions";
 import { PostTypeId } from "@constants/postTypes";
 import { UserRoleId, userRoles } from "@constants/userRoles";
+import { ArrayLibrary } from "@library/variable/array";
 import type { FastifyRequest } from "fastify";
 import type { IEndPointPermission } from "types/constants/endPoint.permissions";
 
@@ -55,8 +56,8 @@ const checkPermissionRoleRank = (
   minRoleId: UserRoleId,
   checkAlsoEqual: boolean = true,
 ) => {
-  const userRole = userRoles.findSingle("id", targetRoleId);
-  const minRole = userRoles.findSingle("id", minRoleId);
+  const userRole = ArrayLibrary.findSingle(userRoles, "id", targetRoleId);
+  const minRole = ArrayLibrary.findSingle(userRoles, "id", minRoleId);
 
   return (
     (userRole &&
@@ -75,7 +76,7 @@ const checkPermissionId = (
   return (
     targetRoleId === UserRoleId.SuperAdmin ||
     minPermissionId.some((permissionId) => {
-      const foundPermission = permissions.findSingle("id", permissionId);
+      const foundPermission = ArrayLibrary.findSingle(permissions, "id", permissionId);
       if (foundPermission) {
         return (
           checkPermissionRoleRank(targetRoleId, foundPermission.minUserRoleId) &&
@@ -89,7 +90,7 @@ const checkPermissionId = (
 
 const filterPermissionId = (targetRoleId: UserRoleId, targetPermissionId: PermissionId[]) => {
   return targetPermissionId.filter((userPermissionId) => {
-    const foundPermission = permissions.findSingle("id", userPermissionId);
+    const foundPermission = ArrayLibrary.findSingle(permissions, "id", userPermissionId);
     if (foundPermission) {
       return (
         targetRoleId === UserRoleId.SuperAdmin ||

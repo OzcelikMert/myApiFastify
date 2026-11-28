@@ -1,5 +1,6 @@
 import { redis } from "@configs/redis";
 import { RedisHelper } from "@library/redis/helpers";
+import { DateLibrary } from "@library/variable/date";
 import type { IComponentParamCacheService } from "types/services/cache/component.cache.service";
 import type { IComponentGetDetailedResultService } from "types/services/db/component.service";
 
@@ -23,7 +24,7 @@ const get = async (params: IComponentParamCacheService) => {
 const add = async (
   params: IComponentParamCacheService,
   data: IComponentGetDetailedResultService[],
-  expirationInSeconds: number = Date.convertDaysToSeconds(1),
+  expirationInSeconds: number = DateLibrary.convertDaysToSeconds(1),
 ) => {
   return await redis.setex(getKey(params), expirationInSeconds, JSON.stringify(data));
 };

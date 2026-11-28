@@ -9,10 +9,9 @@ import type {
 } from "@schemas/subscriber.schema";
 import { SubscriberService } from "@services/db/subscriber.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import type { ISubscriberModel } from "types/models/subscriber.model";
 
-const getWithId: IApiResponserMethod<ISubscriberModel> = async (req, apiResult) => {
+const getWithId: IApiResponserMethod<ISubscriberModel | null> = async (req, apiResult) => {
   const reqData = req as ISubscriberGetWithIdSchema;
   apiResult.data = await SubscriberService.get({
     ...reqData.params,
@@ -26,7 +25,7 @@ const getMany: IApiResponserMethod<ISubscriberModel[]> = async (req, apiResult) 
   });
 };
 
-const getWithEmail: IApiResponserMethod<ISubscriberModel> = async (req, apiResult) => {
+const getWithEmail: IApiResponserMethod<ISubscriberModel | null> = async (req, apiResult) => {
   const reqData = req as ISubscriberGetWithEmailSchema;
   apiResult.data = await SubscriberService.get({
     ...reqData.params,
@@ -40,21 +39,21 @@ const add: IApiResponserMethod<ISubscriberModel> = async (req, apiResult) => {
   });
 };
 
-const deleteWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const deleteWithId: IApiResponserMethod<unknown> = async (req) => {
   const reqData = req as ISubscriberDeleteWithIdSchema;
   await SubscriberService.delete({
     ...reqData.params,
   });
 };
 
-const deleteWithEmail: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const deleteWithEmail: IApiResponserMethod<unknown> = async (req) => {
   const reqData = req as ISubscriberDeleteWithEmailSchema;
   await SubscriberService.delete({
     ...reqData.params,
   });
 };
 
-const deleteMany: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const deleteMany: IApiResponserMethod<unknown> = async (req) => {
   const reqData = req as ISubscriberDeleteManySchema;
   await SubscriberService.deleteMany({
     ...reqData.body,

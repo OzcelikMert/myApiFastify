@@ -4,6 +4,7 @@ import { PopulationSelects } from "@constants/populationSelects";
 import { StatusId } from "@constants/status";
 import { MongoDBHelpers } from "@library/mongodb/helpers";
 import { VariableLibrary } from "@library/variable";
+import { ArrayLibrary } from "@library/variable/array";
 import { componentModel } from "@models/component.model";
 import type * as mongoose from "mongoose";
 import type { IComponentModel } from "types/models/component.model";
@@ -25,7 +26,7 @@ const authorPopulation = {
 };
 
 const get = async (params: IComponentGetParamService) => {
-  let filters: mongoose.FilterQuery<IComponentModel> = {};
+  let filters: mongoose.QueryFilter<IComponentModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
   const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -56,7 +57,7 @@ const get = async (params: IComponentGetParamService) => {
 };
 
 const getMany = async (params: IComponentGetManyParamService) => {
-  let filters: mongoose.FilterQuery<IComponentModel> = {};
+  let filters: mongoose.QueryFilter<IComponentModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
   const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -92,7 +93,7 @@ const getMany = async (params: IComponentGetManyParamService) => {
 };
 
 const getDetailed = async (params: IComponentGetDetailedParamService) => {
-  let filters: mongoose.FilterQuery<IComponentModel> = {};
+  let filters: mongoose.QueryFilter<IComponentModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -131,8 +132,8 @@ const getDetailed = async (params: IComponentGetDetailedParamService) => {
         }));
 
         docElement.contents =
-          docElement.contents.findSingle("langId", params.langId) ??
-          docElement.contents.findSingle("langId", defaultLangId);
+          ArrayLibrary.findSingle(docElement.contents, "langId", params.langId) ??
+          ArrayLibrary.findSingle(docElement.contents, "langId", defaultLangId);
       }
     }
   }
@@ -141,7 +142,7 @@ const getDetailed = async (params: IComponentGetDetailedParamService) => {
 };
 
 const getManyDetailed = async (params: IComponentGetManyDetailedParamService) => {
-  let filters: mongoose.FilterQuery<IComponentModel> = {};
+  let filters: mongoose.QueryFilter<IComponentModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -187,8 +188,8 @@ const getManyDetailed = async (params: IComponentGetManyDetailedParamService) =>
         }));
 
         docElement.contents =
-          docElement.contents.findSingle("langId", params.langId) ??
-          docElement.contents.findSingle("langId", defaultLangId);
+          ArrayLibrary.findSingle(docElement.contents, "langId", params.langId) ??
+          ArrayLibrary.findSingle(docElement.contents, "langId", defaultLangId);
         if (docElement.contents) {
           if (!params.withContent) {
             delete docElement.contents?.content;
@@ -205,14 +206,14 @@ const add = async (params: IComponentAddParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
 
-  return (await componentModel.create(params)).toObject();
+  return (await componentModel.create(params as unknown as IComponentModel)).toObject();
 };
 
 const update = async (params: IComponentUpdateParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<IComponentModel> = {};
+  let filters: mongoose.QueryFilter<IComponentModel> = {};
 
   if (params._id) {
     filters = {
@@ -226,16 +227,13 @@ const update = async (params: IComponentUpdateParamService) => {
     if (params.elements) {
       // Check delete
       doc.elements = doc.elements.filter(
-        (docElement) => params.elements && params.elements.indexOfKey("_id", docElement._id) > -1,
+        (docElement) => params.elements && ArrayLibrary.indexOfKey(params.elements, "_id", docElement._id) > -1,
       );
       // Check Update
       for (const paramElement of params.elements) {
-        let docElement = doc.elements.findSingle("_id", paramElement._id);
+        let docElement = ArrayLibrary.findSingle(doc.elements, "_id", paramElement._id);
         if (docElement) {
-          let docElementContent = docElement.contents.findSingle(
-            "langId",
-            paramElement.contents.langId,
-          );
+          let docElementContent = ArrayLibrary.findSingle(docElement.contents, "langId", paramElement.contents.langId);
           if (docElementContent) {
             docElementContent = Object.assign(docElementContent, paramElement.contents);
           } else {
@@ -264,7 +262,7 @@ const update = async (params: IComponentUpdateParamService) => {
 };
 
 const deleteMany = async (params: IComponentDeleteManyParamService) => {
-  let filters: mongoose.FilterQuery<IComponentModel> = {};
+  let filters: mongoose.QueryFilter<IComponentModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
 
   filters = {

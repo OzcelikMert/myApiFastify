@@ -2,7 +2,6 @@ import { ApiErrorCodes } from "@library/api/errorCodes";
 import { ApiStatusCodes } from "@library/api/statusCodes";
 import type { IMailerPostSchema } from "@schemas/mailer.schema";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import * as NodeMailer from "nodemailer";
 
 const send: IApiResponserMethod<

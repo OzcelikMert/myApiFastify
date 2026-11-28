@@ -1,5 +1,6 @@
 import { redis } from "@configs/redis";
 import { RedisHelper } from "@library/redis/helpers";
+import { DateLibrary } from "@library/variable/date";
 import type { INavigationParamCacheService } from "types/services/cache/navigation.cache.service";
 import type { INavigationGetDetailedResultService } from "types/services/db/navigation.service";
 
@@ -22,7 +23,7 @@ const get = async (params: INavigationParamCacheService): Promise<INavigationGet
 const add = async (
   params: INavigationParamCacheService,
   data: INavigationGetDetailedResultService[],
-  expirationInSeconds: number = Date.convertDaysToSeconds(1),
+  expirationInSeconds: number = DateLibrary.convertDaysToSeconds(1),
 ) => {
   return await redis.setex(getKey(params), expirationInSeconds, JSON.stringify(data));
 };
