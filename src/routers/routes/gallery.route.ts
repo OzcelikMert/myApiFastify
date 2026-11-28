@@ -10,22 +10,24 @@ import type { FastifyInstance } from "fastify";
 export const galleryRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
   const endPoint = new GalleryEndPoint("");
   const router = new RouterUtil(fastify);
+
   router.get(endPoint.GET_IMAGE, {
-    middlewares: [RequestMiddleware.check(GallerySchema.getMany), SessionAuthMiddleware.check],
+    auth: true,
+    schema: GallerySchema.getMany,
     controller: GalleryController.getManyImage,
   });
+
   router.post(endPoint.ADD_IMAGE, {
-    middlewares: [SessionAuthMiddleware.check],
+    auth: true,
     controller: GalleryController.addImage,
   });
+
   router.delete(endPoint.DELETE_IMAGE, {
-    middlewares: [
-      RequestMiddleware.check(GallerySchema.deleteMany),
-      SessionAuthMiddleware.check,
-      GalleryMiddleware.checkMany,
-      GalleryMiddleware.checkIsAuthorMany,
-    ],
+    auth: true,
+    schema: GallerySchema.deleteMany,
+    middlewares: [GalleryMiddleware.checkMany, GalleryMiddleware.checkIsAuthorMany],
     controller: GalleryController.deleteManyImage,
   });
+
   done();
 };

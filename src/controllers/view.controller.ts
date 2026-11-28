@@ -81,8 +81,8 @@ const webSocketOnlineUsers = async (connection: WebSocket, req: FastifyRequest) 
 };
 
 export const ViewController = {
-  getNumber: getNumber,
-  getStatistics: getStatistics,
+  getNumber,
+  getStatistics,
   webSocketLiveVisitorCount,
   webSocketOnlineUsers,
 };

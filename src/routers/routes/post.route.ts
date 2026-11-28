@@ -1,10 +1,7 @@
-import { PostEndPointPermission } from "@constants/endPointPermissions/post.endPoint.permission";
+﻿import { PostEndPointPermission } from "@constants/endPointPermissions/post.endPoint.permission";
 import { PostEndPoint } from "@constants/endPoints/post.endPoint";
 import { PostController } from "@controllers/post.controller";
 import { PostMiddleware } from "@middlewares/post.middleware";
-import { PermissionMiddleware } from "@middlewares/validates/permission.middleware";
-import { RequestMiddleware } from "@middlewares/validates/request.middleware";
-import { SessionAuthMiddleware } from "@middlewares/validates/sessionAuth.middleware";
 import { PostSchema } from "@schemas/post.schema";
 import { PermissionUtil } from "@utils/permission.util";
 import { RouterUtil } from "@utils/router.util";
@@ -13,88 +10,97 @@ import type { FastifyInstance } from "fastify";
 export const postRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
   const endPoint = new PostEndPoint("");
   const router = new RouterUtil(fastify);
+
   router.get(endPoint.GET, {
-    middlewares: [RequestMiddleware.check(PostSchema.getMany)],
+    schema: PostSchema.getMany,
     controller: PostController.getMany,
   });
+
   router.get(endPoint.GET_COUNT, {
-    middlewares: [RequestMiddleware.check(PostSchema.getCount)],
+    schema: PostSchema.getCount,
     controller: PostController.getCount,
   });
+
   router.get(endPoint.GET_WITH_URL, {
-    middlewares: [RequestMiddleware.check(PostSchema.getWithURL)],
+    schema: PostSchema.getWithURL,
     controller: PostController.getWithURL,
   });
+
   router.get(endPoint.GET_PREV_NEXT_WITH_ID, {
-    middlewares: [RequestMiddleware.check(PostSchema.getPrevNextWithId)],
+    schema: PostSchema.getPrevNextWithId,
     controller: PostController.getPrevNextWithId,
   });
+
   router.get(endPoint.GET_WITH_ID, {
-    middlewares: [RequestMiddleware.check(PostSchema.getWithId), SessionAuthMiddleware.check],
+    auth: true,
+    schema: PostSchema.getWithId,
     controller: PostController.getWithId,
   });
+
   router.post(endPoint.ADD, {
-    middlewares: [
-      RequestMiddleware.check(PostSchema.post),
-      SessionAuthMiddleware.check,
-      PermissionMiddleware.check(PermissionUtil.getPostPermission()),
-    ],
+    auth: true,
+    permission: PermissionUtil.getPostPermission(),
+    schema: PostSchema.post,
     controller: PostController.add,
   });
+
   router.post(endPoint.ADD_PRODUCT, {
-    middlewares: [
-      RequestMiddleware.check(PostSchema.postProduct),
-      SessionAuthMiddleware.check,
-      PermissionMiddleware.check(PostEndPointPermission.ADD_PRODUCT),
-    ],
+    auth: true,
+    permission: PostEndPointPermission.ADD_PRODUCT,
+    schema: PostSchema.postProduct,
     controller: PostController.addProduct,
   });
+
   router.put(endPoint.UPDATE_VIEW_WITH_ID, {
+    schema: PostSchema.putViewWithId,
     middlewares: [
-      RequestMiddleware.check(PostSchema.putViewWithId),
       PostMiddleware.checkWithId,
-      //ViewMiddleware.check,
+      //ViewMiddleware.check
     ],
     controller: PostController.updateViewWithId,
   });
+
   router.put(endPoint.UPDATE_RANK_WITH_ID, {
+    auth: true,
+    permission: PermissionUtil.getPostPermission(),
+    schema: PostSchema.putRankWithId,
     middlewares: [
-      RequestMiddleware.check(PostSchema.putRankWithId),
-      SessionAuthMiddleware.check,
-      PermissionMiddleware.check(PermissionUtil.getPostPermission()),
       PostMiddleware.checkUserRoleForPage,
       PostMiddleware.checkWithId,
       PostMiddleware.checkIsAuthorWithId,
     ],
     controller: PostController.updateRankWithId,
   });
+
   router.put(endPoint.UPDATE_STATUS, {
+    auth: true,
+    permission: PermissionUtil.getPostPermission(),
+    schema: PostSchema.putStatusMany,
     middlewares: [
-      RequestMiddleware.check(PostSchema.putStatusMany),
-      SessionAuthMiddleware.check,
-      PermissionMiddleware.check(PermissionUtil.getPostPermission()),
       PostMiddleware.checkUserRoleForPage,
       PostMiddleware.checkMany,
       PostMiddleware.checkIsAuthorMany,
     ],
     controller: PostController.updateStatusMany,
   });
+
   router.put(endPoint.UPDATE_PRODUCT_WITH_ID, {
+    auth: true,
+    permission: PostEndPointPermission.UPDATE_PRODUCT,
+    schema: PostSchema.putProductWithId,
     middlewares: [
-      RequestMiddleware.check(PostSchema.putProductWithId),
-      SessionAuthMiddleware.check,
-      PermissionMiddleware.check(PostEndPointPermission.UPDATE_PRODUCT),
       PostMiddleware.checkWithId,
       PostMiddleware.checkIsAuthorWithId,
       PostMiddleware.checkPermissionWithId,
     ],
     controller: PostController.updateProductWithId,
   });
+
   router.put(endPoint.UPDATE_WITH_ID, {
+    auth: true,
+    permission: PermissionUtil.getPostPermission(),
+    schema: PostSchema.putWithId,
     middlewares: [
-      RequestMiddleware.check(PostSchema.putWithId),
-      SessionAuthMiddleware.check,
-      PermissionMiddleware.check(PermissionUtil.getPostPermission()),
       PostMiddleware.checkWithId,
       PostMiddleware.checkPermissionForPageWithId,
       PostMiddleware.checkIsAuthorWithId,
@@ -102,25 +108,22 @@ export const postRoute = (fastify: FastifyInstance, _opts: {}, done: () => void)
     ],
     controller: PostController.updateWithId,
   });
+
   router.delete(endPoint.DELETE, {
-    middlewares: [
-      RequestMiddleware.check(PostSchema.deleteMany),
-      SessionAuthMiddleware.check,
-      PermissionMiddleware.check(PermissionUtil.getPostPermission()),
-      PostMiddleware.checkMany,
-      PostMiddleware.checkIsAuthorMany,
-    ],
+    auth: true,
+    permission: PermissionUtil.getPostPermission(),
+    schema: PostSchema.deleteMany,
+    middlewares: [PostMiddleware.checkMany, PostMiddleware.checkIsAuthorMany],
     controller: PostController.deleteMany,
   });
+
   router.delete(endPoint.DELETE_PRODUCT, {
-    middlewares: [
-      RequestMiddleware.check(PostSchema.deleteProductMany),
-      SessionAuthMiddleware.check,
-      PermissionMiddleware.check(PostEndPointPermission.DELETE_PRODUCT),
-      PostMiddleware.checkMany,
-      PostMiddleware.checkIsAuthorMany,
-    ],
+    auth: true,
+    permission: PostEndPointPermission.DELETE_PRODUCT,
+    schema: PostSchema.deleteProductMany,
+    middlewares: [PostMiddleware.checkMany, PostMiddleware.checkIsAuthorMany],
     controller: PostController.deleteProductMany,
   });
+
   done();
 };

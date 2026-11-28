@@ -7,7 +7,7 @@ import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
 import type { IGalleryModel } from "types/models/gallery.model";
 
-const checkMany: IApiResponserMethod<IGalleryModel[]> = async (req, apiResult) => {
+const checkMany: IApiResponserMethod = async (req, apiResult) => {
   const reqData = req as IGalleryDeleteManySchema;
   const serviceResult = await GalleryService.getMany({
     _id: reqData.body._id,
@@ -21,7 +21,7 @@ const checkMany: IApiResponserMethod<IGalleryModel[]> = async (req, apiResult) =
   }
 };
 
-const checkIsAuthorMany: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const checkIsAuthorMany: IApiResponserMethod = async (req, apiResult) => {
   const _reqData = req as IGalleryDeleteManySchema;
   if (
     !PermissionUtil.checkPermissionRoleRank(

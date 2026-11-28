@@ -10,7 +10,7 @@ import { SubscriberService } from "@services/db/subscriber.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
 import type { FastifyRequest } from "fastify";
 
-const checkWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const checkWithId: IApiResponserMethod = async (req, apiResult) => {
   const reqData = req as ISubscriberDeleteWithIdSchema;
   const serviceResult = await SubscriberService.get({
     ...reqData.params,
@@ -24,7 +24,7 @@ const checkWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {
   }
 };
 
-const checkMany: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const checkMany: IApiResponserMethod = async (req, apiResult) => {
   const reqData = req as ISubscriberDeleteManySchema;
   const serviceResult = await SubscriberService.getMany({
     _id: reqData.body._id,
@@ -38,7 +38,7 @@ const checkMany: IApiResponserMethod<unknown> = async (req, apiResult) => {
   }
 };
 
-const checkWithEmail: IApiResponserMethod<unknown> = async (req, apiResult) => {
+const checkWithEmail = (ifHasGetError: boolean = false): IApiResponserMethod => async (req, apiResult) => {
   const reqData = req as ISubscriberPostSchema & ISubscriberDeleteWithEmailSchema;
   const serviceResult = await SubscriberService.get({
     ...reqData.body,

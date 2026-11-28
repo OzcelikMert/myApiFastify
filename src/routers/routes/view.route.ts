@@ -8,23 +8,28 @@ import type { FastifyInstance } from "fastify";
 export const viewRoute = (fastify: FastifyInstance, _opts: {}, done: () => void) => {
   const endPoint = new ViewEndPoint("");
   const router = new RouterUtil(fastify);
+
   router.get(endPoint.GET_NUMBER, {
-    middlewares: [SessionAuthMiddleware.check],
+    auth: true,
     controller: ViewController.getNumber,
   });
+
   router.get(endPoint.GET_STATISTICS, {
-    middlewares: [SessionAuthMiddleware.check],
+    auth: true,
     controller: ViewController.getStatistics,
   });
+  
   fastify.get(
     endPoint.WEBSOCKET_VISITOR_COUNT,
     { websocket: true },
     ViewController.webSocketLiveVisitorCount,
   );
+
   fastify.get(
     endPoint.WEBSOCKET_ONLINE_USERS,
     { websocket: true, preHandler: [SecureUtil.apiMiddleware(SessionAuthMiddleware.check)] },
     ViewController.webSocketOnlineUsers,
   );
+
   done();
 };
