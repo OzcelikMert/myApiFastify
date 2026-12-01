@@ -44,14 +44,14 @@ const schemaECommerceVariationOption = object({
 const schemaECommerceVariationProduct = object({
   _id: string().optional(),
   statusId: z.nativeEnum(StatusId),
-  contents: object({
+  contents: array(object({
     langId: string().min(1),
     title: string().min(3),
     image: string().optional(),
     url: string().optional(),
     content: string().optional(),
     shortContent: string().optional(),
-  }),
+  })),
   eCommerce: object({
     images: array(string().min(1)).default([]),
     pricing: schemaECommercePricing,
@@ -108,7 +108,7 @@ const schemaProduct = object({
   dateStart: string().optional(),
   rank: number().min(0),
   isFixed: boolean().default(false),
-  contents: schemaContent,
+  contents: array(schemaContent),
   similarItems: array(string().min(1)).optional(),
   eCommerce: schemaECommerce,
 });
@@ -124,7 +124,7 @@ const schema = object({
   rank: number().min(0),
   isFixed: boolean().default(false),
   isNoIndex: boolean().optional(),
-  contents: schemaContent,
+  contents: array(schemaContent),
   beforeAndAfter: schemaBeforeAndAfter.optional(),
   components: array(string().min(1)).optional(),
   similarItems: array(string().min(1)).optional(),

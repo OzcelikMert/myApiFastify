@@ -11,7 +11,6 @@ import type {
 import { LanguageService } from "@services/db/language.service";
 import { PathUtil } from "@utils/path.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import type { ILanguageModel } from "types/models/language.model";
 
 const getWithId: IApiResponserMethod<ILanguageModel | null> = async (req, apiResult) => {

@@ -18,7 +18,7 @@ const schema = object({
   statusId: z.nativeEnum(StatusId),
   parentId: string().optional(),
   rank: number().default(0),
-  contents: schemaContent,
+  contents: array(schemaContent),
 });
 
 const getWithIdSchema = object({

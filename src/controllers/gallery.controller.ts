@@ -11,7 +11,6 @@ import { GalleryService } from "@services/db/gallery.service";
 import { PathUtil } from "@utils/path.util";
 import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import multer from "fastify-multer";
 import sharp from "sharp";
 import type { IGalleryModel } from "types/models/gallery.model";

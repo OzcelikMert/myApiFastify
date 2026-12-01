@@ -14,7 +14,7 @@ import { PostTermCacheService } from "@services/cache/postTerm.cache.service";
 import { PostTermService } from "@services/db/postTerm.service";
 import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import { PostTermCachePolicy } from "policies/cache/postTerm.cache.policy";
+import { PostTermCachePolicy } from "@policies/cache/postTerm.cache.policy";
 import type { IPostTermModel } from "types/models/postTerm.model";
 import type { IPostTermGetDetailedResultService } from "types/services/db/postTerm.service";
 

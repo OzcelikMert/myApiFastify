@@ -223,27 +223,29 @@ const updatePath = async (params: ISettingUpdatePathParamService) => {
       );
       // Check Update
       for (const paramPath of params.paths) {
-        let docPath = ArrayLibrary.findSingle(doc.paths, "_id", paramPath._id);
-        if (docPath) {
-          let docPathContent = ArrayLibrary.findSingle(
-            docPath.contents,
-            "langId",
-            paramPath.contents.langId,
-          );
-          if (docPathContent) {
-            docPathContent = Object.assign(docPathContent, paramPath.contents);
+        for (const paramPathContent of paramPath.contents) {
+          let docPath = ArrayLibrary.findSingle(doc.paths, "_id", paramPath._id);
+          if (docPath) {
+            let docPathContent = ArrayLibrary.findSingle(
+              docPath.contents,
+              "langId",
+              paramPathContent.langId,
+            );
+            if (docPathContent) {
+              docPathContent = Object.assign(docPathContent, paramPathContent);
+            } else {
+              docPath.contents.push(paramPathContent);
+            }
+            docPath = Object.assign(docPath, {
+              ...paramPath,
+              contents: docPath.contents,
+            });
           } else {
-            docPath.contents.push(paramPath.contents);
+            doc.paths.push({
+              ...paramPath,
+              contents: [paramPathContent],
+            });
           }
-          docPath = Object.assign(docPath, {
-            ...paramPath,
-            contents: docPath.contents,
-          });
-        } else {
-          doc.paths.push({
-            ...paramPath,
-            contents: [paramPath.contents],
-          });
         }
       }
     }

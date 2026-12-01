@@ -7,7 +7,6 @@ import { ArrayLibrary } from "@library/variable/array";
 import type { IMailerPostSchema } from "@schemas/mailer.schema";
 import { SettingService } from "@services/db/setting.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 
 const checkContactForm: IApiResponserMethod<unknown> = async (req, apiResult) => {
   const reqData = req as IMailerPostSchema;

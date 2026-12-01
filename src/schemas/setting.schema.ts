@@ -14,7 +14,7 @@ const schemaPath = object({
   key: string().min(1),
   title: string().min(1),
   path: string().min(1),
-  contents: schemaPathContent,
+  contents: array(schemaPathContent),
 });
 
 const schemaContactForm = object({

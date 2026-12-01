@@ -5,7 +5,6 @@ import { DateLibrary } from "@library/variable/date";
 import type { IViewPostSchema } from "@schemas/view.schema";
 import { ViewService } from "@services/db/view.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import { lookup } from "geoip-lite";
 
 const check: IApiResponserMethod<unknown> = async (req, apiResult) => {

@@ -9,7 +9,6 @@ import { PostService } from "@services/db/post.service";
 import { PostCommentService } from "@services/db/postComment.service";
 import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import type { IPostCommentModel } from "types/models/postComment.model";
 
 const checkWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {

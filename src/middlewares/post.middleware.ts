@@ -10,7 +10,6 @@ import type {
 import { PostService } from "@services/db/post.service";
 import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import type { ObjectId } from "mongoose";
 import type { IPostModel } from "types/models/post.model";
 
@@ -56,7 +55,7 @@ const checkIsAuthorWithId: IApiResponserMethod<unknown> = async (req, apiResult)
 
     if (
       req.sessionAuth?.user?.userId.toString() !== serviceResult.authorId.toString() &&
-      !(serviceResult.authors as ObjectId[])?.some(
+      !(serviceResult.authors)?.some(
         (author) => author.toString() === req.sessionAuth?.user?.userId.toString(),
       )
     ) {

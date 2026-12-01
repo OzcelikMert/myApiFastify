@@ -1,47 +1,42 @@
 {
-	"compilerOptions": {
-		"target": "ESNext",
-		"module": "nodenext",
-		"ignoreDeprecations": "6.0",
-		"noImplicitAny": true,
-		"allowJs": true,
-		"allowArbitraryExtensions": true,
-		"skipLibCheck": true,
-		"strict": true,
-		"forceConsistentCasingInFileNames": true,
-		"noEmit": false,
-		"esModuleInterop": true,
-		"moduleResolution": "nodenext",
-		"resolveJsonModule": true,
-		"isolatedModules": false,
-		"incremental": true,
-		"sourceMap": true,
-		"outDir": "./dist",
-		"baseUrl": "./src",
-		"paths": {
-			"@configs/*": ["configs/*"],
-			"@constants/*": ["constants/*"],
-			"@library/*": ["library/*"],
-			"@controllers/*": ["controllers/*"],
-			"@middlewares/*": ["middlewares/*"],
-			"@models/*": ["models/*"],
-			"@routers/*": ["routers/*"],
-			"@schemas/*": ["schemas/*"],
-			"@services/*": ["services/*"],
-			"@uploads/*": ["uploads/*"],
-			"@timers/*": ["timers/*"],
-			"types/*": ["types/*"],
-			"@utils/*": ["utils/*"]
-		}
-	},
-	"include": [
-		"./tests/**/*.ts",
-		"./src/**/*.ts",
-		"./src/**/*.d.ts",
-		"./config/*.json"
-	],
-	"exclude": ["node_modules"],
-	"ts-node": {
-		"require": ["tsconfig-paths/register"]
-	}
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+
+    "allowJs": true,
+    "allowArbitraryExtensions": true,
+
+    "noEmit": false,
+    "sourceMap": true,
+    "incremental": true,
+    "outDir": "./dist",
+
+    "resolveJsonModule": true,
+    "isolatedModules": false,
+
+    "paths": {
+      "@configs/*": ["./src/configs/*"],
+      "@constants/*": ["./src/constants/*"],
+      "@library/*": ["./src/library/*"],
+      "@controllers/*": ["./src/controllers/*"],
+      "@middlewares/*": ["./src/middlewares/*"],
+      "@models/*": ["./src/models/*"],
+      "@routers/*": ["./src/routers/*"],
+      "@schemas/*": ["./src/schemas/*"],
+      "@services/*": ["./src/services/*"],
+      "@uploads/*": ["./src/uploads/*"],
+      "@policies/*": ["./src/policies/*"],
+      "@timers/*": ["./src/timers/*"],
+      "@types/*": ["./src/types/*"],
+      "@utils/*": ["./src/utils/*"]
+    }
+  },
+  "include": ["tests/**/*.ts", "src/**/*.ts", "src/**/*.d.ts", "config/*.json"],
+  "exclude": ["node_modules", "dist"]
 }

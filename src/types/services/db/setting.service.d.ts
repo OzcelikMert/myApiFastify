@@ -55,7 +55,5 @@ export type ISettingUpdateSocialMediaParamService = {
 };
 
 export type ISettingUpdatePathParamService = {
-  paths: (Omit<ISettingPathModel, "contents"> & {
-    contents: ISettingPathContentModel;
-  })[];
+  paths: ISettingPathModel[];
 };

@@ -8,7 +8,6 @@ import type {
 } from "@schemas/subscriber.schema";
 import { SubscriberService } from "@services/db/subscriber.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 
 const checkWithId: IApiResponserMethod = async (req, apiResult) => {
   const reqData = req as ISubscriberDeleteWithIdSchema;

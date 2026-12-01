@@ -6,7 +6,6 @@ import type {
 } from "@schemas/navigation.schema";
 import { NavigationService } from "@services/db/navigation.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 
 const checkWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {
   const reqData = req as INavigationPutWithIdSchema;

@@ -5,7 +5,6 @@ import type { IPostTermDeleteManySchema, IPostTermPutWithIdSchema } from "@schem
 import { PostTermService } from "@services/db/postTerm.service";
 import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import type { IPostTermModel } from "types/models/postTerm.model";
 
 const checkWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {

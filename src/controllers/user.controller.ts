@@ -14,7 +14,6 @@ import type {
 import { UserService } from "@services/db/user.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
 import { SessionAuthUtil } from "@utils/sessinAuth.util";
-import type { FastifyRequest } from "fastify";
 import type { IUserModel } from "types/models/user.model";
 import type { ISessionAuth } from "types/services/db/sessionAuth.service";
 import type { IUserGetDetailedResultService } from "types/services/db/user.service";

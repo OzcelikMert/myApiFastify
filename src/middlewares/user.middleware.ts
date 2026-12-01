@@ -5,7 +5,6 @@ import type { IUserPutPasswordSchema, IUserPutWithIdSchema } from "@schemas/user
 import { UserService } from "@services/db/user.service";
 import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 
 const checkWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {
   const reqData = req as IUserPutWithIdSchema;

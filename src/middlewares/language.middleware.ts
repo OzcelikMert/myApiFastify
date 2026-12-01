@@ -4,7 +4,6 @@ import { ApiStatusCodes } from "@library/api/statusCodes";
 import type { ILanguagePutWithIdSchema } from "@schemas/language.schema";
 import { LanguageService } from "@services/db/language.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 import type { ILanguageModel } from "types/models/language.model";
 
 const checkWithId: IApiResponserMethod<unknown> = async (req, apiResult) => {

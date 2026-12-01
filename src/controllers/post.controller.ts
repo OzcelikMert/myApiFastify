@@ -24,8 +24,7 @@ import { PostCacheService } from "@services/cache/post.cache.service";
 import { PostService } from "@services/db/post.service";
 import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
-import { PostCachePolicy } from "policies/cache/post.cache.policy";
+import { PostCachePolicy } from "@policies/cache/post.cache.policy";
 import type { IPostECommerceVariationModel, IPostModel } from "types/models/post.model";
 import type {
   IPostGetDetailedResultService,

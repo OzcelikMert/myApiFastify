@@ -9,7 +9,7 @@ import type {
 import { ComponentCacheService } from "@services/cache/component.cache.service";
 import { ComponentService } from "@services/db/component.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import { ComponentCachePolicy } from "policies/cache/component.cache.policy";
+import { ComponentCachePolicy } from "@policies/cache/component.cache.policy";
 import type { IComponentModel } from "types/models/component.model";
 import type { IComponentGetDetailedResultService } from "types/services/db/component.service";
 

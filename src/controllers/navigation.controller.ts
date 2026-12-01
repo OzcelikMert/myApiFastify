@@ -10,8 +10,7 @@ import type {
 import { NavigationCacheService } from "@services/cache/navigation.cache.service";
 import { NavigationService } from "@services/db/navigation.service";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
-import { NavigationCachePolicy } from "policies/cache/navigation.cache.policy";
+import { NavigationCachePolicy } from "@policies/cache/navigation.cache.policy";
 import type { INavigationModel } from "types/models/navigation.model";
 import type { INavigationGetDetailedResultService } from "types/services/db/navigation.service";
 

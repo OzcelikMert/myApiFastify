@@ -14,7 +14,7 @@ const schema = object({
   rank: number().min(0),
   isPrimary: boolean().optional(),
   isSecondary: boolean().optional(),
-  contents: schemaContent,
+  contents: array(schemaContent),
 });
 
 const getWithIdSchema = object({

@@ -10,7 +10,6 @@ import type {
 import { SettingService } from "@services/db/setting.service";
 import { PermissionUtil } from "@utils/permission.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import type { FastifyRequest } from "fastify";
 
 const check: IApiResponserMethod<unknown> = async (req, apiResult) => {};
 
