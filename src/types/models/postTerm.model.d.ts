@@ -1,16 +1,16 @@
 import { PostTermTypeId } from "@constants/postTermTypes";
 import { PostTypeId } from "@constants/postTypes";
 import { StatusId } from "@constants/status";
-import { ObjectId } from "mongoose";
+import mongoose from "mongoose";
 
 export interface IPostTermModel {
-  _id: string | ObjectId;
+  _id: string | mongoose.Types.ObjectId;
   postTypeId: PostTypeId;
   typeId: PostTermTypeId;
   statusId: StatusId;
-  parentId?: string | ObjectId;
-  authorId: string | ObjectId;
-  lastAuthorId: string | ObjectId;
+  parentId?: string | mongoose.Types.ObjectId;
+  authorId: string | mongoose.Types.ObjectId;
+  lastAuthorId: string | mongoose.Types.ObjectId;
   rank: number;
   contents: IPostTermContentModel[];
   updatedAt?: string;
@@ -18,7 +18,7 @@ export interface IPostTermModel {
 }
 
 export interface IPostTermContentModel {
-  langId: string | ObjectId;
+  langId: string | mongoose.Types.ObjectId;
   image?: string;
   title?: string;
   shortContent?: string;

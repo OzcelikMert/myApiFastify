@@ -5,6 +5,8 @@ import type { PostTermTypeId } from "@constants/postTermTypes";
 import type { PostTypeId } from "@constants/postTypes";
 import { MongoDBHelpers } from "@library/mongodb/helpers";
 import { VariableLibrary } from "@library/variable";
+import { ArrayLibrary } from "@library/variable/array";
+import { StringLibrary } from "@library/variable/string";
 import { postTermModel } from "@models/postTerm.model";
 import type * as mongoose from "mongoose";
 import type { IPostTermModel } from "types/models/postTerm.model";
@@ -29,7 +31,7 @@ const createURL = async (
   postTypeId: PostTypeId,
 ) => {
   let urlAlreadyCount = 2;
-  let url = title.convertSEOUrl();
+  let url = StringLibrary.convertSEOUrl(title);
 
   const oldUrl = url;
   while (
@@ -56,7 +58,8 @@ const transformContents = (
 
   if (doc && Array.isArray(doc.contents)) {
     doc.contents =
-      doc.contents.findSingle("langId", langId) ?? doc.contents.findSingle("langId", defaultLangId);
+      ArrayLibrary.findSingle(doc.contents, "langId", langId) ??
+      ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
 
     if (removeContent) {
       delete doc.contents?.content;
@@ -72,7 +75,7 @@ const authorPopulation = {
 };
 
 const get = async (params: IPostTermGetParamService) => {
-  let filters: mongoose.FilterQuery<IPostTermModel> = {};
+  let filters: mongoose.QueryFilter<IPostTermModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, [...postTermObjectIdKeys, "ignoreTermId"]);
   const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -127,7 +130,7 @@ const get = async (params: IPostTermGetParamService) => {
 };
 
 const getMany = async (params: IPostTermGetManyParamService) => {
-  let filters: mongoose.FilterQuery<IPostTermModel> = {};
+  let filters: mongoose.QueryFilter<IPostTermModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, [...postTermObjectIdKeys, "ignoreTermId"]);
   const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -188,7 +191,7 @@ const getMany = async (params: IPostTermGetManyParamService) => {
 };
 
 const getDetailed = async (params: IPostTermGetDetailedParamService) => {
-  let filters: mongoose.FilterQuery<IPostTermModel> = {};
+  let filters: mongoose.QueryFilter<IPostTermModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, [...postTermObjectIdKeys, "ignoreTermId"]);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
   let views = 0;
@@ -261,8 +264,8 @@ const getDetailed = async (params: IPostTermGetDetailedParamService) => {
       }
 
       const docContent =
-        doc.contents.findSingle("langId", params.langId) ??
-        doc.contents.findSingle("langId", defaultLangId);
+        ArrayLibrary.findSingle(doc.contents, "langId", params.langId) ??
+        ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
       if (docContent && docContent.langId.toString() !== params.langId?.toString()) {
         docContent.views = 0;
       }
@@ -277,7 +280,7 @@ const getDetailed = async (params: IPostTermGetDetailedParamService) => {
 };
 
 const getManyDetailed = async (params: IPostTermGetManyDetailedParamService) => {
-  let filters: mongoose.FilterQuery<IPostTermModel> = {};
+  let filters: mongoose.QueryFilter<IPostTermModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, [...postTermObjectIdKeys, "ignoreTermId"]);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -361,9 +364,9 @@ const getManyDetailed = async (params: IPostTermGetManyDetailedParamService) => 
           }
         }
 
-        let docContent = doc.contents.findSingle("langId", params.langId);
+        let docContent = ArrayLibrary.findSingle(doc.contents, "langId", params.langId);
         if (!docContent) {
-          docContent = doc.contents.findSingle("langId", defaultLangId);
+          docContent = ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
         }
 
         if (docContent) {
@@ -386,12 +389,9 @@ const add = async (params: IPostTermAddParamService) => {
   }
 
   if (params.contents) {
-    params.contents.url = await createURL(
-      null,
-      params.contents.title ?? "",
-      params.typeId,
-      params.postTypeId,
-    );
+    for (const content of params.contents) {
+      content.url = await createURL(null, content.title ?? "", params.typeId, params.postTypeId);
+    }
   }
 
   return (await postTermModel.create(params)).toObject();
@@ -401,7 +401,7 @@ const update = async (params: IPostTermUpdateParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, postTermObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<IPostTermModel> = {};
+  let filters: mongoose.QueryFilter<IPostTermModel> = {};
 
   if (params._id) {
     filters = {
@@ -424,25 +424,27 @@ const update = async (params: IPostTermUpdateParamService) => {
 
   if (doc) {
     if (params.contents) {
-      let docContent = doc.contents.findSingle("langId", params.contents.langId);
-      if (docContent) {
-        if (docContent.title !== params.contents.title) {
-          params.contents.url = await createURL(
+      for (const paramsContent of params.contents) {
+        let docContent = ArrayLibrary.findSingle(doc.contents, "langId", paramsContent.langId);
+        if (docContent) {
+          if (docContent.title !== paramsContent.title) {
+            paramsContent.url = await createURL(
+              doc._id.toString(),
+              paramsContent.title ?? "",
+              params.typeId,
+              params.postTypeId,
+            );
+          }
+          docContent = Object.assign(docContent, paramsContent);
+        } else {
+          paramsContent.url = await createURL(
             doc._id.toString(),
-            params.contents.title ?? "",
+            paramsContent.title ?? "",
             params.typeId,
             params.postTypeId,
           );
+          doc.contents.push(paramsContent);
         }
-        docContent = Object.assign(docContent, params.contents);
-      } else {
-        params.contents.url = await createURL(
-          doc._id.toString(),
-          params.contents.title ?? "",
-          params.typeId,
-          params.postTypeId,
-        );
-        doc.contents.push(params.contents);
       }
       delete params.contents;
     }
@@ -462,7 +464,7 @@ const updateRank = async (params: IPostTermUpdateRankParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, postTermObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<IPostTermModel> = {};
+  let filters: mongoose.QueryFilter<IPostTermModel> = {};
 
   if (params._id) {
     filters = {
@@ -503,7 +505,7 @@ const updateView = async (params: IPostTermUpdateViewParamService) => {
   params = MongoDBHelpers.convertToObjectIdData(params, postTermObjectIdKeys);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
-  let filters: mongoose.FilterQuery<IPostTermModel> = {};
+  let filters: mongoose.QueryFilter<IPostTermModel> = {};
 
   if (params._id) {
     filters = {
@@ -529,8 +531,8 @@ const updateView = async (params: IPostTermUpdateViewParamService) => {
     totalViews = 0;
   if (doc) {
     const docContent =
-      doc.contents.findSingle("langId", params.langId) ??
-      doc.contents.findSingle("langId", defaultLangId);
+      ArrayLibrary.findSingle(doc.contents, "langId", params.langId) ??
+      ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
 
     if (docContent) {
       if (docContent.views) {
@@ -563,7 +565,7 @@ const updateStatusMany = async (params: IPostTermUpdateStatusManyParamService) =
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, postTermObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<IPostTermModel> = {};
+  let filters: mongoose.QueryFilter<IPostTermModel> = {};
 
   if (params._id) {
     filters = {
@@ -602,7 +604,7 @@ const updateStatusMany = async (params: IPostTermUpdateStatusManyParamService) =
 };
 
 const deleteMany = async (params: IPostTermDeleteManyParamService) => {
-  let filters: mongoose.FilterQuery<IPostTermModel> = {};
+  let filters: mongoose.QueryFilter<IPostTermModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, postTermObjectIdKeys);
 
   filters = {

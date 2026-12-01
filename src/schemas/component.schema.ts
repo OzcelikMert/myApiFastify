@@ -15,7 +15,7 @@ const schemaElement = object({
   typeId: z.nativeEnum(ElementTypeId),
   title: string().min(1),
   rank: number().min(0),
-  contents: schemaElementContent,
+  contents: array(schemaElementContent),
 });
 
 const schema = object({

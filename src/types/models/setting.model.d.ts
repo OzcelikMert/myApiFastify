@@ -1,8 +1,8 @@
 import { CurrencyId } from "@constants/currencyTypes";
-import { ObjectId } from "mongoose";
+import mongoose from "mongoose";
 
 export interface ISettingModel {
-  _id: string | ObjectId;
+  _id: string | mongoose.Types.ObjectId;
   icon?: string;
   logo?: string;
   logoTwo?: string;
@@ -29,14 +29,14 @@ export interface ISettingContactModel {
 }
 
 export interface ISettingSocialMediaModel {
-  _id?: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
   key: string;
   title: string;
   url: string;
 }
 
 export interface ISettingContactFormModel {
-  _id?: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
   name: string;
   key: string;
   title: string;
@@ -49,15 +49,15 @@ export interface ISettingContactFormModel {
 }
 
 export interface ISettingSeoContentModel {
-  _id?: string | ObjectId;
-  langId: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
+  langId: string | mongoose.Types.ObjectId;
   title?: string;
   content?: string;
   tags?: string[];
 }
 
 export interface ISettingPathModel {
-  _id?: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
   title: string;
   key: string;
   path: string;
@@ -65,7 +65,7 @@ export interface ISettingPathModel {
 }
 
 export interface ISettingPathContentModel {
-  _id?: string | ObjectId;
-  langId: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
+  langId: string | mongoose.Types.ObjectId;
   asPath: string;
 }

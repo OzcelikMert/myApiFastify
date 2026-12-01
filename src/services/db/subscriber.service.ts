@@ -13,7 +13,7 @@ import type {
 } from "types/services/db/subscriber.service";
 
 const get = async (params: ISubscriberGetParamService) => {
-  let filters: mongoose.FilterQuery<ISubscriberModel> = {};
+  let filters: mongoose.QueryFilter<ISubscriberModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, subscriberObjectIdKeys);
 
   if (params._id) {
@@ -37,7 +37,7 @@ const get = async (params: ISubscriberGetParamService) => {
 };
 
 const getMany = async (params: ISubscriberGetManyParamService) => {
-  let filters: mongoose.FilterQuery<ISubscriberModel> = {};
+  let filters: mongoose.QueryFilter<ISubscriberModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, subscriberObjectIdKeys);
 
   if (params._id) {
@@ -73,7 +73,7 @@ const delete_ = async (params: ISubscriberDeleteParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, subscriberObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<ISubscriberModel> = {};
+  let filters: mongoose.QueryFilter<ISubscriberModel> = {};
 
   if (params._id) {
     filters = {
@@ -95,7 +95,7 @@ const deleteMany = async (params: ISubscriberDeleteManyParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, subscriberObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<ISubscriberModel> = {};
+  let filters: mongoose.QueryFilter<ISubscriberModel> = {};
 
   if (params._id) {
     filters = {

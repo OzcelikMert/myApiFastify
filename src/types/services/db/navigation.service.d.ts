@@ -48,14 +48,14 @@ export interface INavigationGetManyDetailedParamService {
 }
 
 export type INavigationAddParamService = {
-  contents?: Omit<INavigationContentModel, "_id">;
   isPrimary?: boolean;
   isSecondary?: boolean;
-} & Omit<INavigationModel, "_id" | "contents" | "isPrimary" | "isSecondary">;
+} & Omit<INavigationModel, "_id" | "isPrimary" | "isSecondary">;
 
 export type INavigationUpdateParamService = {
   _id: string;
-} & Omit<INavigationAddParamService, "authorId">;
+  contents?: Omit<INavigationContentModel, "_id">[];
+} & Omit<INavigationAddParamService, "authorId" | "contents">;
 
 export type INavigationUpdateRankParamService = {
   _id: string;

@@ -1,8 +1,8 @@
 import { StatusId } from "@constants/status";
-import { ObjectId } from "mongoose";
+import mongoose from "mongoose";
 
 export interface ILanguageModel {
-  _id: string | ObjectId;
+  _id: string | mongoose.Types.ObjectId;
   title: string;
   image: string;
   shortKey: string;
@@ -10,6 +10,6 @@ export interface ILanguageModel {
   statusId: StatusId;
   rank: number;
   isDefault: boolean;
-  authorId: string | ObjectId;
-  lastAuthorId: string | ObjectId;
+  authorId: string | mongoose.Types.ObjectId;
+  lastAuthorId: string | mongoose.Types.ObjectId;
 }

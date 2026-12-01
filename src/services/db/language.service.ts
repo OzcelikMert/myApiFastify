@@ -21,7 +21,7 @@ const authorPopulation = {
 };
 
 const get = async (params: ILanguageGetParamService) => {
-  let filters: mongoose.FilterQuery<ILanguageModel> = {};
+  let filters: mongoose.QueryFilter<ILanguageModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, languageObjectIdKeys);
 
   if (params._id) {
@@ -47,7 +47,7 @@ const get = async (params: ILanguageGetParamService) => {
 };
 
 const getMany = async (params: ILanguageGetManyParamService) => {
-  let filters: mongoose.FilterQuery<ILanguageModel> = {};
+  let filters: mongoose.QueryFilter<ILanguageModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, languageObjectIdKeys);
 
   if (params._id) {
@@ -102,7 +102,7 @@ const add = async (params: ILanguageAddParamService) => {
 };
 
 const update = async (params: ILanguageUpdateParamService) => {
-  let filters: mongoose.FilterQuery<ILanguageModel> = {};
+  let filters: mongoose.QueryFilter<ILanguageModel> = {};
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, languageObjectIdKeys);
 
@@ -135,7 +135,7 @@ const update = async (params: ILanguageUpdateParamService) => {
 };
 
 const updateRank = async (params: ILanguageUpdateRankParamService) => {
-  let filters: mongoose.FilterQuery<ILanguageModel> = {};
+  let filters: mongoose.QueryFilter<ILanguageModel> = {};
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, languageObjectIdKeys);
 
@@ -161,7 +161,7 @@ const updateRank = async (params: ILanguageUpdateRankParamService) => {
 };
 
 const updateIsDefaultMany = async (params: ILanguageUpdateIsDefaultManyParamService) => {
-  let filters: mongoose.FilterQuery<ILanguageModel> = {};
+  let filters: mongoose.QueryFilter<ILanguageModel> = {};
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, languageObjectIdKeys);
 

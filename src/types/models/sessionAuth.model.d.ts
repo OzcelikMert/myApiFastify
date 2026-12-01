@@ -1,8 +1,8 @@
 import { UserRoleId } from "@constants/userRoles";
-import { ObjectId } from "mongoose";
+import mongoose from "mongoose";
 
 export interface ISessionAuthUserModel {
-  userId: string | ObjectId;
+  userId: string | mongoose.Types.ObjectId;
   roleId: UserRoleId;
   username: string;
   email: string;
@@ -17,6 +17,6 @@ export interface ISessionAuthUserModel {
 }
 
 export interface ISessionAuthModel {
-  _id?: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
   user: ISessionAuthUserModel;
 }

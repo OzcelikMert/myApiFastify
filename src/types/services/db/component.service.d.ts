@@ -49,15 +49,12 @@ export interface IComponentGetManyDetailedParamService {
   withCustomSort?: boolean;
 }
 
-export type IComponentAddParamService = {
-  elements?: (Omit<IComponentElementModel, "contents"> & {
-    contents: IComponentElementContentModel;
-  })[];
-} & Omit<IComponentModel, "_id" | "elements">;
+export type IComponentAddParamService = Omit<IComponentModel, "_id">;
 
 export type IComponentUpdateParamService = {
   _id: string;
-} & Omit<IComponentAddParamService, "authorId">;
+  elements?: IComponentElementModel[];
+} & Omit<IComponentAddParamService, "authorId" | "elements">;
 
 export interface IComponentDeleteManyParamService {
   _id: string[];

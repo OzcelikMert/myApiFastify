@@ -141,13 +141,12 @@ export interface IPostGetCountParamService {
 
 export type IPostAddParamService = {
   _id?: string;
-  contents: IPostContentModel;
   rank?: number;
-} & Omit<IPostModel, "_id" | "views" | "contents" | "rank">;
+} & Omit<IPostModel, "_id" | "views" | "rank">;
 
 export type IPostUpdateParamService = {
   _id: string;
-  contents?: IPostContentModel;
+  contents?: IPostContentModel[];
 } & Omit<IPostAddParamService, "_id" | "authorId" | "contents">;
 
 export type IPostUpdateRankParamService = {

@@ -4,6 +4,7 @@ import { PopulationSelects } from "@constants/populationSelects";
 import { StatusId } from "@constants/status";
 import { MongoDBHelpers } from "@library/mongodb/helpers";
 import { VariableLibrary } from "@library/variable";
+import { ArrayLibrary } from "@library/variable/array";
 import { navigationModel } from "@models/navigation.model";
 import type * as mongoose from "mongoose";
 import type { INavigationModel } from "types/models/navigation.model";
@@ -25,7 +26,8 @@ const transformContents = (doc: INavigationGetDetailedResultService, langId?: st
 
   if (doc && Array.isArray(doc.contents)) {
     doc.contents =
-      doc.contents.findSingle("langId", langId) ?? doc.contents.findSingle("langId", defaultLangId);
+      ArrayLibrary.findSingle(doc.contents, "langId", langId) ??
+      ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
   }
   return doc;
 };
@@ -37,7 +39,7 @@ const authorPopulation = {
 };
 
 const get = async (params: INavigationGetParamService) => {
-  let filters: mongoose.FilterQuery<INavigationModel> = {};
+  let filters: mongoose.QueryFilter<INavigationModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
   const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -66,7 +68,7 @@ const get = async (params: INavigationGetParamService) => {
 };
 
 const getMany = async (params: INavigationGetManyParamService) => {
-  let filters: mongoose.FilterQuery<INavigationModel> = {};
+  let filters: mongoose.QueryFilter<INavigationModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
   const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -105,7 +107,7 @@ const getMany = async (params: INavigationGetManyParamService) => {
 };
 
 const getDetailed = async (params: INavigationGetDetailedParamService) => {
-  let filters: mongoose.FilterQuery<INavigationModel> = {};
+  let filters: mongoose.QueryFilter<INavigationModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -149,8 +151,8 @@ const getDetailed = async (params: INavigationGetDetailedParamService) => {
       }));
 
       const docContent =
-        doc.contents.findSingle("langId", params.langId) ??
-        doc.contents.findSingle("langId", defaultLangId);
+        ArrayLibrary.findSingle(doc.contents, "langId", params.langId) ??
+        ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
       if (docContent) {
         doc.contents = docContent;
       }
@@ -161,7 +163,7 @@ const getDetailed = async (params: INavigationGetDetailedParamService) => {
 };
 
 const getManyDetailed = async (params: INavigationGetManyDetailedParamService) => {
-  let filters: mongoose.FilterQuery<INavigationModel> = {};
+  let filters: mongoose.QueryFilter<INavigationModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
   const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
@@ -214,9 +216,9 @@ const getManyDetailed = async (params: INavigationGetManyDetailedParamService) =
         langId: content.langId.toString(),
       }));
 
-      let docContent = doc.contents.findSingle("langId", params.langId);
+      let docContent = ArrayLibrary.findSingle(doc.contents, "langId", params.langId);
       if (!docContent) {
-        docContent = doc.contents.findSingle("langId", defaultLangId);
+        docContent = ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
       }
 
       if (docContent) {
@@ -238,7 +240,7 @@ const add = async (params: INavigationAddParamService) => {
 const update = async (params: INavigationUpdateParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
-  let filters: mongoose.FilterQuery<INavigationModel> = {};
+  let filters: mongoose.QueryFilter<INavigationModel> = {};
 
   if (params._id) {
     filters = {
@@ -250,12 +252,15 @@ const update = async (params: INavigationUpdateParamService) => {
 
   if (doc) {
     if (params.contents) {
-      let docContent = doc.contents.findSingle("langId", params.contents.langId);
-      if (docContent) {
-        docContent = Object.assign(docContent, params.contents);
-      } else {
-        doc.contents.push(params.contents);
+      for (const paramContent of params.contents) {
+        let docContent = ArrayLibrary.findSingle(doc.contents, "langId", paramContent.langId);
+        if (docContent) {
+          docContent = Object.assign(docContent, paramContent);
+        } else {
+          doc.contents.push(paramContent);
+        }
       }
+
       delete params.contents;
     }
 
@@ -274,7 +279,7 @@ const updateRank = async (params: INavigationUpdateRankParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<INavigationModel> = {};
+  let filters: mongoose.QueryFilter<INavigationModel> = {};
 
   if (params._id) {
     filters = {
@@ -303,7 +308,7 @@ const updateStatusMany = async (params: INavigationUpdateStatusManyParamService)
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<INavigationModel> = {};
+  let filters: mongoose.QueryFilter<INavigationModel> = {};
 
   if (params._id) {
     filters = {
@@ -333,7 +338,7 @@ const updateStatusMany = async (params: INavigationUpdateStatusManyParamService)
 const deleteMany = async (params: INavigationDeleteManyParamService) => {
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<INavigationModel> = {};
+  let filters: mongoose.QueryFilter<INavigationModel> = {};
 
   filters = {
     ...filters,

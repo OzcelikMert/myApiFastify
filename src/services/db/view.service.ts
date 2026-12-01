@@ -13,7 +13,7 @@ import type {
 } from "types/services/db/view.service";
 
 const get = async (params: IViewGetParamService) => {
-  let filters: mongoose.FilterQuery<IViewModel> = {};
+  let filters: mongoose.QueryFilter<IViewModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, viewObjectIdKeys);
 
   if (params.ip)
@@ -60,7 +60,7 @@ const get = async (params: IViewGetParamService) => {
 };
 
 const getTotalWithDate = async (params: IViewGetParamService) => {
-  let filters: mongoose.FilterQuery<IViewModel> = {};
+  let filters: mongoose.QueryFilter<IViewModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, viewObjectIdKeys);
 
   if (params.dateStart) {
@@ -99,7 +99,7 @@ const getTotalWithDate = async (params: IViewGetParamService) => {
 };
 
 const getTotalWithCountry = async (params: IViewGetParamService) => {
-  let filters: mongoose.FilterQuery<IViewModel> = {};
+  let filters: mongoose.QueryFilter<IViewModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, viewObjectIdKeys);
 
   if (params.dateStart) {
@@ -147,7 +147,7 @@ const add = async (params: IViewAddParamService) => {
 };
 
 const deleteMany = async (params: IViewDeleteManyParamService) => {
-  let filters: mongoose.FilterQuery<IViewModel> = {};
+  let filters: mongoose.QueryFilter<IViewModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, viewObjectIdKeys);
 
   if (params.dateEnd) {

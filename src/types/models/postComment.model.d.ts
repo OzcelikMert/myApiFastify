@@ -1,16 +1,16 @@
 import { PostTypeId } from "@constants/postTypes";
 import { StatusId } from "@constants/status";
-import { ObjectId } from "mongoose";
+import mongoose from "mongoose";
 
 export interface IPostCommentModel {
-  _id?: string | ObjectId;
-  parentId?: string | ObjectId;
-  authorId: string | ObjectId;
-  lastAuthorId: string | ObjectId;
-  postId: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
+  parentId?: string | mongoose.Types.ObjectId;
+  authorId: string | mongoose.Types.ObjectId;
+  lastAuthorId: string | mongoose.Types.ObjectId;
+  postId: string | mongoose.Types.ObjectId;
   postTypeId: PostTypeId;
   message: string;
-  likes: string[] | ObjectId[];
+  likes: string[] | mongoose.Types.ObjectId[];
   likeCount: number;
   statusId: StatusId;
 }

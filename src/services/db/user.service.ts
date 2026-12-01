@@ -6,6 +6,8 @@ import { StatusId } from "@constants/status";
 import { UserRoleId } from "@constants/userRoles";
 import { MongoDBHelpers } from "@library/mongodb/helpers";
 import { VariableLibrary } from "@library/variable";
+import { ArrayLibrary } from "@library/variable/array";
+import { StringLibrary } from "@library/variable/string";
 import { userModel } from "@models/user.model";
 import { PermissionUtil } from "@utils/permission.util";
 import { UserUtil } from "@utils/user.util";
@@ -26,7 +28,7 @@ import type {
 
 const createURL = async (_id: string | null, name: string) => {
   let urlAlreadyCount = 2;
-  let url = name.convertSEOUrl();
+  let url = StringLibrary.convertSEOUrl(name);
 
   const oldUrl = url;
   while (
@@ -45,7 +47,7 @@ const createURL = async (_id: string | null, name: string) => {
 const get = async (params: IUserGetParamService) => {
   params = MongoDBHelpers.convertToObjectIdData(params, [...userObjectIdKeys, "ignoreUserId"]);
 
-  let filters: mongoose.FilterQuery<IUserModel> = {
+  let filters: mongoose.QueryFilter<IUserModel> = {
     statusId: { $ne: StatusId.Deleted },
   };
 
@@ -108,7 +110,7 @@ const get = async (params: IUserGetParamService) => {
 const getMany = async (params: IUserGetManyParamService) => {
   params = MongoDBHelpers.convertToObjectIdData(params, [...userObjectIdKeys, "ignoreUserId"]);
 
-  let filters: mongoose.FilterQuery<IUserModel> = {
+  let filters: mongoose.QueryFilter<IUserModel> = {
     statusId: { $ne: StatusId.Deleted },
     roleId: { $ne: UserRoleId.SuperAdmin },
   };
@@ -170,7 +172,7 @@ const authorPopulation = {
 const getDetailed = async (params: IUserGetDetailedParamService, sessionAuth?: ISessionAuth) => {
   params = MongoDBHelpers.convertToObjectIdData(params, [...userObjectIdKeys, "ignoreUserId"]);
 
-  let filters: mongoose.FilterQuery<IUserModel> = {
+  let filters: mongoose.QueryFilter<IUserModel> = {
     statusId: { $ne: StatusId.Deleted },
   };
 
@@ -240,7 +242,7 @@ const getDetailed = async (params: IUserGetDetailedParamService, sessionAuth?: I
       }
     }
 
-    doc.isOnline = Config.onlineUsers.indexOfKey("_id", doc._id.toString()) > -1;
+    doc.isOnline = ArrayLibrary.indexOfKey(Config.onlineUsers, "_id", doc._id.toString()) > -1;
   }
 
   return doc;
@@ -252,7 +254,7 @@ const getManyDetailed = async (
 ) => {
   params = MongoDBHelpers.convertToObjectIdData(params, [...userObjectIdKeys, "ignoreUserId"]);
 
-  let filters: mongoose.FilterQuery<IUserModel> = {
+  let filters: mongoose.QueryFilter<IUserModel> = {
     statusId: { $ne: StatusId.Deleted },
     roleId: { $ne: UserRoleId.SuperAdmin },
   };
@@ -326,7 +328,7 @@ const getManyDetailed = async (
       }
     }
 
-    doc.isOnline = Config.onlineUsers.indexOfKey("_id", doc._id?.toString()) > -1;
+    doc.isOnline = ArrayLibrary.indexOfKey(Config.onlineUsers, "_id", doc._id?.toString()) > -1;
     return doc;
   });
 };
@@ -350,7 +352,7 @@ const update = async (params: IUserUpdateParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, userObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<IUserModel> = {};
+  let filters: mongoose.QueryFilter<IUserModel> = {};
 
   if (VariableLibrary.isEmpty(params.password)) {
     delete params.password;
@@ -389,7 +391,7 @@ const updateStatusMany = async (params: IUserUpdateStatusManyParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, userObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<IUserModel> = {};
+  let filters: mongoose.QueryFilter<IUserModel> = {};
 
   if (params._id) {
     filters = {
@@ -423,7 +425,7 @@ const delete_ = async (params: IUserDeleteParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, userObjectIdKeys);
 
-  let filters: mongoose.FilterQuery<IUserModel> = {};
+  let filters: mongoose.QueryFilter<IUserModel> = {};
 
   if (params._id) {
     filters = {

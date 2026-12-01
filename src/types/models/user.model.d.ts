@@ -1,14 +1,14 @@
 import { PermissionId } from "@constants/permissions";
 import { StatusId } from "@constants/status";
 import { UserRoleId } from "@constants/userRoles";
-import { ObjectId } from "mongoose";
+import mongoose from "mongoose";
 
 export interface IUserModel {
-  _id: string | ObjectId;
+  _id: string | mongoose.Types.ObjectId;
   roleId: UserRoleId;
   statusId: StatusId;
-  authorId?: string | ObjectId;
-  lastAuthorId?: string | ObjectId;
+  authorId?: string | mongoose.Types.ObjectId;
+  lastAuthorId?: string | mongoose.Types.ObjectId;
   name: string;
   username: string;
   email: string;

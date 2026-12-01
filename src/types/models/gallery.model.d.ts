@@ -1,12 +1,12 @@
 import { GalleryTypeId } from "@constants/galleryTypeId";
-import { ObjectId } from "mongoose";
+import mongoose from "mongoose";
 
 export interface IGalleryModel {
-  _id?: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
   name: string;
   oldName: string;
   typeId: GalleryTypeId;
-  authorId: string | ObjectId;
+  authorId: string | mongoose.Types.ObjectId;
   sizeKB: number;
   sizeMB: number;
   createdAt?: string;

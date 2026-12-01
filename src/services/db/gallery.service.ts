@@ -22,7 +22,7 @@ const authorPopulation = {
 };
 
 const get = async (params: IGalleryGetParamService) => {
-  let filters: mongoose.FilterQuery<IGalleryModel> = {};
+  let filters: mongoose.QueryFilter<IGalleryModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, galleryObjectIdKeys);
 
   if (params._id)
@@ -49,7 +49,7 @@ const get = async (params: IGalleryGetParamService) => {
 };
 
 const getMany = async (params: IGalleryGetManyParamService) => {
-  let filters: mongoose.FilterQuery<IGalleryModel> = {};
+  let filters: mongoose.QueryFilter<IGalleryModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, galleryObjectIdKeys);
 
   if (params._id)
@@ -83,7 +83,7 @@ const getMany = async (params: IGalleryGetManyParamService) => {
 };
 
 const getDetailed = async (params: IGalleryGetDetailedParamService) => {
-  let filters: mongoose.FilterQuery<IGalleryModel> = {};
+  let filters: mongoose.QueryFilter<IGalleryModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, galleryObjectIdKeys);
 
   if (params._id)
@@ -112,7 +112,7 @@ const getDetailed = async (params: IGalleryGetDetailedParamService) => {
 };
 
 const getManyDetailed = async (params: IGalleryGetManyDetailedParamService) => {
-  let filters: mongoose.FilterQuery<IGalleryModel> = {};
+  let filters: mongoose.QueryFilter<IGalleryModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, galleryObjectIdKeys);
 
   if (params._id)
@@ -155,7 +155,7 @@ const add = async (params: IGalleryAddParamService) => {
 };
 
 const deleteMany = async (params: IGalleryDeleteManyParamService) => {
-  let filters: mongoose.FilterQuery<IGalleryModel> = {};
+  let filters: mongoose.QueryFilter<IGalleryModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, galleryObjectIdKeys);
 
   if (params._id)

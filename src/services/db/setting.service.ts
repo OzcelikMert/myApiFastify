@@ -3,6 +3,7 @@ import { settingObjectIdKeys } from "@constants/objectIdKeys/setting.objectIdKey
 import { SettingProjectionKeys } from "@constants/settingProjections";
 import { MongoDBHelpers } from "@library/mongodb/helpers";
 import { VariableLibrary } from "@library/variable";
+import { ArrayLibrary } from "@library/variable/array";
 import { settingModel } from "@models/setting.model";
 import type * as mongoose from "mongoose";
 import type { ISettingModel } from "types/models/setting.model";
@@ -19,7 +20,7 @@ import type {
 } from "types/services/db/setting.service";
 
 const get = async (params: ISettingGetParamService, withPasswordContactForm: boolean = false) => {
-  const filters: mongoose.FilterQuery<ISettingModel> = {};
+  const filters: mongoose.QueryFilter<ISettingModel> = {};
   let projection: mongoose.ProjectionType<ISettingModel> = { contactForms: 0 };
 
   params = MongoDBHelpers.convertToObjectIdData(params, settingObjectIdKeys);
@@ -75,16 +76,16 @@ const get = async (params: ISettingGetParamService, withPasswordContactForm: boo
       }));
 
       doc.seoContents =
-        doc.seoContents.findSingle("langId", params.langId) ??
-        doc.seoContents.findSingle("langId", defaultLangId);
+        ArrayLibrary.findSingle(doc.seoContents, "langId", params.langId) ??
+        ArrayLibrary.findSingle(doc.seoContents, "langId", defaultLangId);
     }
 
     if (Array.isArray(doc.paths)) {
       doc.paths = doc.paths.map((path) => {
         if (Array.isArray(path.contents)) {
           path.contents =
-            path.contents.findSingle("langId", params.langId) ??
-            path.contents.findSingle("langId", defaultLangId);
+            ArrayLibrary.findSingle(path.contents, "langId", params.langId) ??
+            ArrayLibrary.findSingle(path.contents, "langId", defaultLangId);
         }
         return path;
       });
@@ -130,7 +131,11 @@ const updateSEO = async (params: ISettingUpdateSEOParamService) => {
 
   if (doc) {
     if (params.seoContents) {
-      let docSeoContent = doc.seoContents.findSingle("langId", params.seoContents.langId);
+      let docSeoContent = ArrayLibrary.findSingle(
+        doc.seoContents,
+        "langId",
+        params.seoContents.langId,
+      );
       if (docSeoContent) {
         docSeoContent = Object.assign(docSeoContent, params.seoContents);
       } else {
@@ -161,7 +166,8 @@ const updateContactForm = async (params: ISettingUpdateContactFormParamService) 
 
   if (doc) {
     for (const paramContactForm of params.contactForms) {
-      let docContactForm = doc.contactForms.findSingle(
+      let docContactForm = ArrayLibrary.findSingle(
+        doc.contactForms,
         "_id",
         MongoDBHelpers.convertToObjectId(paramContactForm._id),
       );
@@ -212,12 +218,18 @@ const updatePath = async (params: ISettingUpdatePathParamService) => {
   if (doc) {
     if (params.paths) {
       // Check delete
-      doc.paths = doc.paths.filter((path) => params.paths.indexOfKey("_id", path._id) > -1);
+      doc.paths = doc.paths.filter(
+        (path) => ArrayLibrary.indexOfKey(params.paths, "_id", path._id) > -1,
+      );
       // Check Update
       for (const paramPath of params.paths) {
-        let docPath = doc.paths.findSingle("_id", paramPath._id);
+        let docPath = ArrayLibrary.findSingle(doc.paths, "_id", paramPath._id);
         if (docPath) {
-          let docPathContent = docPath.contents.findSingle("langId", paramPath.contents.langId);
+          let docPathContent = ArrayLibrary.findSingle(
+            docPath.contents,
+            "langId",
+            paramPath.contents.langId,
+          );
           if (docPathContent) {
             docPathContent = Object.assign(docPathContent, paramPath.contents);
           } else {

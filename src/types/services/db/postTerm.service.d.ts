@@ -77,13 +77,12 @@ export interface IPostTermGetManyDetailedParamService {
   authorId?: string;
 }
 
-export type IPostTermAddParamService = {
-  contents?: IPostTermContentModel;
-} & Omit<IPostTermModel, "_id" | "contents">;
+export type IPostTermAddParamService = {} & Omit<IPostTermModel, "_id">;
 
 export type IPostTermUpdateParamService = {
   _id: string;
-} & Omit<IPostTermAddParamService, "authorId">;
+  contents?: IPostTermContentModel[];
+} & Omit<IPostTermAddParamService, "authorId" | "contents">;
 
 export type IPostTermUpdateRankParamService = {
   _id: string;

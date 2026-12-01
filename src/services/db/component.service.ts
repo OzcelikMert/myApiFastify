@@ -1,4 +1,5 @@
 import { Config } from "@configs/index";
+import { ComponentTypeId } from "@constants/componentTypes";
 import { componentObjectIdKeys } from "@constants/objectIdKeys/component.objectIdKeys";
 import { PopulationSelects } from "@constants/populationSelects";
 import { StatusId } from "@constants/status";
@@ -74,7 +75,7 @@ const getMany = async (params: IComponentGetManyParamService) => {
   if (params.typeId)
     filters = {
       ...filters,
-      typeId: { $in: params.typeId },
+      typeId: params.typeId,
     };
 
   const query = componentModel.find(filters);
@@ -159,7 +160,7 @@ const getManyDetailed = async (params: IComponentGetManyDetailedParamService) =>
   if (params.typeId)
     filters = {
       ...filters,
-      typeId: { $in: params.typeId },
+      typeId: params.typeId,
     };
 
   const query = componentModel.find(filters);
@@ -206,7 +207,7 @@ const add = async (params: IComponentAddParamService) => {
   params = VariableLibrary.clearAllScriptTags(params);
   params = MongoDBHelpers.convertToObjectIdData(params, componentObjectIdKeys);
 
-  return (await componentModel.create(params as unknown as IComponentModel)).toObject();
+  return (await componentModel.create(params)).toObject();
 };
 
 const update = async (params: IComponentUpdateParamService) => {
@@ -227,18 +228,26 @@ const update = async (params: IComponentUpdateParamService) => {
     if (params.elements) {
       // Check delete
       doc.elements = doc.elements.filter(
-        (docElement) => params.elements && ArrayLibrary.indexOfKey(params.elements, "_id", docElement._id) > -1,
+        (docElement) =>
+          params.elements && ArrayLibrary.indexOfKey(params.elements, "_id", docElement._id) > -1,
       );
       // Check Update
       for (const paramElement of params.elements) {
         let docElement = ArrayLibrary.findSingle(doc.elements, "_id", paramElement._id);
         if (docElement) {
-          let docElementContent = ArrayLibrary.findSingle(docElement.contents, "langId", paramElement.contents.langId);
-          if (docElementContent) {
-            docElementContent = Object.assign(docElementContent, paramElement.contents);
-          } else {
-            docElement.contents.push(paramElement.contents);
+          for (const paramElementContent of paramElement.contents) {
+            let docElementContent = ArrayLibrary.findSingle(
+              docElement.contents,
+              "langId",
+              paramElementContent.langId,
+            );
+            if (docElementContent) {
+              docElementContent = Object.assign(docElementContent, paramElementContent);
+            } else {
+              docElement.contents.push(paramElementContent);
+            }
           }
+
           docElement = Object.assign(docElement, {
             ...paramElement,
             contents: docElement.contents,
@@ -246,7 +255,7 @@ const update = async (params: IComponentUpdateParamService) => {
         } else {
           doc.elements.push({
             ...paramElement,
-            contents: [paramElement.contents],
+            contents: paramElement.contents,
           });
         }
       }

@@ -1,11 +1,11 @@
 import { ComponentTypeId } from "@constants/componentTypes";
 import { ElementTypeId } from "@constants/elementTypes";
-import { ObjectId } from "mongoose";
+import mongoose from "mongoose";
 
 export interface IComponentModel {
-  _id?: ObjectId | string;
-  authorId: ObjectId | string;
-  lastAuthorId: ObjectId | string;
+  _id?: mongoose.Types.ObjectId | string;
+  authorId: mongoose.Types.ObjectId | string;
+  lastAuthorId: mongoose.Types.ObjectId | string;
   typeId: ComponentTypeId;
   title: string;
   key: string;
@@ -13,7 +13,7 @@ export interface IComponentModel {
 }
 
 export interface IComponentElementModel {
-  _id?: ObjectId | string;
+  _id?: mongoose.Types.ObjectId | string;
   key: string;
   typeId: ElementTypeId;
   title: string;
@@ -22,8 +22,8 @@ export interface IComponentElementModel {
 }
 
 export interface IComponentElementContentModel {
-  _id?: ObjectId | string;
-  langId: ObjectId | string;
+  _id?: mongoose.Types.ObjectId | string;
+  langId: mongoose.Types.ObjectId | string;
   content?: string;
   url?: string;
 }

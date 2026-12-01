@@ -3,35 +3,35 @@ import { PageTypeId } from "@constants/pageTypes";
 import { PostTypeId } from "@constants/postTypes";
 import { ProductTypeId } from "@constants/productTypes";
 import { StatusId } from "@constants/status";
-import { ObjectId } from "mongoose";
+import mongoose from "mongoose";
 
 export interface IPostModel {
-  _id: string | ObjectId;
-  parentId?: string | ObjectId;
+  _id: string | mongoose.Types.ObjectId;
+  parentId?: string | mongoose.Types.ObjectId;
   typeId: PostTypeId;
   statusId: StatusId;
   pageTypeId?: PageTypeId;
-  authorId: string | ObjectId;
-  lastAuthorId: string | ObjectId;
-  authors?: string[] | ObjectId[];
+  authorId: string | mongoose.Types.ObjectId;
+  lastAuthorId: string | mongoose.Types.ObjectId;
+  authors?: string[] | mongoose.Types.ObjectId[];
   dateStart?: Date | string;
   rank: number;
   isFixed?: boolean;
-  categories?: string[] | ObjectId[];
-  components?: string[] | ObjectId[];
-  tags?: string[] | ObjectId[];
+  categories?: string[] | mongoose.Types.ObjectId[];
+  components?: string[] | mongoose.Types.ObjectId[];
+  tags?: string[] | mongoose.Types.ObjectId[];
   contents: IPostContentModel[];
   beforeAndAfter?: IPostBeforeAndAfterModel;
   eCommerce?: IPostECommerceModel;
-  similarItems?: string[] | ObjectId[];
+  similarItems?: string[] | mongoose.Types.ObjectId[];
   isNoIndex?: boolean;
   updatedAt?: string;
   createdAt?: string;
 }
 
 export interface IPostContentModel {
-  _id?: string | ObjectId;
-  langId: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
+  langId: string | mongoose.Types.ObjectId;
   image?: string;
   icon?: string;
   title?: string;
@@ -49,7 +49,7 @@ export interface IPostBeforeAndAfterModel {
 }
 
 export interface IPostContentButtonModel {
-  _id?: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
   title: string;
   url?: string;
 }
@@ -87,20 +87,20 @@ export interface IPostECommerceShippingModel {
 }
 
 export interface IPostECommerceAttributeModel {
-  _id?: string | ObjectId;
-  attributeTermId: string | ObjectId;
-  variationTerms: string[] | ObjectId[];
+  _id?: string | mongoose.Types.ObjectId;
+  attributeTermId: string | mongoose.Types.ObjectId;
+  variationTerms: string[] | mongoose.Types.ObjectId[];
   typeId: AttributeTypeId;
 }
 
 export interface IPostECommerceVariationModel {
-  _id?: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
   options: IPostECommerceVariationOptionModel[];
-  productId: string | ObjectId;
+  productId: string | mongoose.Types.ObjectId;
 }
 
 export interface IPostECommerceVariationOptionModel {
-  _id?: string | ObjectId;
-  attributeId: string | ObjectId;
-  variationTermId: string | ObjectId;
+  _id?: string | mongoose.Types.ObjectId;
+  attributeId: string | mongoose.Types.ObjectId;
+  variationTermId: string | mongoose.Types.ObjectId;
 }

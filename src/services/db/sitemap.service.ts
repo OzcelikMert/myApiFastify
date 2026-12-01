@@ -6,6 +6,7 @@ import { postModel } from "@models/post.model";
 import { postTermModel } from "@models/postTerm.model";
 import type * as mongoose from "mongoose";
 import type { IPostModel } from "types/models/post.model";
+import { IPostTermModel } from "types/models/postTerm.model";
 import type {
   ISitemapGetPostCountParamService,
   ISitemapGetPostCountResultService,
@@ -20,7 +21,7 @@ import type {
 export const sitemapLimit = 500;
 
 const getPost = async (params: ISitemapGetPostParamService) => {
-  let filters: mongoose.FilterQuery<IPostModel> = {
+  let filters: mongoose.QueryFilter<IPostModel> = {
     statusId: StatusId.Active,
     $or: [{ isNoIndex: false }, { isNoIndex: null }],
   };
@@ -56,7 +57,7 @@ const getPost = async (params: ISitemapGetPostParamService) => {
 };
 
 const getPostCount = async (params: ISitemapGetPostCountParamService) => {
-  let filters: mongoose.FilterQuery<IPostModel> = {
+  let filters: mongoose.QueryFilter<IPostModel> = {
     statusId: StatusId.Active,
     $or: [{ isNoIndex: false }, { isNoIndex: null }],
   };
@@ -92,7 +93,7 @@ const getPostCount = async (params: ISitemapGetPostCountParamService) => {
 };
 
 const getPostTerm = async (params: ISitemapGetPostTermParamService) => {
-  let filters: mongoose.FilterQuery<IPostModel> = {
+  let filters: mongoose.QueryFilter<IPostTermModel> = {
     statusId: StatusId.Active,
     $or: [{ isNoIndex: false }, { isNoIndex: null }],
   };
@@ -134,7 +135,7 @@ const getPostTerm = async (params: ISitemapGetPostTermParamService) => {
 };
 
 const getPostTermCount = async (params: ISitemapGetPostTermCountParamService) => {
-  let filters: mongoose.FilterQuery<IPostModel> = {
+  let filters: mongoose.QueryFilter<IPostTermModel> = {
     statusId: StatusId.Active,
     $or: [{ isNoIndex: false }, { isNoIndex: null }],
   };
