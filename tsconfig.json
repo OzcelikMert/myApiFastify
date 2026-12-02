@@ -33,7 +33,7 @@
       "@uploads/*": ["./src/uploads/*"],
       "@policies/*": ["./src/policies/*"],
       "@timers/*": ["./src/timers/*"],
-      "@types/*": ["./src/types/*"],
+      "types/*": ["./src/types/*"],
       "@utils/*": ["./src/utils/*"]
     }
   },

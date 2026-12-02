@@ -1,7 +1,7 @@
 import os from "node:os";
 import { PathUtil } from "@utils/path.util";
 import type { IApiResponserMethod } from "@utils/secure.util";
-import { checkDiskSpace } from "check-disk-space";
+import checkDiskSpace from "check-disk-space";
 import { OSUtils } from "node-os-utils";
 
 const get: IApiResponserMethod<{
