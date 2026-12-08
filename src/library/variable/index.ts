@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import string from "./string";
+import { StringLibrary } from "./string";
 
 export class VariableLibrary {
   static clearAllScriptTags<T>(data: T, expectKeys?: string[]): T {
@@ -12,7 +12,7 @@ export class VariableLibrary {
       if (typeof value === "object" || Array.isArray(value)) {
         value = VariableLibrary.clearAllScriptTags(value);
       } else if (typeof value === "string") {
-        value = value.removeScriptTags();
+        value = StringLibrary.removeScriptTags(value);
       }
 
       anyData[key] = value;
@@ -37,7 +37,7 @@ export class VariableLibrary {
         typeof variable[i] === "undefined" ||
         variable[i] === null ||
         variable[i].length === 0 ||
-        (typeof variable[i] === string && !variable[i].toString().trim())
+        (typeof variable[i] === "string" && !variable[i].toString().trim())
       )
         return true;
     }

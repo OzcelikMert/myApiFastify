@@ -25,7 +25,7 @@ const authorPopulation = {
   options: { omitUndefined: true },
 };
 
-const get = async (params: IPostCommentGetParamService) => {
+async function get(params: IPostCommentGetParamService) {
   let filters: mongoose.QueryFilter<IPostCommentModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, postCommentObjectIdKeys);
 
@@ -65,7 +65,7 @@ const get = async (params: IPostCommentGetParamService) => {
   }
 
   return doc;
-};
+}
 
 const getMany = async (params: IPostCommentGetManyParamService) => {
   let filters: mongoose.QueryFilter<IPostCommentModel> = {};

@@ -1,5 +1,4 @@
 import { Config } from "@configs/index";
-import { ComponentTypeId } from "@constants/componentTypes";
 import { componentObjectIdKeys } from "@constants/objectIdKeys/component.objectIdKeys";
 import { PopulationSelects } from "@constants/populationSelects";
 import { StatusId } from "@constants/status";
