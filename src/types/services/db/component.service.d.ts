@@ -11,9 +11,8 @@ export interface IComponentAlternateService {
 }
 
 export type IComponentGetDetailedResultServiceElement = {
-  contents?: IComponentElementContentModel | IComponentElementContentModel[];
   alternates?: IComponentAlternateService[];
-} & Omit<IComponentElementModel, "contents">;
+} & IComponentElementModel;
 
 export type IComponentGetDetailedResultService = {
   author?: IUserPopulateService;

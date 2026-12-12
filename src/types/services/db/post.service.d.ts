@@ -14,7 +14,7 @@ import { IUserPopulateService } from "types/services/db/user.service";
 
 export interface IPostPopulateService {
   _id: string;
-  contents?: Partial<IPostContentModel>;
+  contents: Partial<IPostContentModel>[];
   authorId?: string;
   authors?: string[];
   createdAt?: string;
@@ -28,9 +28,8 @@ export interface IPostAlternateService {
 }
 
 export type IPostGetResultServiceECommerceVariation = {
-  product?: Omit<IPostModel, "contents"> & {
+  product?: IPostModel & {
     alternates?: IPostAlternateService[];
-    contents?: IPostContentModel | IPostContentModel[];
     author?: IUserPopulateService;
     lastAuthor?: IUserPopulateService;
   };
@@ -53,10 +52,9 @@ export type IPostGetDetailedResultService = {
   views?: number;
   categories?: IPostTermPopulateService[];
   tags?: IPostTermPopulateService[];
-  contents?: IPostContentModel | IPostContentModel[];
   alternates?: IPostAlternateService[];
   eCommerce?: IPostGetResultServiceECommerce<IPostTermPopulateService>;
-} & Omit<IPostModel, "contents" | "categories" | "tags" | "eCommerce" | "authors">;
+} & Omit<IPostModel, "categories" | "tags" | "eCommerce" | "authors">;
 
 export type IPostGetManyDetailedResultService = {} & IPostGetDetailedResultService;
 
@@ -116,7 +114,7 @@ export interface IPostGetManyDetailedParamService {
 
 export interface IPostGetPrevNextResultService {
   _id: string;
-  contents?: IPostContentModel | IPostContentModel[];
+  contents?: IPostContentModel[];
   createdAt: string;
 }
 

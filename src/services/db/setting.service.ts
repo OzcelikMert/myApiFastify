@@ -5,6 +5,7 @@ import { MongoDBHelpers } from "@library/mongodb/helpers";
 import { VariableLibrary } from "@library/variable";
 import { ArrayLibrary } from "@library/variable/array";
 import { settingModel } from "@models/setting.model";
+import { ContentUtils } from "@utils/content.util";
 import type * as mongoose from "mongoose";
 import type { ISettingModel } from "types/models/setting.model";
 import type {
@@ -75,17 +76,13 @@ const get = async (params: ISettingGetParamService, withPasswordContactForm: boo
         langId: content.langId.toString(),
       }));
 
-      doc.seoContents =
-        ArrayLibrary.findSingle(doc.seoContents, "langId", params.langId) ??
-        ArrayLibrary.findSingle(doc.seoContents, "langId", defaultLangId);
+      doc.seoContents = ContentUtils.getWithFallBack(doc.seoContents, params.langId);
     }
 
     if (Array.isArray(doc.paths)) {
       doc.paths = doc.paths.map((path) => {
         if (Array.isArray(path.contents)) {
-          path.contents =
-            ArrayLibrary.findSingle(path.contents, "langId", params.langId) ??
-            ArrayLibrary.findSingle(path.contents, "langId", defaultLangId);
+          path.contents = ContentUtils.getWithFallBack(path.contents, params.langId);
         }
         return path;
       });
@@ -131,16 +128,19 @@ const updateSEO = async (params: ISettingUpdateSEOParamService) => {
 
   if (doc) {
     if (params.seoContents) {
-      let docSeoContent = ArrayLibrary.findSingle(
-        doc.seoContents,
-        "langId",
-        params.seoContents.langId,
-      );
-      if (docSeoContent) {
-        docSeoContent = Object.assign(docSeoContent, params.seoContents);
-      } else {
-        doc.seoContents.push(params.seoContents);
+      for (const paramSeoContent of params.seoContents) {
+        let docSeoContent = ArrayLibrary.findSingle(
+          doc.seoContents,
+          "langId",
+          paramSeoContent.langId,
+        );
+        if (docSeoContent) {
+          docSeoContent = Object.assign(docSeoContent, paramSeoContent);
+        } else {
+          doc.seoContents.push(paramSeoContent);
+        }
       }
+
       delete params.seoContents;
     }
     doc = Object.assign(doc, params);

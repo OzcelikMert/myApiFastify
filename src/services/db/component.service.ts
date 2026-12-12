@@ -6,6 +6,7 @@ import { MongoDBHelpers } from "@library/mongodb/helpers";
 import { VariableLibrary } from "@library/variable";
 import { ArrayLibrary } from "@library/variable/array";
 import { componentModel } from "@models/component.model";
+import { ContentUtils } from "@utils/content.util";
 import type * as mongoose from "mongoose";
 import type { IComponentModel } from "types/models/component.model";
 import type {
@@ -131,9 +132,7 @@ const getDetailed = async (params: IComponentGetDetailedParamService) => {
           langId: content.langId.toString(),
         }));
 
-        docElement.contents =
-          ArrayLibrary.findSingle(docElement.contents, "langId", params.langId) ??
-          ArrayLibrary.findSingle(docElement.contents, "langId", defaultLangId);
+        docElement.contents = ContentUtils.getWithFallBack(docElement.contents, params.langId);
       }
     }
   }
@@ -187,12 +186,10 @@ const getManyDetailed = async (params: IComponentGetManyDetailedParamService) =>
           langId: content.langId.toString(),
         }));
 
-        docElement.contents =
-          ArrayLibrary.findSingle(docElement.contents, "langId", params.langId) ??
-          ArrayLibrary.findSingle(docElement.contents, "langId", defaultLangId);
+        docElement.contents = ContentUtils.getWithFallBack(docElement.contents, params.langId);
         if (docElement.contents) {
-          if (!params.withContent) {
-            delete docElement.contents?.content;
+          if (!params.withContent && docElement.contents.length > 0) {
+            delete docElement.contents[0].content;
           }
         }
       }

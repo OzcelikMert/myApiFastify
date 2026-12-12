@@ -6,6 +6,7 @@ import { MongoDBHelpers } from "@library/mongodb/helpers";
 import { VariableLibrary } from "@library/variable";
 import { ArrayLibrary } from "@library/variable/array";
 import { navigationModel } from "@models/navigation.model";
+import { ContentUtils } from "@utils/content.util";
 import type * as mongoose from "mongoose";
 import type { INavigationModel } from "types/models/navigation.model";
 import type {
@@ -22,12 +23,8 @@ import type {
 } from "types/services/db/navigation.service";
 
 const transformContents = (doc: INavigationGetDetailedResultService, langId?: string) => {
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
-
   if (doc && Array.isArray(doc.contents)) {
-    doc.contents =
-      ArrayLibrary.findSingle(doc.contents, "langId", langId) ??
-      ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
+    doc.contents = ContentUtils.getWithFallBack(doc.contents, langId);
   }
   return doc;
 };
@@ -41,7 +38,6 @@ const authorPopulation = {
 const get = async (params: INavigationGetParamService) => {
   let filters: mongoose.QueryFilter<INavigationModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, navigationObjectIdKeys);
-  const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (params._id)
     filters = {
@@ -150,12 +146,7 @@ const getDetailed = async (params: INavigationGetDetailedParamService) => {
         langId: content.langId.toString(),
       }));
 
-      const docContent =
-        ArrayLibrary.findSingle(doc.contents, "langId", params.langId) ??
-        ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
-      if (docContent) {
-        doc.contents = docContent;
-      }
+      doc.contents = ContentUtils.getWithFallBack(doc.contents, params.langId);
     }
   }
 
@@ -215,15 +206,9 @@ const getManyDetailed = async (params: INavigationGetManyDetailedParamService) =
       doc.alternates = doc.contents.map((content) => ({
         langId: content.langId.toString(),
       }));
+      console.log("doc.contents", doc.contents);
 
-      let docContent = ArrayLibrary.findSingle(doc.contents, "langId", params.langId);
-      if (!docContent) {
-        docContent = ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
-      }
-
-      if (docContent) {
-        doc.contents = docContent;
-      }
+      doc.contents = ContentUtils.getWithFallBack(doc.contents, params.langId);
     }
 
     return doc;

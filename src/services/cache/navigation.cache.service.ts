@@ -15,9 +15,9 @@ const getKey = (params: INavigationParamCacheService, relate: boolean = false) =
   return !relate ? key : `${key}*`;
 };
 
-const get = async (params: INavigationParamCacheService): Promise<INavigationGetDetailedResultService[]> => {
+const get = async (params: INavigationParamCacheService): Promise<INavigationGetDetailedResultService[] | null> => {
   const data = await redis.get(getKey(params));
-  return data ? (JSON.parse(data)) : [];
+  return data ? (JSON.parse(data)) : null;
 };
 
 const add = async (

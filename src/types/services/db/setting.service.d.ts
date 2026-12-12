@@ -14,14 +14,8 @@ export interface ISettingSeoContentAlternateService {
 }
 
 export type ISettingGetResultService = {
-  seoContents?: ISettingSeoContentModel | ISettingSeoContentModel[];
-  paths?: ISettingPathGetResultService | ISettingPathGetResultService[];
   seoContentAlternates?: ISettingSeoContentAlternateService[];
-} & Omit<ISettingModel, "seoContents" | "paths">;
-
-export type ISettingPathGetResultService = {
-  contents?: ISettingPathContentModel | ISettingPathContentModel[];
-} & Omit<ISettingPathModel, "contents">;
+} & ISettingModel;
 
 export type ISettingGetParamService = {
   langId?: string;
@@ -39,7 +33,7 @@ export type ISettingUpdateGeneralParamService = {} & Omit<
 >;
 
 export type ISettingUpdateSEOParamService = {
-  seoContents?: ISettingSeoContentModel;
+  seoContents?: ISettingSeoContentModel[];
 };
 
 export type ISettingUpdateECommerceParamService = {

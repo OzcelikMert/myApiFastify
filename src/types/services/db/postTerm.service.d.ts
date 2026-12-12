@@ -9,7 +9,7 @@ export interface IPostTermPopulateService {
   postTypeId: PostTypeId;
   typeId: PostTermTypeId;
   rank: number;
-  contents?: IPostTermContentModel | IPostTermContentModel[];
+  contents: IPostTermContentModel[];
 }
 
 export interface IPostTermAlternateService {
@@ -22,11 +22,10 @@ export type IPostTermGetDetailedResultService = {
   author?: IUserPopulateService;
   lastAuthor?: IUserPopulateService;
   parent?: IPostTermPopulateService;
-  contents?: IPostTermContentModel | IPostTermContentModel[];
   alternates?: IPostTermAlternateService[];
   postCount?: number;
   views?: number;
-} & Omit<IPostTermModel, "contents">;
+} & IPostTermModel;
 
 export interface IPostTermGetParamService {
   langId?: string;

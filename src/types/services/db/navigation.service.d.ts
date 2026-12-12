@@ -4,7 +4,7 @@ import { IUserPopulateService } from "types/services/db/user.service";
 
 export interface INavigationPopulateService {
   _id: string;
-  contents: INavigationContentModel | INavigationContentModel[];
+  contents: INavigationContentModel[];
 }
 
 export interface INavigationAlternateService {
@@ -15,9 +15,8 @@ export type INavigationGetDetailedResultService = {
   author?: IUserPopulateService;
   lastAuthor?: IUserPopulateService;
   parent?: INavigationPopulateService;
-  contents?: INavigationContentModel | INavigationContentModel[];
   alternates?: INavigationAlternateService[];
-} & Omit<INavigationModel, "contents">;
+} & INavigationModel;
 
 export interface INavigationGetParamService {
   _id?: string;

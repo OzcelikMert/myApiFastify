@@ -10,6 +10,7 @@ import { VariableLibrary } from "@library/variable";
 import { ArrayLibrary } from "@library/variable/array";
 import { StringLibrary } from "@library/variable/string";
 import { postModel } from "@models/post.model";
+import { ContentUtils } from "@utils/content.util";
 import type * as mongoose from "mongoose";
 import type { IPostECommerceVariationOptionModel, IPostModel } from "types/models/post.model";
 import type {
@@ -91,15 +92,11 @@ const transformContents = (
   langId?: string,
   removeContent?: boolean,
 ) => {
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
-
   if (doc && Array.isArray(doc.contents)) {
-    doc.contents =
-      ArrayLibrary.findSingle(doc.contents, "langId", langId) ??
-      ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
+    doc.contents = ContentUtils.getWithFallBack(doc.contents, langId);
 
-    if (removeContent) {
-      delete doc.contents?.content;
+    if (removeContent && doc.contents && doc.contents.length > 0) {
+      delete doc.contents[0].content;
     }
   }
   return doc;
@@ -126,12 +123,10 @@ const transformProduct = (
         };
       });
 
-      doc.contents =
-        ArrayLibrary.findSingle(doc.contents, "langId", langId) ??
-        ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
+      doc.contents = ContentUtils.getWithFallBack(doc.contents, langId);
 
-      if (removeContent) {
-        delete doc.contents?.content;
+      if (removeContent && doc.contents && doc.contents.length > 0) {
+        delete doc.contents[0].content;
       }
 
       doc.views = views;
@@ -206,7 +201,6 @@ const get = async (params: IPostGetParamService) => {
 const getMany = async (params: IPostGetManyParamService) => {
   let filters: mongoose.QueryFilter<IPostModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, [...postObjectIdKeys, "ignorePostId"]);
-  const _defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
 
   if (params._id)
     filters = {
@@ -396,14 +390,7 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
         }
       }
 
-      const docContent =
-        ArrayLibrary.findSingle(doc.contents, "langId", params.langId) ??
-        ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
-      if (docContent && docContent.langId.toString() !== params.langId?.toString()) {
-        docContent.views = 0;
-      }
-
-      doc.contents = docContent;
+      doc.contents = ContentUtils.getWithFallBack(doc.contents, params.langId);
     }
 
     if (doc.eCommerce) {
@@ -596,16 +583,8 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
         }
       }
 
-      let docContent = ArrayLibrary.findSingle(doc.contents, "langId", params.langId);
-      if (!docContent) {
-        docContent = ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
-        if (docContent) {
-          docContent.views = 0;
-        }
-      }
-
-      doc.contents = docContent;
-      delete doc.contents?.content;
+      doc.contents = ContentUtils.getWithFallBack(doc.contents, params.langId);
+      if(doc.contents && doc.contents.length > 0) delete doc.contents[0].content;
     }
 
     if (doc.eCommerce) {
@@ -644,7 +623,6 @@ const getManyDetailed = async (params: IPostGetManyDetailedParamService) => {
 const getPrevNext = async (params: IPostGetPrevNextParamService) => {
   let filters: mongoose.QueryFilter<IPostModel> = {};
   params = MongoDBHelpers.convertToObjectIdData(params, [...postObjectIdKeys, "ignorePostId"]);
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
   let sortTypeId: PostSortTypeId = PostSortTypeId.Newest;
 
   if (params.authorId)
@@ -704,9 +682,7 @@ const getPrevNext = async (params: IPostGetPrevNextParamService) => {
 
   if (doc) {
     if (Array.isArray(doc.contents)) {
-      doc.contents =
-        ArrayLibrary.findSingle(doc.contents, "langId", params.langId) ??
-        ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
+      doc.contents = ContentUtils.getWithFallBack(doc.contents, params.langId);
     }
   }
 

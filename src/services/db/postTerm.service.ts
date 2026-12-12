@@ -8,6 +8,7 @@ import { VariableLibrary } from "@library/variable";
 import { ArrayLibrary } from "@library/variable/array";
 import { StringLibrary } from "@library/variable/string";
 import { postTermModel } from "@models/postTerm.model";
+import { ContentUtils } from "@utils/content.util";
 import type * as mongoose from "mongoose";
 import type { IPostTermModel } from "types/models/postTerm.model";
 import type {
@@ -54,15 +55,11 @@ const transformContents = (
   langId?: string,
   removeContent?: boolean,
 ) => {
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
-
   if (doc && Array.isArray(doc.contents)) {
-    doc.contents =
-      ArrayLibrary.findSingle(doc.contents, "langId", langId) ??
-      ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
+    doc.contents = ContentUtils.getWithFallBack(doc.contents, langId);
 
-    if (removeContent) {
-      delete doc.contents?.content;
+    if (removeContent && doc.contents && doc.contents.length > 0) {
+      delete doc.contents[0].content;
     }
   }
   return doc;
@@ -262,15 +259,7 @@ const getDetailed = async (params: IPostTermGetDetailedParamService) => {
           views += Number(docContent.views);
         }
       }
-
-      const docContent =
-        ArrayLibrary.findSingle(doc.contents, "langId", params.langId) ??
-        ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
-      if (docContent && docContent.langId.toString() !== params.langId?.toString()) {
-        docContent.views = 0;
-      }
-
-      doc.contents = docContent;
+      doc.contents = ContentUtils.getWithFallBack(doc.contents, params.langId);
     }
 
     doc.views = views;
@@ -364,14 +353,7 @@ const getManyDetailed = async (params: IPostTermGetManyDetailedParamService) => 
           }
         }
 
-        let docContent = ArrayLibrary.findSingle(doc.contents, "langId", params.langId);
-        if (!docContent) {
-          docContent = ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
-        }
-
-        if (docContent) {
-          doc.contents = docContent;
-        }
+        doc.contents = ContentUtils.getWithFallBack(doc.contents, params.langId);
       }
 
       doc.views = views;
@@ -530,10 +512,9 @@ const updateView = async (params: IPostTermUpdateViewParamService) => {
   let views = 0,
     totalViews = 0;
   if (doc) {
-    const docContent =
-      ArrayLibrary.findSingle(doc.contents, "langId", params.langId) ??
-      ArrayLibrary.findSingle(doc.contents, "langId", defaultLangId);
+    const docContents = ContentUtils.getWithFallBack(doc.contents, params.langId);;
 
+    for(const docContent of docContents)
     if (docContent) {
       if (docContent.views) {
         docContent.views = Number(docContent.views) + 1;

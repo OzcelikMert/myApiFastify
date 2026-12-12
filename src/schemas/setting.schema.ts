@@ -76,7 +76,7 @@ const putGeneralSchema = object({
 
 const putSeoSchema = object({
   body: object({
-    seoContents: schemaSEOContent,
+    seoContents: array(schemaSEOContent),
   }),
 });
 
