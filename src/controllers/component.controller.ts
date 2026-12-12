@@ -36,23 +36,17 @@ const getWithKey: IApiResponserMethod<IComponentGetDetailedResultService | null>
   });
 };
 
-const getMany: IApiResponserMethod<IComponentGetDetailedResultService[] | null> = async (
+const getMany: IApiResponserMethod<IComponentGetDetailedResultService[]> = async (
   req,
   apiResult,
 ) => {
+  apiResult.data = [];
   const reqData = req as IComponentGetManySchema;
   const isCachable = ComponentCachePolicy.getMany(req);
   if (isCachable) {
-    apiResult.data = await ComponentCacheService.get(reqData.query);
-    if (
-      apiResult.data &&
-      (apiResult.data.length === 0 ||
-        (reqData.query._id && apiResult.data.length !== reqData.query._id.length))
-    ) {
-      apiResult.data = null;
-    }
+    apiResult.data = await ComponentCacheService.get(reqData.query) ?? [];
   }
-  if (apiResult.data == null) {
+  if (!apiResult.data.length) {
     apiResult.data = await ComponentService.getManyDetailed({
       ...reqData.query,
     });

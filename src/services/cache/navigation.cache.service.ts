@@ -1,5 +1,4 @@
-import { redis } from "@configs/redis";
-import { RedisHelper } from "@library/redis/helpers";
+import { RedisCache } from "@library/redis/cache";
 import { DateLibrary } from "@library/variable/date";
 import type { INavigationParamCacheService } from "types/services/cache/navigation.cache.service";
 import type { INavigationGetDetailedResultService } from "types/services/db/navigation.service";
@@ -15,9 +14,8 @@ const getKey = (params: INavigationParamCacheService, relate: boolean = false) =
   return !relate ? key : `${key}*`;
 };
 
-const get = async (params: INavigationParamCacheService): Promise<INavigationGetDetailedResultService[] | null> => {
-  const data = await redis.get(getKey(params));
-  return data ? (JSON.parse(data)) : null;
+const get = async (params: INavigationParamCacheService) => {
+  return RedisCache.get<INavigationGetDetailedResultService[]>(getKey(params));
 };
 
 const add = async (
@@ -25,23 +23,15 @@ const add = async (
   data: INavigationGetDetailedResultService[],
   expirationInSeconds: number = DateLibrary.convertDaysToSeconds(1),
 ) => {
-  return await redis.setex(getKey(params), expirationInSeconds, JSON.stringify(data));
+  return RedisCache.set(getKey(params), data, expirationInSeconds);
 };
 
 const deleteMany = async (params: INavigationParamCacheService) => {
-  const keys = await RedisHelper.scanByPattern(redis, getKey(params, true));
-  if (keys.length > 0) {
-    return await redis.del(keys);
-  }
-  return 0;
+  return RedisCache.deleteByPattern(getKey(params, true));
 };
 
 const deleteAll = async () => {
-  const keys = await RedisHelper.scanByPattern(redis, `${KEY}:*`);
-  if (keys.length > 0) {
-    return await redis.del(keys);
-  }
-  return 0;
+  return RedisCache.deleteByPattern(`${KEY}:*`);
 };
 
 export const NavigationCacheService = {

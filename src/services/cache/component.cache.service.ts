@@ -1,5 +1,4 @@
-import { redis } from "@configs/redis";
-import { RedisHelper } from "@library/redis/helpers";
+import { RedisCache } from "@library/redis/cache";
 import { DateLibrary } from "@library/variable/date";
 import type { IComponentParamCacheService } from "types/services/cache/component.cache.service";
 import type { IComponentGetDetailedResultService } from "types/services/db/component.service";
@@ -17,8 +16,7 @@ const getKey = (params: IComponentParamCacheService, relate: boolean = false) =>
 };
 
 const get = async (params: IComponentParamCacheService) => {
-  const data = await redis.get(getKey(params));
-  return data ? (JSON.parse(data) as IComponentGetDetailedResultService[]) : null;
+  return RedisCache.get<IComponentGetDetailedResultService[]>(getKey(params));
 };
 
 const add = async (
@@ -26,23 +24,15 @@ const add = async (
   data: IComponentGetDetailedResultService[],
   expirationInSeconds: number = DateLibrary.convertDaysToSeconds(1),
 ) => {
-  return await redis.setex(getKey(params), expirationInSeconds, JSON.stringify(data));
+  return RedisCache.set(getKey(params), data, expirationInSeconds);
 };
 
-const deleteMany = async (_params: IComponentParamCacheService) => {
-  const keys = await RedisHelper.scanByPattern(redis, `${KEY}:*`);
-  if (keys.length > 0) {
-    return await redis.del(keys);
-  }
-  return 0;
+const deleteMany = async (params: IComponentParamCacheService) => {
+  return RedisCache.deleteByPattern(getKey(params, true));
 };
 
 const deleteAll = async () => {
-  const keys = await RedisHelper.scanByPattern(redis, `${KEY}:*`);
-  if (keys.length > 0) {
-    return await redis.del(keys);
-  }
-  return 0;
+  return RedisCache.deleteByPattern(`${KEY}:*`);
 };
 
 export const ComponentCacheService = {

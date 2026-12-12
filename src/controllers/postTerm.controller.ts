@@ -32,19 +32,20 @@ const getWithId: IApiResponserMethod<IPostTermGetDetailedResultService | null> =
   });
 };
 
-const getMany: IApiResponserMethod<IPostTermGetDetailedResultService[] | null> = async (
+const getMany: IApiResponserMethod<IPostTermGetDetailedResultService[]> = async (
   req,
   apiResult,
 ) => {
+  apiResult.data = [];
   const reqData = req as IPostTermGetManySchema;
   const isCachable = PostTermCachePolicy.getMany(req);
   if (isCachable) {
     apiResult.data = await PostTermCacheService.get<IPostTermGetDetailedResultService[]>({
       ...reqData.query,
       typeId: reqData.query.typeId![0],
-    });
+    }) ?? [];
   }
-  if (apiResult.data == null) {
+  if (!apiResult.data.length) {
     apiResult.data = await PostTermService.getManyDetailed({
       ...reqData.query,
       ...(req.isFromAdminPanel &&

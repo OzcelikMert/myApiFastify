@@ -29,12 +29,13 @@ const getMany: IApiResponserMethod<INavigationGetDetailedResultService[]> = asyn
   req,
   apiResult,
 ) => {
+  apiResult.data = [];
   const reqData = req as INavigationGetManySchema;
   const isCachable = NavigationCachePolicy.getMany(req);
   if (isCachable) {
-    apiResult.data = await NavigationCacheService.get(reqData.query);
+    apiResult.data = await NavigationCacheService.get(reqData.query) ?? [];
   }
-  if (apiResult.data == null) {
+  if (!apiResult.data.length) {
     apiResult.data = await NavigationService.getManyDetailed({
       ...reqData.query,
     });

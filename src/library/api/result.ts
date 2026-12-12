@@ -21,7 +21,7 @@ export class ApiResult<Data = null, CustomData = any> {
   }
 
   constructor(
-    data: Data = {} as Data,
+    data: Data = null as Data,
     customData: CustomData = {} as CustomData,
     status: boolean = true,
     message: any = "",
