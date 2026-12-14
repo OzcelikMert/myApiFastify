@@ -206,7 +206,6 @@ const getManyDetailed = async (params: INavigationGetManyDetailedParamService) =
       doc.alternates = doc.contents.map((content) => ({
         langId: content.langId.toString(),
       }));
-      console.log("doc.contents", doc.contents);
 
       doc.contents = ContentUtils.getWithFallBack(doc.contents, params.langId);
     }

@@ -82,7 +82,7 @@ const getWithURL: IApiResponserMethod<IPostGetDetailedResultService | null> = as
       ...reqData.query,
     });
   }
-  console.log("apiResult.data", apiResult.data);
+  
   if (!apiResult.data) {
     apiResult.data = await PostService.getDetailed({
       ...reqData.params,

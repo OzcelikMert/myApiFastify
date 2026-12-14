@@ -107,8 +107,6 @@ const transformProduct = (
   langId?: string,
   removeContent?: boolean,
 ) => {
-  const defaultLangId = MongoDBHelpers.convertToObjectId(Config.defaultLangId);
-
   if (doc) {
     if (Array.isArray(doc.contents)) {
       let views = 0;
@@ -160,7 +158,7 @@ const get = async (params: IPostGetParamService) => {
     filters = {
       ...filters,
       "contents.url": params.url,
-      "contents.langId": { $in: [params.langId ?? "", defaultLangId ?? ""] },
+      "contents.langId": { $in: ArrayLibrary.filterNonNullable([params.langId, defaultLangId]) },
     };
   if (params.typeId) {
     filters = {
@@ -288,7 +286,7 @@ const getDetailed = async (params: IPostGetDetailedParamService) => {
     filters = {
       ...filters,
       "contents.url": params.url,
-      "contents.langId": { $in: [params.langId ?? "", defaultLangId ?? ""] },
+      "contents.langId": { $in: ArrayLibrary.filterNonNullable([params.langId, defaultLangId]) },
     };
   if (params.typeId) {
     filters = {

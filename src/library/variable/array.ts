@@ -148,6 +148,11 @@ const includes = <T>(
   fromIndex?: number
 ): boolean => array.includes(searchElement, fromIndex);
 
+export const filterNonNullable = <T>(
+  array: readonly T[],
+): NonNullable<T>[] =>
+  array.filter((item): item is NonNullable<T> => typeof item !== "undefined" && item !== null);
+
 export const ArrayLibrary = {
   indexOfKey,
   findSingle,
@@ -156,4 +161,5 @@ export const ArrayLibrary = {
   serializeObject,
   remove,
   includes,
+  filterNonNullable
 };
