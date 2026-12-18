@@ -5,8 +5,8 @@ import { ZodUtil } from "@utils/zod.util";
 import { array, object, string, z } from "zod";
 
 const schema = object({
-  roleId: z.nativeEnum(UserRoleId),
-  statusId: z.nativeEnum(StatusId),
+  roleId: z.enum(UserRoleId),
+  statusId: z.enum(StatusId),
   name: string().min(3),
   username: string()
     .min(2)
@@ -14,7 +14,7 @@ const schema = object({
     .regex(/^[a-zA-Z0-9_-]+$/),
   email: string().min(1).email(),
   password: string().min(1),
-  permissions: array(z.nativeEnum(PermissionId)).default([]),
+  permissions: array(z.enum(PermissionId)).default([]),
   banDateEnd: string().optional(),
   banComment: string().optional(),
 });
@@ -24,7 +24,7 @@ const getWithIdSchema = object({
     _id: string().min(1),
   }),
   query: object({
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
   }),
 });
 
@@ -33,19 +33,19 @@ const getWithURLSchema = object({
     url: string().min(1),
   }),
   query: object({
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
   }),
 });
 
 const getManySchema = object({
   query: object({
     _id: ZodUtil.convertToArray(array(string().min(1))).optional(),
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
     url: string().optional(),
     count: z.coerce.number().optional(),
     page: z.coerce.number().optional(),
     permissions: ZodUtil.convertToArray(
-      array(ZodUtil.convertToNumber(z.nativeEnum(PermissionId))),
+      array(ZodUtil.convertToNumber(z.enum(PermissionId))),
     ).optional(),
   }),
 });

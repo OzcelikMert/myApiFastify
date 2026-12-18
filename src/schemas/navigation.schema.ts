@@ -10,7 +10,7 @@ const schemaContent = object({
 
 const schema = object({
   parentId: string().optional().default(""),
-  statusId: z.nativeEnum(StatusId),
+  statusId: z.enum(StatusId),
   rank: number().min(0),
   isPrimary: boolean().optional(),
   isSecondary: boolean().optional(),
@@ -23,7 +23,7 @@ const getWithIdSchema = object({
   }),
   query: object({
     langId: string().optional(),
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
   }),
 });
 
@@ -31,7 +31,7 @@ const getManySchema = object({
   query: object({
     _id: ZodUtil.convertToArray(array(string().min(1))).optional(),
     langId: string().optional(),
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
     isPrimary: coerce.boolean().optional(),
     isSecondary: coerce.boolean().optional(),
   }),
@@ -51,7 +51,7 @@ const putWithIdSchema = object({
 const putStatusManySchema = object({
   body: object({
     _id: array(string().min(1)).min(1),
-    statusId: z.nativeEnum(StatusId),
+    statusId: z.enum(StatusId),
   }),
 });
 

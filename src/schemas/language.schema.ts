@@ -7,7 +7,7 @@ const schema = object({
   image: string().min(1),
   shortKey: string().min(1),
   locale: string().min(1),
-  statusId: z.nativeEnum(StatusId),
+  statusId: z.enum(StatusId),
   rank: number().default(0),
   isDefault: boolean().default(false),
 });
@@ -21,7 +21,7 @@ const getWithIdSchema = object({
 const getManySchema = object({
   query: object({
     _id: ZodUtil.convertToArray(array(string().min(1))).optional(),
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
     shortKey: string().optional(),
     locale: string().optional(),
   }),

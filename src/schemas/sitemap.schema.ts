@@ -5,15 +5,15 @@ import { object, z } from "zod";
 
 const getPostTermSchema = object({
   query: object({
-    typeId: ZodUtil.convertToNumber(z.nativeEnum(PostTermTypeId)),
-    postTypeId: ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)),
+    typeId: ZodUtil.convertToNumber(z.enum(PostTermTypeId)),
+    postTypeId: ZodUtil.convertToNumber(z.enum(PostTypeId)),
     page: z.coerce.number().optional(),
   }),
 });
 
 const getPostSchema = object({
   query: object({
-    typeId: ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)),
+    typeId: ZodUtil.convertToNumber(z.enum(PostTypeId)),
     page: z.coerce.number().optional(),
   }),
 });

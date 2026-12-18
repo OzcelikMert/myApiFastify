@@ -6,7 +6,7 @@ const getManySchema = object({
   query: object({
     _id: ZodUtil.convertToArray(array(string().min(1))).optional(),
     name: ZodUtil.convertToArray(array(string().min(1))).optional(),
-    typeId: ZodUtil.convertToNumber(z.nativeEnum(GalleryTypeId)).optional(),
+    typeId: ZodUtil.convertToNumber(z.enum(GalleryTypeId)).optional(),
   }),
 });
 

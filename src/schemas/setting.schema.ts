@@ -38,7 +38,7 @@ const schemaSocialMedia = object({
 });
 
 const schemaECommerce = object({
-  currencyId: z.nativeEnum(CurrencyId),
+  currencyId: z.enum(CurrencyId),
 });
 
 const schemaContact = object({
@@ -58,7 +58,7 @@ const schemaSEOContent = object({
 const getSchema = object({
   query: object({
     langId: string().optional(),
-    projection: ZodUtil.convertToNumber(z.nativeEnum(SettingProjectionKeys)).optional(),
+    projection: ZodUtil.convertToNumber(z.enum(SettingProjectionKeys)).optional(),
   }),
 });
 

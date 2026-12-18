@@ -12,7 +12,7 @@ const schemaElementContent = object({
 const schemaElement = object({
   _id: string().optional(),
   key: string().min(1),
-  typeId: z.nativeEnum(ElementTypeId),
+  typeId: z.enum(ElementTypeId),
   title: string().min(1),
   rank: number().min(0),
   contents: array(schemaElementContent),
@@ -21,7 +21,7 @@ const schemaElement = object({
 const schema = object({
   key: string().min(1),
   title: string().min(1),
-  typeId: z.nativeEnum(ComponentTypeId),
+  typeId: z.enum(ComponentTypeId),
   elements: array(schemaElement).min(1),
 });
 
@@ -48,7 +48,7 @@ const getManySchema = object({
     _id: ZodUtil.convertToArray(array(string().min(1))).optional(),
     langId: string().optional(),
     key: ZodUtil.convertToArray(array(string().min(1))).optional(),
-    typeId: ZodUtil.convertToNumber(z.nativeEnum(ComponentTypeId)).optional(),
+    typeId: ZodUtil.convertToNumber(z.enum(ComponentTypeId)).optional(),
     withContent: z.coerce.boolean().optional(),
     withCustomSort: z.coerce.boolean().optional(),
   }),

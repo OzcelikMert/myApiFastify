@@ -117,20 +117,16 @@ class InitConfig {
     if (serviceResultUser) {
       console.log(chalk.blue(`- ${serviceResultUser.name} (${serviceResultUser.username})`));
     } else {
-      const password = generate({
-        length: 10,
-      });
       await UserService.add({
         name: "Super Admin",
-        username: "super_admin_mimi",
+        username: "superadmin",
         email: "admin@admin.com",
         statusId: StatusId.Active,
-        password: password,
+        password: "11",
         roleId: UserRoleId.SuperAdmin,
         permissions: [],
       });
       console.log(chalk.blue(`- Created`));
-      console.log(chalk.blue(`- Password: ${password}`));
     }
   }
 

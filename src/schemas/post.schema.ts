@@ -30,7 +30,7 @@ const schemaECommercePricing = object({
 
 const schemaECommerceAttribute = object({
   _id: string().optional(),
-  typeId: z.nativeEnum(AttributeTypeId),
+  typeId: z.enum(AttributeTypeId),
   attributeTermId: string().min(1),
   variationTerms: array(string().min(1)).min(1),
 });
@@ -43,7 +43,7 @@ const schemaECommerceVariationOption = object({
 
 const schemaECommerceVariationProduct = object({
   _id: string().optional(),
-  statusId: z.nativeEnum(StatusId),
+  statusId: z.enum(StatusId),
   contents: array(object({
     langId: string().min(1),
     title: string().min(3),
@@ -68,7 +68,7 @@ const schemaECommerceVariation = object({
 });
 
 const schemaECommerce = object({
-  typeId: z.nativeEnum(ProductTypeId),
+  typeId: z.enum(ProductTypeId),
   images: array(string().min(1)).default([]),
   pricing: schemaECommercePricing.optional(),
   inventory: schemaECommerceInventory.optional(),
@@ -101,7 +101,7 @@ const schemaContent = object({
 });
 
 const schemaProduct = object({
-  statusId: z.nativeEnum(StatusId),
+  statusId: z.enum(StatusId),
   categories: array(string().min(1)).default([]),
   tags: array(string().min(1)).default([]),
   authors: array(string().min(1)).optional(),
@@ -114,9 +114,9 @@ const schemaProduct = object({
 });
 
 const schema = object({
-  typeId: z.nativeEnum(PostTypeId),
-  statusId: z.nativeEnum(StatusId),
-  pageTypeId: z.nativeEnum(PageTypeId).optional(),
+  typeId: z.enum(PostTypeId),
+  statusId: z.enum(StatusId),
+  pageTypeId: z.enum(PageTypeId).optional(),
   categories: array(string().min(1)).default([]),
   tags: array(string().min(1)).default([]),
   authors: array(string().min(1)).optional(),
@@ -135,27 +135,27 @@ const getWithIdSchema = object({
     _id: string().min(1),
   }),
   query: object({
-    typeId: ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)),
+    typeId: ZodUtil.convertToNumber(z.enum(PostTypeId)),
     langId: string().optional(),
-    pageTypeId: ZodUtil.convertToNumber(z.nativeEnum(PageTypeId)).optional(),
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    pageTypeId: ZodUtil.convertToNumber(z.enum(PageTypeId)).optional(),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
   }),
 });
 
 const getManySchema = object({
   query: object({
-    typeId: ZodUtil.convertToArray(array(ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)))),
+    typeId: ZodUtil.convertToArray(array(ZodUtil.convertToNumber(z.enum(PostTypeId)))),
     _id: ZodUtil.convertToArray(array(string().min(1))).optional(),
     pageTypeId: ZodUtil.convertToArray(
-      array(ZodUtil.convertToNumber(z.nativeEnum(PageTypeId))),
+      array(ZodUtil.convertToNumber(z.enum(PageTypeId))),
     ).optional(),
     langId: string().optional(),
     title: string().optional(),
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
     authorId: string().optional(),
     count: z.coerce.number().optional(),
     page: z.coerce.number().optional(),
-    sortTypeId: ZodUtil.convertToNumber(z.nativeEnum(PostSortTypeId)).optional(),
+    sortTypeId: ZodUtil.convertToNumber(z.enum(PostSortTypeId)).optional(),
     categories: ZodUtil.convertToArray(array(string().min(1))).optional(),
     tags: ZodUtil.convertToArray(array(string().min(1))).optional(),
     ignorePostId: ZodUtil.convertToArray(array(string().min(1))).optional(),
@@ -167,10 +167,10 @@ const getWithURLSchema = object({
     url: string().min(1),
   }),
   query: object({
-    typeId: ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)),
+    typeId: ZodUtil.convertToNumber(z.enum(PostTypeId)),
     langId: string().optional(),
-    pageTypeId: ZodUtil.convertToNumber(z.nativeEnum(PageTypeId)).optional(),
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    pageTypeId: ZodUtil.convertToNumber(z.enum(PageTypeId)).optional(),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
   }),
 });
 
@@ -179,8 +179,8 @@ const getPrevNextWithIdSchema = object({
     _id: string().min(1),
   }),
   query: object({
-    typeId: ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)),
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    typeId: ZodUtil.convertToNumber(z.enum(PostTypeId)),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
     langId: string().optional(),
     authorId: string().optional(),
     categories: ZodUtil.convertToArray(array(string().min(1))).optional(),
@@ -190,8 +190,8 @@ const getPrevNextWithIdSchema = object({
 
 const getCountSchema = object({
   query: object({
-    typeId: ZodUtil.convertToNumber(z.nativeEnum(PostTypeId)),
-    statusId: ZodUtil.convertToNumber(z.nativeEnum(StatusId)).optional(),
+    typeId: ZodUtil.convertToNumber(z.enum(PostTypeId)),
+    statusId: ZodUtil.convertToNumber(z.enum(StatusId)).optional(),
     categories: ZodUtil.convertToArray(array(string().min(1))).optional(),
     title: string().optional(),
     authorId: string().optional(),
@@ -222,9 +222,9 @@ const putProductWithIdSchema = object({
 
 const putStatusManySchema = object({
   body: object({
-    typeId: z.nativeEnum(PostTypeId),
+    typeId: z.enum(PostTypeId),
     _id: array(string().min(1)).min(1),
-    statusId: z.nativeEnum(StatusId),
+    statusId: z.enum(StatusId),
   }),
 });
 
@@ -233,7 +233,7 @@ const putRankWithIdSchema = object({
     _id: string().min(1),
   }),
   body: object({
-    typeId: z.nativeEnum(PostTypeId),
+    typeId: z.enum(PostTypeId),
     rank: number().min(0),
   }),
 });
@@ -243,7 +243,7 @@ const putViewWithIdSchema = object({
     _id: string().min(1),
   }),
   body: object({
-    typeId: z.nativeEnum(PostTypeId),
+    typeId: z.enum(PostTypeId),
     langId: string().optional(),
     url: string().optional(),
   }),
@@ -251,7 +251,7 @@ const putViewWithIdSchema = object({
 
 const deleteManySchema = object({
   body: object({
-    typeId: z.nativeEnum(PostTypeId),
+    typeId: z.enum(PostTypeId),
     _id: array(string().min(1)).min(1),
   }),
 });
